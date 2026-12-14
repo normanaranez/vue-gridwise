@@ -160,13 +160,13 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `onFilterChange` | `(filters: FilterItem[], globalFilter: string) => void` |  |  | Called when a column filter or the quick search changes, with all column filters and the search text. | emit `filter-change` (same args) → `@filter-change` | ☐ todo |
 | `onColumnOrderChange` | `(columnOrder: string[], meta: { columnId: string }) => void` |  |  | Called after a column is moved, with the new order of every leaf column id. | emit `column-order-change` (same args) → `@column-order-change` | ☐ todo |
 | `onColumnSizingChange` | `(columnSizing: Record<string, number>) => void` |  |  | Called (debounced) after columns are resized, with every column's width. | emit `column-sizing-change` (same args) → `@column-sizing-change` | ☐ todo |
-| `onColumnPinningChange` | `( columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide \| false }, ) => void` |  |  | Called after a column is pinned or unpinned, with the whole pinning and what changed. | emit `column-pinning-change` (same args) → `@column-pinning-change` | ☐ todo |
+| `onColumnPinningChange` | `( columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide \| false }, ) => void` |  |  | Called after a column is pinned or unpinned, with the whole pinning and what changed. | emit `column-pinning-change` (same args) → `@column-pinning-change` | ☑ done (twin `ApiRenames`) |
 | `onColumnVisibilityChange` | `(visibility: Record<string, boolean>) => void` |  |  | Called when columns are shown or hidden, with every column's visibility. | emit `column-visibility-change` (same args) → `@column-visibility-change` | ☐ todo |
 | `onSelectionChange` | `(selection: SelectionState, selectedRows: TData[]) => void` |  |  | Called when the selection changes, with the selection state and the selected rows. With `mode: 'all'` on the server, `selectedRows` holds only the loaded ones. | emit `selection-change` (same args) → `@selection-change` | ☐ todo |
 | `onScrollEnd` | `() => void` |  |  | Called once when the user scrolls to the last row and there are no more pages to load. | emit `scroll-end` (same args) → `@scroll-end` | ☐ todo |
 | `onExport` | `(options: ExportOptions) => void` |  |  | Called after an export file is written, with the options used (including the resolved `scope`). | emit `export` (same args) → `@export` | ☐ todo |
 | `onRenderError` | `(error: unknown, info: { rowId: string; columnId: string }) => void` |  |  | Called when a custom cell renderer throws. The cell shows an error mark instead; the rest of the grid keeps working. | emit `render-error` (same args) → `@render-error` | ☐ todo |
-| `getContextMenuItems` | `(params: ContextMenuParams<TData>) => ContextMenuItem[]` |  |  | Changes the items of a column's header menu. Gets the built-in items and returns the items to show. | prop (same name) | ☐ todo |
+| `getContextMenuItems` | `(params: ContextMenuParams<TData>) => ContextMenuItem[]` |  |  | Changes the items of a column's header menu. Gets the built-in items and returns the items to show. | prop (same name) | ◐ header menu (Phase 4.2); `kind: 'cell'` with the cell menu |
 | `emptyState` | `ReactNode` |  |  | Shown when there are no rows to display. | slot `#empty` (prop also accepts `VNodeChild` / `Component`) | ☐ todo |
 | `loadingState` | `ReactNode` |  |  | Shown instead of the built-in loading state while the first rows load. | slot `#loading` (prop also accepts `VNodeChild` / `Component`) | ☐ todo |
 | `errorState` | `(error: unknown, retry: () => void) => ReactNode` |  |  | Renders the error state when loading fails. `retry` loads again. | scoped slot `#error="{ error, retry }"` + render-fn prop `(error, retry) => VNodeChild` | ☐ todo |
@@ -225,15 +225,15 @@ React: `forwardRef` + `useImperativeHandle`. Vue: `defineExpose` with the same n
 | `align` | `Align` |  | Cell content alignment. Numbers default to right, text to left. | same | ☐ todo |
 | `headerAlign` | `Align` |  | Header label alignment. Independent from `align` and from parent groups. | same | ☐ todo |
 | `label` | `string` |  | Plain-text label used in menus, the sidebar and exports when `header` is a function. | same | ☐ todo |
-| `pinnable` | `boolean` | true | Set to `false` to stop users pinning the column (header menu, sidebar, shortcut, or dragging it into a pinned area). | same | ☐ todo |
-| `movable` | `boolean` | true | Set to `false` to stop users dragging the column to a new position. Others can still be dropped next to it; use `lockPosition` to prevent that too. | same | ☐ todo |
+| `pinnable` | `boolean` | true | Set to `false` to stop users pinning the column (header menu, sidebar, shortcut, or dragging it into a pinned area). | same | ☑ done (header menu item, shortcut; sidebar later) |
+| `movable` | `boolean` | true | Set to `false` to stop users dragging the column to a new position. Others can still be dropped next to it; use `lockPosition` to prevent that too. | same | ☑ done (e2e `grid.spec`) |
 | `resizable` | `boolean` | true | Set to `false` to stop users resizing or autosizing the column. | same | ☐ todo |
 | `sortable` | `boolean` | true | Set to `false` to stop users sorting by the column. | same | ☐ todo |
 | `filterable` | `boolean` | true | Set to `false` to hide the column's filter. | same | ☐ todo |
 | `filterType` | `FilterType` |  | Which filter the column shows. Default: `'number'` or `'date'` from `dataType`, otherwise `'text'`. | same | ☐ todo |
 | `filterOptions` | `ReadonlyArray<string>` |  | Static options for the set filter. Client grids derive them from data when omitted. | same | ☐ todo |
 | `hideable` | `boolean` | true | Set to `false` to stop users hiding the column. | same | ☐ todo |
-| `lockPosition` | `boolean` |  | Keeps the column at its position: it cannot be dragged and others cannot be dropped past it. | same | ☐ todo |
+| `lockPosition` | `boolean` |  | Keeps the column at its position: it cannot be dragged and others cannot be dropped past it. | same | ☑ done (e2e `locked column cannot be moved or passed`) |
 | `exportable` | `boolean` | true | Set to `false` to leave the column out of CSV/Excel exports and copied rows. | same | ☐ todo |
 | `valueFormatter` | `BivariantFn<[value: unknown, row: unknown], string>` |  | Formats the value for display, copy and export. | same | ☐ todo |
 | `exportValue` | `BivariantFn<[value: unknown, row: unknown], ExportCellValue>` |  | Overrides the value written to CSV/Excel. | same | ☐ todo |
@@ -295,12 +295,12 @@ Vue: composable `useDataGrid(options)` returns a `shallowReactive` object with t
 | Member | Type | Description | Status |
 | --- | --- | --- | --- |
 | `moveColumn` | `(activeId: string, overId: string) => boolean` | Moves a column (or column group) to where `overId` is. Returns `false` when the move isn't allowed (a locked or unmovable column, or a different parent group). | ◐ ported, Phase 4 twins pending |
-| `canMoveColumn` | `(id: string) => boolean` | Whether the user may drag this column (`movable` isn't `false` and it isn't `lockPosition`). | ◐ ported, Phase 4 twins pending |
+| `canMoveColumn` | `(id: string) => boolean` | Whether the user may drag this column (`movable` isn't `false` and it isn't `lockPosition`). | ☑ done (header drag) |
 | `pinColumn` | `(id: string, side: PinSide \| false) => void` | Pins a column (or group) to a side, or unpins it with `false`. | ◐ ported, Phase 4 twins pending |
 | `cyclePin` | `(id: string) => void` | Steps a column's pinning: unpinned → left → right → unpinned. | ◐ ported, Phase 4 twins pending |
 | `getPinSide` | `(id: string) => PinSide \| false` | The side a column is pinned to, or `false`. | ◐ ported, Phase 4 twins pending |
 | `setAlign` | `(id: string, target: 'cell' \| 'header', align: Align) => void` | Sets a column's cell or header alignment. | ◐ ported, Phase 4 twins pending |
-| `getAlign` | `(id: string) => Required<AlignmentConfig>` | A column's current cell and header alignment, including defaults. | ◐ ported, Phase 4 twins pending |
+| `getAlign` | `(id: string) => Required<AlignmentConfig>` | A column's current cell and header alignment, including defaults. | ☑ done (twins `alignment independence`) |
 | `setVisibility` | `(ids: string[], visible: boolean) => void` | Shows or hides columns. Groups apply to their leaf columns; columns with `hideable: false` aren't hidden. | ◐ ported, Phase 4 twins pending |
 | `setColumnFilter` | `(id: string, value: ColumnFilterValue \| undefined) => void` | Sets a column's filter; `undefined` clears it. | ◐ ported, Phase 4 twins pending |
 | `clearFilters` | `() => void` | Clears every column filter and the quick search. | ◐ ported, Phase 4 twins pending |
@@ -440,8 +440,8 @@ Each row is ported from the named React source and verified by the ported tests 
 | **Virtualization** | Rows + columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight`, `scrollToRow`, sticky header and pinned stacks | `features/virtual`, `components/Body/VirtualBody.tsx` | ◐ rows, columns, overscan, `scrollToRow`, sticky header (Phase 4.1); pinned stacks with pinned rows (4.13) |
 | **Sorting** | Multi-sort (priority order), `sortable:false`, `onSortChange`, sort indicator | `features/sort` | ☑ ported (`DataGridBehaviour` sorting twins, e2e `grid.spec` sorting) |
 | **Filtering** | Text/number/date/set filters (object values `{kind, op, value}`), floating filter row (debounced), global quick filter (debounced), filter chips, highlight matches, `getFilterOptions` with abort and other columns' filters, set options derived on the client, `null` never matches a number filter | `features/filter` | ☐ todo |
-| **Columns** | Header groups (nested `columns`), drag reorder with `movable`/`lockPosition`/same-parent rule, resize + debounced `onColumnSizingChange`, autosize, pin left/right (`pinnable`) + cycle, show/hide (`hideable`), per-column cell and header alignment, `defaultColumn`, system columns (`__` ids, `dg-tree`) | `core/columnTree.ts`, `core/columns.ts`, `features/dnd`, `features/resize` | ☐ todo |
-| **Header menu** | Sort/pin/align/hide/group/autosize/reset items, `getContextMenuItems` (`kind:'header'`), keyboard-operable menu with `menuitem`/`menuitemcheckbox` | `components/Header/HeaderMenu.tsx`, `components/Menu` | ☐ todo |
+| **Columns** | Header groups (nested `columns`), drag reorder with `movable`/`lockPosition`/same-parent rule, resize + debounced `onColumnSizingChange`, autosize, pin left/right (`pinnable`) + cycle, show/hide (`hideable`), per-column cell and header alignment, `defaultColumn`, system columns (`__` ids, `dg-tree`) | `core/columnTree.ts`, `core/columns.ts`, `features/dnd`, `features/resize` | ◐ drag reorder (same-parent rule, `movable`, `lockPosition`), resize, autosize, pin and alignment done (Phase 4.2); show/hide UI with the sidebar |
+| **Header menu** | Sort/pin/align/hide/group/autosize/reset items, `getContextMenuItems` (`kind:'header'`), keyboard-operable menu with `menuitem`/`menuitemcheckbox` | `components/Header/HeaderMenu.tsx`, `components/Menu` | ☑ done (`HeaderMenu.vue`, `Menu/Menu.vue`, `Menu/Popover.vue`; the filter item opens the filter popover from Phase 4.3) |
 | **Cell menu** | `cellContextMenu`: right-click, ContextMenu key or Shift+F10; `getContextMenuItems` (`kind:'cell'`) | `features/menu/CellMenu.tsx` | ☐ todo |
 | **Sidebar** | Columns tab (tree with reorder, visibility, pin), filters tab, views tab, row-groups section; `position`, `tabs`, `defaultTab`, `enabled`; open state in config | `components/Sidebar` | ☐ todo |
 | **Toolbar** | Search, views, undo/redo, density, export, sidebar toggle; `showToolbar`; `toolbar(default)` override | `components/Toolbar` | ☐ todo |
@@ -466,7 +466,7 @@ Each row is ported from the named React source and verified by the ported tests 
 | **Theming** | `theme` (full or overrides with `base`), presets, `colorMode`, densities (compact 28/32/8, standard 36/40/12, comfortable 48/52/16), `rowHeight` override, `--dg-*` CSS vars on root, `data-dg-theme`/`data-dg-mode`/`data-dg-density` | `theme/*` | ◐ theme, color mode, density, CSS vars on the root (4.1); `DataGridThemeProvider` twins and examples (4.15) |
 | **SSR** | No DOM globals at module scope; renders client, server (no fetch) and grouped/RTL/themed grids; no storage on the server; isomorphic layout effect | `tests/ssr/ssr.test.tsx` | ☐ todo |
 | **Performance** | Throttled scroll/pointer handlers, debounced config save, filter and sizing callbacks, O(1) per-row checks, perf bench | `bench/run.ts` | ☐ todo |
-| **Touch / pointer** | Pointer events for resize, range, fill and row drag; dnd-kit pointer sensor with a 6 px activation distance | various | ☐ todo |
+| **Touch / pointer** | Pointer events for resize, range, fill and row drag; dnd-kit pointer sensor with a 6 px activation distance | various | ◐ dnd-kit pointer sensor (6 px) and resize done; range, fill and row drag later |
 
 ---
 
@@ -515,12 +515,12 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 | unit/useGridConfig | 31 | tests/unit/useGridConfig | ☑ ported |
 | unit/useInfiniteRows | 23 | tests/unit/useInfiniteRows | ☑ ported |
 | unit/views | 31 | tests/unit/views | ☑ ported |
-| components/ApiRenames | 11 | tests/components/ApiRenames | ☐ todo |
+| components/ApiRenames | 11 | tests/components/ApiRenames | ◐ 3/11 ported |
 | components/CellEditing | 25 | tests/components/CellEditing | ☐ todo |
 | components/CellMenu | 10 | tests/components/CellMenu | ☐ todo |
-| components/ClassNames | 2 | tests/components/ClassNames | ☐ todo |
+| components/ClassNames | 2 | tests/components/ClassNames | ◐ 1/2 ported |
 | components/DataGrid | 2 | tests/components/DataGrid | ☑ ported |
-| components/DataGridBehaviour | 25 | tests/components/DataGridBehaviour | ◐ 11/25 ported |
+| components/DataGridBehaviour | 25 | tests/components/DataGridBehaviour | ◐ 18/25 ported |
 | components/EditUndo | 11 | tests/components/EditUndo | ☐ todo |
 | components/EditingCore | 19 | tests/components/EditingCore | ☐ todo |
 | components/EditingDataModes | 6 | tests/components/EditingDataModes | ☐ todo |
@@ -544,7 +544,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 
 **New Vue-only tests:** `v-model:config` sync, every emit's payload against the React callback args, scoped slot props (`#error`, `#toolbar`, `#detail`, `#tree-label`, `#empty`, `#loading`), `defineExpose` (all 25 methods), function-prop listeners (`@cell-edit` returning a Promise), plugin install + global registration, theme provider inject, listener cleanup on unmount.
 
-**E2E (D19):** `a11y, brand*, cell-menu, editing, fill-handle, grid, grouping, header, install, landing*, master-detail, pagination, pinned-rows, row-drag, tree, visual`. Specs marked * test the docs site; the docs site mirrors React's, so they are ported as-is. Status: `brand` ☑ and `install` ☑ (ported verbatim, names swapped), `grid` ◐ (smoke only), `landing` ☐ (Phase 6 landing page); Vue-only `site.spec.ts` pins the shell (sidebar, drawer, table of contents, live examples, header/footer links, axe).
+**E2E (D19):** `a11y, brand*, cell-menu, editing, fill-handle, grid, grouping, header, install, landing*, master-detail, pagination, pinned-rows, row-drag, tree, visual`. Specs marked * test the docs site; the docs site mirrors React's, so they are ported as-is. Status: `brand` ☑ and `install` ☑ (ported verbatim, names swapped), `grid` ◐ (sorting, column drag ×4, resize and pin; RTL pin with the i18n page), `landing` ☐ (Phase 6 landing page); Vue-only `site.spec.ts` pins the shell (sidebar, drawer, table of contents, live examples, header/footer links, axe).
 
 **Edge cases and invariants pinned by these tests** (from React's tests and CLAUDE.md lessons):
 - Blank group values form one "(Blank)" group; `null` must not become `"null"`.
@@ -569,7 +569,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 
 ## 8. Playground (one page per React example)
 
-`Alignment, ApiStorage, BasicGrid, CellEditing, CellMenu, CellRange, ControlledConfig, CustomEditor, CustomTheme, DragAndDrop, EmptyLoading, ErrorHandling, Export, ExportAll, FillHandle, Filtering, GroupedColumns, HeaderMenu, Headless, Hotkeys, I18nRtl, InfiniteReactQuery (→ InfiniteVueQuery), InfiniteScroll, KitchenSink, MasterDetail, MasterDetailForm, MasterDetailSingle, MultiSort, Pagination, PerfBench, Persistence, PinnedRows, Pinning, Playground, QuickStart, Resizing, RowDrag, RowEditing, RowGroupingGrid, RowSelection, SavedViews, SelectAcrossPages, ServerFilters, ServerGroupingGrid, ServerPagination, Sidebar, SpreadsheetEditing, Theming, TreeData, TreeDataOrgChart, TreeRowDrag, UrlState, Virtualization`. That's 53 `.vue` pages sharing ported `columns.ts` + `mockApi.ts`. Status: ☐ todo (0/53).
+`Alignment, ApiStorage, BasicGrid, CellEditing, CellMenu, CellRange, ControlledConfig, CustomEditor, CustomTheme, DragAndDrop, EmptyLoading, ErrorHandling, Export, ExportAll, FillHandle, Filtering, GroupedColumns, HeaderMenu, Headless, Hotkeys, I18nRtl, InfiniteReactQuery (→ InfiniteVueQuery), InfiniteScroll, KitchenSink, MasterDetail, MasterDetailForm, MasterDetailSingle, MultiSort, Pagination, PerfBench, Persistence, PinnedRows, Pinning, Playground, QuickStart, Resizing, RowDrag, RowEditing, RowGroupingGrid, RowSelection, SavedViews, SelectAcrossPages, ServerFilters, ServerGroupingGrid, ServerPagination, Sidebar, SpreadsheetEditing, Theming, TreeData, TreeDataOrgChart, TreeRowDrag, UrlState, Virtualization`. That's 53 `.vue` pages sharing ported `columns.ts` + `mockApi.ts`. Status: ◐ 12/53 (BasicGrid, QuickStart, MultiSort, Virtualization, EmptyLoading, ErrorHandling, GroupedColumns, Resizing, Pinning, Alignment, DragAndDrop, HeaderMenu).
 
 ---
 

@@ -86,7 +86,7 @@ The definition of done for a change: `pnpm lint && pnpm typecheck && pnpm test &
 - **Slots and props:** every React render prop has a slot *and* keeps its render-function prop; a slot wins.
 - **Booleans:** every optional boolean prop has an explicit default; tri-state ones (`checkboxSelection`, `manualSorting`, `manualFiltering`) default to `undefined`.
 - **Data:** `data`/`columns`/pinned rows are watched one level deep (`deep: 1`); rows are copied raw (`toRaw`) into a `shallowRef`, never `markRaw` (that changes the app's own objects). No deep watchers on row data.
-- **Effects:** DOM access only in `onMounted`/post-flush watchers; clean up every listener in `onBeforeUnmount`. Portals are `<Teleport to="body">`.
+- **Effects:** DOM access only in `onMounted`/post-flush watchers; clean up every listener in `onBeforeUnmount`. Menus and popovers `<Teleport>` into the grid's portal element (`ui.portal`, inside the root, so theme variables apply), as React's portals do.
 - Every UI string goes in the locale (`GridLocale` + `en`), never hard-coded. Accessible names use the locale too.
 - New behaviour is opt-in, and disabled features render nothing extra.
 - Built-in columns use ids starting with `__` or `dg-tree`. Skip them with `isSystemColumn`.
@@ -140,6 +140,8 @@ This file is the project's memory. Keep it true:
 - 2026-12-14: A `deep` watcher calls back every time its getter re-runs, even with the same value. Read the option through its own `computed` (`watch(dataOption, …, { deep: 1 })`), or any options change re-copies every row.
 - 2026-12-14: Vue doesn't add `px` to numbers in `:style` (React does). Write `` `${width}px` ``.
 - 2026-12-14: vue-tsc can't infer a child SFC's generic from a parent's `TData` value (TanStack types are invariant). Keep inner components non-generic (`useGridUi()` with `RowData`); only `DataGrid.vue` is generic. And never name a prop `aria*`: in a template it is read as the attribute.
+- 2026-12-14: `@dnd-kit/vue` reads every function option as a getter (`MaybeRefOrGetter`), so `collisionDetector: closestCenter` gets called with no input and crashes every grid. Pass function-valued options as `() => fn` (`accept`, `collisionDetector`).
+- 2026-12-14: dnd-kit's `OptimisticSortingPlugin` (a sortable default) moves DOM nodes during a drag. Vue owns those nodes: keep it out of the plugins and reorder through state on drop.
 - 2026-12-14: `vue-demi` (pulled in by `@tanstack/vue-pacer`) is denied in `allowBuilds`; its shipped build is already Vue 3. Don't allow its postinstall.
 
 ### Inherited from react-gridwise (each one is a parity trap)

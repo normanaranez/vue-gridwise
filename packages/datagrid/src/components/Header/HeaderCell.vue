@@ -10,12 +10,17 @@ export const PlaceholderHeaderCell = defineComponent({
 </script>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { FlexRender, type RowData } from '@tanstack/vue-table';
+import { useSortable } from '@dnd-kit/vue/sortable';
+import { closestCenter } from '@dnd-kit/collision';
 import type { GridHeader } from '../../types';
 import { useGridUi } from '../GridContext';
+import HeaderMenu from './HeaderMenu.vue';
+import ResizeHandle from '../../features/resize/ResizeHandle.vue';
 import SortIndicator from '../../features/sort/SortIndicator.vue';
-import { IconFilter } from '../Icons';
+import { SORTABLE_PLUGINS, acceptsSibling } from '../../features/dnd/HeaderDndContext.vue';
+import { IconFilter, IconMenu } from '../Icons';
 import { isSystemColumn } from '../../core/columns';
 
 const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;
@@ -38,6 +43,28 @@ const id = computed(() => column.value.id);
 const isGroup = computed(() => props.header.subHeaders.length > 0 || column.value.columns.length > 0);
 const isSystem = computed(() => isSystemColumn(id.value));
 const headerAlign = computed(() => ui.grid.actions.getAlign(id.value).headerAlign);
+const label = computed(() => ui.grid.getLabel(id.value));
+const el = ref<HTMLElement | null>(null);
+const menuRef = ref<HTMLButtonElement | null>(null);
+const menuOpen = ref(false);
+const filterOpen = computed(() => ui.filterOpenFor === id.value);
+
+// System columns never register, so dnd-kit adds no drag attributes to them (React doesn't spread them either).
+const sortable = useSortable({
+  id,
+  index: () => props.header.index,
+  group: () => props.parentId ?? 'root',
+  element: () => (isSystem.value ? null : el.value),
+  disabled: () => props.dragDisabled || isSystem.value,
+  data: () => ({ parentId: props.parentId, kind: 'header' as const }),
+  accept: () => acceptsSibling(props.parentId),
+  // Function options are read as getters by `@dnd-kit/vue`, hence the wrapper. React's `siblingCollision`: the nearest sibling wins even when it sits in another header row (a group header
+  // dragged towards a leaf that spans the rows below it).
+  collisionDetector: () => closestCenter,
+  plugins: SORTABLE_PLUGINS,
+});
+const isDragging = computed(() => !!sortable.isDragging.value);
+const over = computed(() => !!sortable.isDropTarget.value && !isDragging.value);
 
 const sorted = computed(() => column.value.getIsSorted());
 const canSort = computed(() => !isGroup.value && column.value.getCanSort());
@@ -53,31 +80,45 @@ const onClick = (e: MouseEvent) => {
 };
 const onKeyDown = (e: KeyboardEvent) => {
   if (e.target !== e.currentTarget) return;
-  if (e.defaultPrevented) return;
+  // dnd-kit's keyboard sensor owns the keys while a column is picked up (Enter drops it, not sorts).
+  if (e.defaultPrevented || isDragging.value) return;
   if (e.key === 'Enter' && canSort.value) {
     e.preventDefault();
     column.value.toggleSorting(undefined, e.shiftKey);
   } else if (e.key === 'ArrowDown' && e.altKey && canFilter.value) {
     e.preventDefault();
     ui.setFilterOpenFor(id.value);
+  } else if ((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu') {
+    e.preventDefault();
+    menuOpen.value = true;
   }
 };
+const onContextMenu = (e: MouseEvent) => {
+  if (isSystem.value) return;
+  e.preventDefault();
+  menuOpen.value = true;
+};
+const autosizeLeaves = () => ui.autosize(props.header.getLeafHeaders().map((h) => h.column.id));
 </script>
 
 <template>
   <div
+    ref="el"
     role="columnheader"
     tabindex="0"
+    :aria-roledescription="isSystem ? undefined : 'sortable column header'"
     :aria-colindex="colIndex"
     :aria-colspan="isGroup ? header.colSpan : undefined"
     :aria-sort="ariaSort"
     :data-col-id="id"
     :data-header-group="isGroup || undefined"
-    :class="`dg-cell group/header relative flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header text-dg-header-text select-none ${canSort ? 'cursor-pointer' : ''} ${ui.classNames.headerCell ?? ''}`"
-    :style="{ width: `${header.getSize()}px`, opacity: 1, fontWeight: 'var(--dg-header-font-weight)' }"
+    :class="`dg-cell group/header relative flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header text-dg-header-text select-none ${canSort ? 'cursor-pointer' : ''} ${over ? 'bg-dg-hover' : ''} ${ui.classNames.headerCell ?? ''}`"
+    :style="{ width: `${header.getSize()}px`, opacity: isDragging ? 0.5 : 1, fontWeight: 'var(--dg-header-font-weight)' }"
     @click="onClick"
     @keydown="onKeyDown"
+    @contextmenu="onContextMenu"
   >
+    <span v-if="over" aria-hidden="true" class="absolute inset-y-1 start-0 w-0.5 rounded bg-dg-accent" />
     <div :class="`flex min-w-0 flex-1 items-center gap-1 ${justify[headerAlign]}`">
       <span :class="`truncate ${textAlign[headerAlign]}`">
         <FlexRender v-if="!header.isPlaceholder" :header="header" />
@@ -87,5 +128,30 @@ const onKeyDown = (e: KeyboardEvent) => {
     <span v-if="filtered" class="shrink-0 text-dg-accent" role="img" :aria-label="ui.grid.locale.activeFilters">
       <IconFilter fill="currentColor" :width="12" :height="12" />
     </span>
+    <span
+      v-if="!isSystem"
+      :class="`absolute inset-y-0 end-1.5 flex items-center gap-0.5 bg-dg-header ps-1 opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 ${menuOpen || filterOpen ? 'opacity-100' : ''}`"
+    >
+      <button
+        ref="menuRef"
+        type="button"
+        :aria-label="ui.grid.locale.columnMenu(label)"
+        aria-haspopup="menu"
+        :aria-expanded="menuOpen"
+        class="rounded p-0.5 text-dg-muted hover:bg-dg-hover"
+        @pointerdown.stop
+        @keydown.stop
+        @click.stop="menuOpen = !menuOpen"
+      >
+        <IconMenu />
+      </button>
+    </span>
+    <ResizeHandle
+      v-if="column.getCanResize() && !isSystem"
+      :header="header"
+      :label="ui.grid.locale.resizeColumn(label)"
+      @autosize="autosizeLeaves"
+    />
+    <HeaderMenu v-if="menuOpen" :column="column" :is-group="isGroup" :anchor="menuRef" open @close="menuOpen = false" />
   </div>
 </template>

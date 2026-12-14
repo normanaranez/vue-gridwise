@@ -56,6 +56,7 @@ import { provideGridUi, type DataGridComponentProps, type GridUiContextValue } f
 import type { ColumnLayout } from './components/layout';
 import Header from './components/Header/Header.vue';
 import VirtualBody, { LOADING_MORE_ROWS } from './components/Body/VirtualBody.vue';
+import ColumnDndContext from './features/dnd/HeaderDndContext.vue';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
 import { TREE_COLUMN_ID } from './features/tree/treeData';
 import { useGridVirtualizer } from './features/virtual/useGridVirtualizer';
@@ -159,6 +160,9 @@ const rootRef = ref<HTMLDivElement | null>(null);
 const scrollRef = ref<HTMLDivElement | null>(null);
 const searchRef = ref<HTMLInputElement | null>(null);
 const portal = shallowRef<HTMLElement | null>(null);
+
+/** A header dropped on another header moves it there (the move rules refuse other parents). */
+const onHeaderDrop = (activeId: string, overId: string) => grid.actions.moveColumn(activeId, overId);
 
 const regions = computed(() => {
   const start = table.getStartVisibleLeafColumns();
@@ -910,6 +914,7 @@ const onScrollFocus = (e: FocusEvent) => {
     :class="`dg-root relative flex flex-col overflow-hidden border border-dg-border ${classNames.root ?? ''}`"
     :style="{ ...cssVars, height: typeof props.height === 'number' ? `${props.height}px` : props.height }"
   >
+    <ColumnDndContext axis="horizontal" :on-move="onHeaderDrop" :get-label="grid.getLabel">
     <div
       v-if="grid.selection.state.mode === 'some' && checkboxSelection && props.selectionMode === 'multiple' && loadedSelected && moreThanLoaded"
       role="status"
@@ -974,6 +979,7 @@ const onScrollFocus = (e: FocusEvent) => {
         <ErrorState v-if="grid.data.status === 'error' && grid.rows.length > 0" :error="grid.data.error" :retry="grid.data.retry" :render="errorRender" />
       </div>
     </div>
+    </ColumnDndContext>
     <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
       <span>
         {{ grid.pagination ? locale.rowsCount(grid.pagination.rowCount ?? grid.rows.length, undefined) : footerCount(grid.tree, grid.rows.length, grid.data.totalCount, locale) }}

@@ -1,0 +1,149 @@
+<script setup lang="ts">
+import { inject, onBeforeUnmount, onMounted, ref, watch, type WatchSource } from 'vue';
+import { GridUiKey } from '../GridContext';
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const props = withDefaults(
+  defineProps<{
+    open: boolean;
+    anchor: HTMLElement | null;
+    /** Element to render into; must be inside the grid root so theme variables apply. */
+    container: HTMLElement | null;
+    className?: string;
+    role?: 'dialog' | 'menu';
+    label: string;
+    placement?: 'bottom-start' | 'bottom-end';
+    /** Focus the first focusable child on open (default true). */
+    autoFocus?: boolean;
+  }>(),
+  { className: undefined, role: 'dialog', placement: 'bottom-start', autoFocus: true },
+);
+const emit = defineEmits<{ close: [] }>();
+
+// Every grid menu goes through here, so `classNames.menu` applies to all of them.
+const ui = inject(GridUiKey, null);
+const el = ref<HTMLDivElement | null>(null);
+const pos = ref<{ top: number; left: number } | null>(null);
+
+/** React's effect with deps: runs after mount and whenever `source` changes, cleaning up the previous run first. */
+function effect(source: WatchSource, run: () => (() => void) | void) {
+  let cleanup: (() => void) | void;
+  const go = () => {
+    cleanup?.();
+    cleanup = run();
+  };
+  onMounted(go);
+  watch(source, go, { flush: 'post' });
+  onBeforeUnmount(() => cleanup?.());
+}
+
+effect(
+  () => [props.open, props.anchor, props.placement],
+  () => {
+    const anchor = props.anchor;
+    if (!props.open || !anchor) return;
+    const place = () => {
+      const r = anchor.getBoundingClientRect();
+      const w = el.value?.offsetWidth ?? 220;
+      const h = el.value?.offsetHeight ?? 200;
+      const rtl = getComputedStyle(anchor).direction === 'rtl';
+      const alignEnd = props.placement === 'bottom-end' ? !rtl : rtl;
+      let left = alignEnd ? r.right - w : r.left;
+      let top = r.bottom + 4;
+      left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+      if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 4);
+      pos.value = { top, left };
+    };
+    place();
+    const raf = requestAnimationFrame(place);
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  },
+);
+
+// Focus in on open, back to the anchor on close.
+effect(
+  () => [props.open, props.anchor, props.autoFocus],
+  () => {
+    if (!props.open) return;
+    const anchor = props.anchor;
+    const previous = (document.activeElement as HTMLElement | null) ?? anchor;
+    if (props.autoFocus) {
+      const id = requestAnimationFrame(() => {
+        const first = el.value?.querySelector<HTMLElement>(FOCUSABLE);
+        (first ?? el.value)?.focus();
+      });
+      return () => {
+        cancelAnimationFrame(id);
+        (anchor ?? previous)?.focus?.();
+      };
+    }
+    return () => (anchor ?? previous)?.focus?.();
+  },
+);
+
+effect(
+  () => [props.open, props.anchor],
+  () => {
+    if (!props.open) return;
+    const anchor = props.anchor;
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (el.value?.contains(t) || anchor?.contains(t)) return;
+      emit('close');
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  },
+);
+
+const onKeyDown = (e: KeyboardEvent) => {
+  e.stopPropagation();
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    emit('close');
+    return;
+  }
+  if (e.key !== 'Tab') return;
+  const items = Array.from(el.value?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
+  if (items.length === 0) return;
+  const first = items[0] as HTMLElement;
+  const last = items[items.length - 1] as HTMLElement;
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+};
+</script>
+
+<template>
+  <!-- The portal sits inside the grid root, so DOM events still bubble to the grid: stop the ones a header or cell acts on. -->
+  <Teleport v-if="open && container" :to="container">
+    <div
+      ref="el"
+      :role="role"
+      :aria-label="label"
+      :aria-modal="role === 'dialog' ? false : undefined"
+      tabindex="-1"
+      :class="`fixed z-50 min-w-48 rounded-dg bg-dg-menu p-1 text-dg-text shadow-dg-menu outline-none ${ui?.classNames.menu ?? ''} ${className ?? ''}`"
+      :style="{ top: `${pos?.top ?? -9999}px`, left: `${pos?.left ?? -9999}px` }"
+      @keydown="onKeyDown"
+      @click.stop
+      @pointerdown.stop
+      @mousedown.stop
+      @dblclick.stop
+    >
+      <slot />
+    </div>
+  </Teleport>
+</template>

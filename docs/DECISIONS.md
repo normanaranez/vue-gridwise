@@ -65,7 +65,7 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **Headless (useDataGrid): stays 45 kB.** Its dependencies (table, pacer) are smaller in Vue.
 - **Styles: stays 4 kB.** Same CSS.
 
-`.size-limit.json` changes when Phase 4 brings the dnd code in. Phase 1 keeps 125 kB because the scaffold is far below it.
+`.size-limit.json` moved to 143 kB in Phase 4.2, when the column drag code (`@dnd-kit/vue`) came in.
 
 ## Phase 3: composables and the headless entry (2026-12-14)
 
@@ -86,3 +86,12 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **Only `DataGrid.vue` is generic.** Inner components read everything from the grid context typed with `RowData`. vue-tsc can't infer a child SFC's type parameter from a value typed with the parent's `TData`, and the TanStack types are invariant, so generic children would need casts everywhere. Users see the same types: `TData` lives on `<DataGrid>`, its events, slots and ref.
 - **React files with several components** (`Row.tsx`, `HeaderCell.tsx`, `HeaderGroupRow.tsx`, `VirtualBody.tsx`) stay one `.vue` file each: the main component in `<script setup>`, the helpers (`SkeletonRow`, `PlaceholderHeaderCell`, `windowHeaders`, `LOADING_MORE_ROWS`) exported from a plain `<script>` block. `Overlays.tsx` has no main component and becomes `Overlays.ts`. `Row.tsx`'s internal `RegionCells` is `Body/RegionCells.vue`.
 - **Cells and headers take `colIndex`, not `ariaColIndex`.** vue-tsc reads an `aria-*` prop name in a template as the HTML attribute. Internal prop only.
+
+## Phase 4.2: columns and the header (2026-12-14)
+
+- **Column drag: siblings don't slide aside while you drag.** React's `@dnd-kit/sortable` (legacy API) shifts the other headers with transforms; the new API does it with `OptimisticSortingPlugin`, which moves the DOM nodes themselves (even from one header row into another) and then retargets the drop at the dragged column. Vue renders those nodes, so each header sortable takes `plugins: [SortableKeyboardPlugin]` and the drop goes to the hovered sibling, as React's `onDragEnd` does. Feedback during the drag is the same as React's otherwise: the drag overlay with the column's name, the accent bar on the target, the dimmed source and the announcements.
+- **Same-parent rule through `accept`, nearest sibling through `closestCenter`.** React's `siblingCollision` filters drop targets to the dragged column's siblings and picks the closest centre. Each header sortable now `accept`s only sources with its `parentId` and uses `@dnd-kit/collision`'s `closestCenter` (added, exact `0.5.4`: official, already a dependency of `@dnd-kit/dom`), so a group header dragged along its row still reaches a leaf column that sits in the row below.
+- **dnd-kit's live region is not moved into the grid.** React passes `accessibility.container` (the grid's portal); the new `Accessibility` plugin has no container option and appends its live region to `document.body`. Same announcements, same instructions, in English as in React.
+- **Popovers teleport into the grid's portal element, not `body`.** React portals menus into a node inside the grid root so the theme's CSS variables apply; `Popover.vue` does the same with `<Teleport :to="container">`. The CLAUDE.md line "Portals are `<Teleport to=\"body\">`" means portals to outside the grid; menus stay inside it.
+- **The header's filter button and popover land with the column filter (Phase 4.3).** Slice 2 builds the menu, resize and drag; rendering the filter button before `ColumnFilter` exists would open an empty dialog. The header menu's "Filter" item already opens it through `filterOpenFor`.
+- **Size budget: 125 → 143 kB** for the full grid, as planned under Budgets, now that the dnd code ships (130.11 kB at this slice).
