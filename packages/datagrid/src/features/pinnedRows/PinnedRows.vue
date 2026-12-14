@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineComponent, h, watch, type PropType } from 'vue';
+import { computed, defineComponent, h, shallowRef, toRaw, watch, type PropType } from 'vue';
 import { FlexRender, tableFeatures, useTable, type ColumnDef, type RowData, type TableOptions } from '@tanstack/vue-table';
 import type { GridColumn } from '../../types';
 import { useGridUi } from '../../components/GridContext';
@@ -19,12 +19,17 @@ const pinnedFeatures = tableFeatures({});
 type PinnedFeatures = typeof pinnedFeatures;
 
 const ui = useGridUi();
+// Watched one level deep and copied raw, as the grid's own `data`: a push, splice or index assignment on the app's
+// array re-renders the pinned rows.
+const source = computed(() => (props.side === 'top' ? ui.props.pinnedTopRows : ui.props.pinnedBottomRows));
+const pinnedData = shallowRef<RowData[]>([]);
+watch(source, (next) => (pinnedData.value = next ? [...toRaw(next)] : []), { deep: 1, immediate: true, flush: 'sync' });
 const options = computed(
   () =>
     ({
       features: pinnedFeatures,
       columns: ui.props.columns as ColumnDef<PinnedFeatures, RowData>[],
-      data: (props.side === 'top' ? ui.props.pinnedTopRows : ui.props.pinnedBottomRows) ?? [],
+      data: pinnedData.value,
       getRowId: (_row: RowData, index: number) => String(index),
     }) as TableOptions<PinnedFeatures, RowData>,
 );

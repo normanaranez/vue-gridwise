@@ -175,6 +175,14 @@ export function useRowDrag<TData extends RowData>(options: MaybeRefOrGetter<UseR
     window.removeEventListener('pointerdown', onPointerDown, true);
     window.removeEventListener('focusin', onFocusIn, true);
   };
+  // Turning `rowDrag` off drops a lifted row, or its window listeners keep swallowing keys (DECISIONS: a fix React lacks).
+  watch(
+    () => a().enabled,
+    (on) => {
+      if (!on) state.value = null;
+    },
+    { flush: 'sync' },
+  );
   // `sync`: React adds these in an effect right after the render that lifts the row; a key pressed straight after
   // must already be the drag's.
   watch(

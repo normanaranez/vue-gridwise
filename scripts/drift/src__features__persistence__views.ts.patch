@@ -2,7 +2,7 @@
 -'use client';
 -import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 +import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
-+import { isServerRendering } from '../../core/ssr';
++import { useClientReady } from '../../core/ssr';
  import type { GridConfig, GridConfigInput, GridView, StorageAdapter, ViewsState } from '../../types';
  import { configsEqual, parseConfig, upgradeSchema } from './config';
  
@@ -73,12 +73,12 @@
 +    views: [...builtInViews.value, ...userState.value.views.filter((v) => !v.readOnly)],
 +  }));
 +
-+  const onServer = isServerRendering();
++  const ready = useClientReady();
 +  watch(
-+    () => [opts().storage, key()] as const,
-+    ([storage, storageKey], _old, onCleanup) => {
-+      // Storage is the browser's: React reads it in an effect, which never runs on the server.
-+      if (!storage || onServer) return;
++    () => [opts().storage, key(), ready.value] as const,
++    ([storage, storageKey, isReady], _old, onCleanup) => {
++      // Storage is the browser's: React reads it in an effect, which runs neither on the server nor before hydration.
++      if (!storage || !isReady) return;
 +      let cancelled = false;
 +      onCleanup(() => {
 +        cancelled = true;

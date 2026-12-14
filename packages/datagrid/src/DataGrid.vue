@@ -39,7 +39,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
  * @example
  * <DataGrid :columns="columns" :data="rows" :get-row-id="(r) => r.id" />
  */
-import { computed, getCurrentInstance, h, onBeforeUnmount, ref, shallowRef, watch, type FunctionalComponent, type VNodeChild } from 'vue';
+import { computed, getCurrentInstance, h, onBeforeUnmount, onBeforeUpdate, ref, shallowRef, watch, type FunctionalComponent, type VNodeChild } from 'vue';
 import { useFormatForDisplay } from '@tanstack/vue-hotkeys';
 import type {
   DataGridEmits,
@@ -92,6 +92,7 @@ import { parseConfig } from './features/persistence/config';
 import { isServerNode } from './features/grouping/serverGroups';
 import { toggleGroupRow } from './features/grouping/toggleGroup';
 import { useWarnOnce } from './core/warnOnce';
+import { useClientReady } from './core/ssr';
 import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
 import type { EditingInternal } from './features/editing/useCellEditing';
 
@@ -130,18 +131,29 @@ const classNames = computed(() => props.classNames ?? {});
 
 /* ------------------------------ grid model ----------------------------- */
 
-// Master-detail is on with the `#detail` slot (it wins) or `renderDetail`; the core only knows `renderDetail`.
-const renderDetail = computed<((row: GridRow<TData>) => VNodeChild) | undefined>(() => {
-  const slot = slots.detail;
-  return slot ? (row) => slot({ row }) : props.renderDetail;
+// `slots` isn't reactive, so which slots are present is snapshotted here and refreshed before every update: a slot
+// the parent adds or removes later turns its feature on or off, as a React render prop does. Slot functions are read
+// lazily, so their content stays current.
+const SLOT_NAMES = ['detail', 'toolbar', 'tree-label', 'empty', 'loading', 'error'] as const;
+type SlotName = (typeof SLOT_NAMES)[number];
+const slotPresence = () => Object.fromEntries(SLOT_NAMES.map((n) => [n, !!slots[n]])) as Record<SlotName, boolean>;
+const hasSlot = shallowRef(slotPresence());
+onBeforeUpdate(() => {
+  const next = slotPresence();
+  if (SLOT_NAMES.some((n) => next[n] !== hasSlot.value[n])) hasSlot.value = next;
 });
+
+// Master-detail is on with the `#detail` slot (it wins) or `renderDetail`; the core only knows `renderDetail`.
+const renderDetail = computed<((row: GridRow<TData>) => VNodeChild) | undefined>(() =>
+  hasSlot.value.detail ? (row) => slots.detail!({ row }) : props.renderDetail,
+);
 
 // The `#tree-label` slot wins over `treeData.column.renderLabel`; the core only knows `renderLabel`.
 const treeData = computed(() => {
-  const slot = slots['tree-label'];
   const t = props.treeData;
-  if (!t || !slot) return t;
-  return { ...t, column: { ...t.column, renderLabel: (row: GridRow<TData>, label: string) => slot({ row, label }) } };
+  if (!t || !hasSlot.value['tree-label']) return t;
+  const label = (row: GridRow<TData>, text: string) => slots['tree-label']!({ row, label: text });
+  return { ...t, column: { ...t.column, renderLabel: label } };
 });
 
 const systemColumns = computed<GridColumnDef<TData>[]>(() => {
@@ -243,7 +255,7 @@ const { rowVirtualizer, columnVirtualizer } = useGridVirtualizer(() => ({
   rowCount: rowCount.value,
   rowHeight: rowHeight.value,
   getRowKey: (i: number) => grid.rows[i]?.id ?? `__skeleton_${i}`,
-  dynamicRowHeight: !!props.dynamicRowHeight || !!props.renderDetail || !!slots.detail,
+  dynamicRowHeight: !!props.dynamicRowHeight || !!props.renderDetail || hasSlot.value.detail,
   overscan: props.overscan,
   centerColumnSizes: centerSizes.value,
   startPinnedWidth: regions.value.startWidth,
@@ -923,8 +935,10 @@ defineExpose(api);
 /* ------------------------- apply default view -------------------------- */
 
 let defaultApplied = false;
+// After hydration, as React's effect: a default view applied while hydrating would mismatch the server's HTML.
+const clientReady = useClientReady();
 watch(
-  () => grid.configApi.hydrated,
+  () => grid.configApi.hydrated && clientReady.value,
   (hydrated) => {
     if (defaultApplied || !hydrated) return;
     const { defaultViewId, activeViewId } = grid.views.state;
@@ -959,7 +973,7 @@ const ctx: GridUiContextValue<TData> = {
     return columnVirtualizer.value;
   },
   get dynamicRowHeight() {
-    return !!props.dynamicRowHeight || !!props.renderDetail || !!slots.detail;
+    return !!props.dynamicRowHeight || !!props.renderDetail || hasSlot.value.detail;
   },
   get headerRowCount() {
     return headerRowCount.value;
@@ -1023,10 +1037,11 @@ const moreThanLoaded = computed(
   () => grid.data.hasNextPage || (grid.data.totalCount !== undefined && grid.data.totalCount > grid.rows.length),
 );
 const errorRender = computed(() =>
-  slots.error ? (error: unknown, retry: () => void): VNodeChild => slots.error!({ error, retry }) : props.errorState,
+  hasSlot.value.error ? (error: unknown, retry: () => void): VNodeChild => slots.error!({ error, retry }) : props.errorState,
 );
-const loadingContent = computed(() => !!slots.loading || props.loadingState !== undefined);
-const emptyContent = computed(() => !!slots.empty || props.emptyState !== undefined);
+// As React: a falsy `loadingState` keeps the skeleton rows; a `null` `emptyState` keeps the built-in text (`??`).
+const loadingContent = computed(() => hasSlot.value.loading || !!props.loadingState);
+const emptyContent = computed(() => hasSlot.value.empty || props.emptyState != null);
 
 /** Renders a `VNodeChild` handed over as a prop (React renders a `ReactNode` prop the same way). */
 const RenderNode: FunctionalComponent<{ node?: unknown }> = (p) => p.node as VNodeChild;
@@ -1039,7 +1054,6 @@ const DefaultToolbar: FunctionalComponent = () =>
   props.showToolbar ? h(Toolbar, { sidebarEnabled: sidebarEnabled.value, viewsEnabled: viewsEnabled.value }) : null;
 const toolbarNode = (): VNodeChild =>
   slots.toolbar ? slots.toolbar({ defaultToolbar: DefaultToolbar }) : props.toolbar ? props.toolbar(h(DefaultToolbar)) : h(DefaultToolbar);
-const ToolbarSlot: FunctionalComponent = () => toolbarNode();
 
 const onScrollFocus = (e: FocusEvent) => {
   if (e.target === e.currentTarget && !table.getFocusedCell()) {
@@ -1063,7 +1077,7 @@ const onScrollFocus = (e: FocusEvent) => {
     :class="`dg-root relative flex flex-col overflow-hidden border border-dg-border ${classNames.root ?? ''}`"
     :style="{ ...cssVars, height: typeof props.height === 'number' ? `${props.height}px` : props.height }"
   >
-    <ToolbarSlot />
+    <RenderNode :node="toolbarNode()" />
     <ColumnDndContext :axis="props.showGroupPanel && grid.groupingEnabled ? 'free' : 'horizontal'" :on-move="onHeaderDrop" :get-label="grid.getLabel">
     <GroupPanel v-if="props.showGroupPanel && grid.groupingEnabled" />
     <FilterChips />

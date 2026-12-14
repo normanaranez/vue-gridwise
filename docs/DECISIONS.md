@@ -181,3 +181,11 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **The `#tree-label` slot now reaches the tree column.** It was declared in `DataGridSlots` and shown on the tree-data page but never read; `DataGrid.vue` now hands the core a `treeData` whose `column.renderLabel` calls the slot (the slot wins), as `#detail` does for `renderDetail`.
 - **The Hotkeys example is React's at the pinned commit** (47b1c58), without `toolbarControls`/sidebar tab flags: those are React 2.0/3.0 features, ported after Phase 4.
 - **`publicTypes.test.ts` is exempt from the drift check**: React's 9 tests are kept verbatim, but it adds Vue-only pins of `DataGridEmits` and `DataGridSlots`, and its `useGridInfiniteQuery` line waits for Phase 5.
+
+## Phase 4 review fixes (2026-12-14)
+
+- **Slots added or removed after mount take effect.** `instance.slots` isn't reactive, so `DataGrid.vue` keeps a snapshot of which slots are present (`#detail`, `#toolbar`, `#tree-label`, `#empty`, `#loading`, `#error`), refreshed in `onBeforeUpdate`; a later `#detail` turns master-detail on, as a React render prop would. The toolbar renders through the grid's own render, so its slot content stays current.
+- **Pinned rows follow in-place changes** (`push`, `splice`, index assignment): `PinnedRows.vue` watches them one level deep into a raw copy, like `data`.
+- **Stored layouts apply after hydration, not during it** (`core/ssr.ts`, `useClientReady()`). Reading a sync storage adapter while hydrating server HTML rendered a different layout and produced hydration mismatches. React reads storage in effects, after hydration; Vue now waits for mount when hydrating (and still applies sync storage before the first paint on a plain client mount). The default view waits too.
+- **`emptyState: null` keeps the built-in "No rows" text and a falsy `loadingState` keeps the skeleton**, as React's `children ?? …` and `loadingState ? …` do.
+- **Turning `rowDrag` off while a row is lifted drops the drag.** React keeps the lifted state and its window key listener; Vue clears it, so the keyboard isn't left swallowed. A fix React lacks, kept deliberately.
