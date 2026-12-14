@@ -1,6 +1,6 @@
 import { defineComponent, h, nextTick, shallowRef } from 'vue';
 import { render } from '@testing-library/vue';
-import { DataGrid, DataGridThemeProvider, materialTheme, provideDataGridTheme, type GridColumnDef } from '../../src';
+import { DataGrid, DataGridThemeProvider, elementPlusTheme, materialTheme, provideDataGridTheme, themes, type GridColumnDef } from '../../src';
 
 // Vue-only: React's provider is covered by its SSR test only; here the provider, its composable form, precedence and
 // reactivity are pinned through the grid's root attributes.
@@ -56,4 +56,22 @@ test("a grid's own initialConfig density wins over the provider's", () => {
     h(DataGridThemeProvider, { density: 'compact' }, () => grid({ initialConfig: { density: 'comfortable' } })),
   );
   expect(root(container)).toHaveAttribute('data-dg-density', 'comfortable');
+});
+
+// Vue only (user, 2026-12-14): an Element Plus preset, for apps built with Element Plus. Values are Element Plus's own
+// CSS variables (theme-chalk base.css and dark/css-vars.css) and its default table sizes.
+test('the Element Plus preset applies its tokens and table sizes', () => {
+  const { container } = render(() => grid({ theme: themes.elementPlus }));
+  const r = root(container);
+  expect(r).toHaveAttribute('data-dg-theme', 'elementPlus');
+  expect(r.style.getPropertyValue('--dg-accent')).toBe('#409eff');
+  expect(r.style.getPropertyValue('--dg-header-text')).toBe('#909399');
+  expect(r.style.getPropertyValue('--dg-radius')).toBe('4px');
+  expect(r.style.getPropertyValue('--dg-row-height')).toBe('40px');
+});
+
+test('the Element Plus preset has a dark mode from Element Plus dark tokens', () => {
+  const { container } = render(() => grid({ theme: elementPlusTheme, colorMode: 'dark' }));
+  expect(root(container).style.getPropertyValue('--dg-bg')).toBe('#141414');
+  expect(root(container).style.getPropertyValue('--dg-text')).toBe('#cfd3dc');
 });

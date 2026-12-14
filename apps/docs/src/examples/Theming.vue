@@ -13,7 +13,7 @@ const density = ref<Density>('standard');
 </script>
 
 <!--
-  Six presets, light and dark modes, and three densities. Every preset is a
+  Seven presets (Element Plus is Vue only), light and dark modes, and three densities. Every preset is a
   set of tokens (CSS variables), so you can start from one and override a few.
 -->
 <template>

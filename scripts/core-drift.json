@@ -53,7 +53,7 @@
     "src/theme/presets/bootstrap.ts": "same",
     "src/theme/presets/chakra.ts": "same",
     "src/theme/presets/default.ts": "same",
-    "src/theme/presets/index.ts": "same",
+    "src/theme/presets/index.ts": "patch",
     "src/theme/presets/material.ts": "same",
     "src/theme/presets/shadcn.ts": "same",
     "src/theme/tokens.ts": "same",

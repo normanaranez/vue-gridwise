@@ -26,7 +26,8 @@ watchEffect((onCleanup) => {
   const source = code;
   const language = lang;
   void getHighlighter().then((h) => {
-    if (!cancelled) html.value = h.codeToHtml(source, { lang: language, theme });
+    // github-light's orange (#e36209, used for SFC props and TS fields) is 3.9:1 on white; axe fails it.
+    if (!cancelled) html.value = h.codeToHtml(source, { lang: language, theme, colorReplacements: { '#e36209': '#b54708' } });
   });
   onCleanup(() => {
     cancelled = true;
@@ -53,6 +54,6 @@ onBeforeUnmount(() => clearTimeout(timer));
     </button>
     <!-- Shiki output is generated from our own example sources, not user input. -->
     <div v-if="html" class="overflow-auto [&>pre]:p-4" v-html="html" />
-    <pre v-else class="overflow-auto bg-surface p-4"><code>{{ code }}</code></pre>
+    <pre v-else class="overflow-auto bg-surface p-4" tabindex="0"><code>{{ code }}</code></pre>
   </div>
 </template>

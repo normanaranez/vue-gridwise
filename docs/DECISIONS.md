@@ -194,3 +194,15 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 
 - **`DataGridComponentProps<TData>` is exported**, as the spec's public types list says: the props `<DataGrid>` declares, for typing wrapper components. Pinned in `publicTypes.test.ts` and the built-types check.
 - **A theme provider's density applies** (see Phase 4.15).
+
+## Docs landing page (2026-12-14)
+
+- **The home page is React's whole landing page**, ported from the pinned commit ahead of Phase 6 because the grid features it shows were done: the live market hero, bento cards, performance showcase, code-to-result, two styled grids, comparison, features list, the "everything on" grid (`KitchenSink`), sponsors and community. `brand/gridTheme.ts` and `brand/sponsors.ts` are ported as React has them.
+- **Differences:** the hero keeps a pre-release badge and has no playground button until the playground page exists (Phase 6); the bento card shows Vue's measured bundle sizes (147.1 / 44.8 / 3.7 kB), not React's; `MiniDemos` is one component with a `demo` prop (one SFC per file); the comparison caption says "other data grids" (MUI X has no Vue version) and links "Open an issue" to this repo.
+- **`landing.spec` adds a Vue-only test that the hero's prices really stream and that Pause stops them**, which React's spec never checks.
+
+## Element Plus (user, 2026-12-14)
+
+- **The landing comparison compares Element Plus instead of MUI X Data Grid** (user: MUI X is React only). Every Element Plus cell was checked on 2026-12-14 against its docs source (`docs/en-US/component/table.md`, `table-v2.md`) and Table V2's grid source, which renders one grid column per row (no column virtualization). The AG Grid and TanStack source links now point at their Vue pages.
+- **New Vue-only preset `elementPlusTheme` (`themes.elementPlus`, `ThemeName` gains `'elementPlus'`)**, asked for by the user. Its tokens are Element Plus's compiled CSS variables (`theme-chalk/base.css`, `dark/css-vars.css`) and its `el-table` sizes: 32/40/48px rows, 8/12/16px cell padding. A public API addition; `presets/index.ts` is now a drift `patch`. Like the other presets it follows the library's colours, not WCAG: Element Plus's `#909399` header text and `#409eff` accent are below 4.5:1 on white.
+- **The docs' code blocks swap github-light's `#e36209` for `#b54708`** (3.9:1 → 5.4:1 on white) and the not-yet-highlighted `<pre>` is focusable, as Shiki's own is: the full-page axe scan of the new home page found both.

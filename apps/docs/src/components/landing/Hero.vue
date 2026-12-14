@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import BasicGrid from '../../examples/BasicGrid.vue';
-import ExampleFrame from '../ExampleFrame.vue';
 import InstallTabs from '../InstallTabs.vue';
+import LiveMarket from '../overview/LiveMarket.vue';
 import { ArrowRightIcon } from '../site/Icons';
 
 const version = __LIB_VERSION__;
@@ -9,8 +8,7 @@ const version = __LIB_VERSION__;
 
 <!--
   React's hero. Until the port reaches parity, the badge says "pre-release" instead of
-  announcing a feature, there is no playground button, and the frame shows the basic grid
-  instead of the live market (which arrives with the Phase 6 landing page).
+  announcing a feature, and there is no playground button (the playground is Phase 6).
 -->
 <template>
   <section class="ov-hero" aria-labelledby="hero-title">
@@ -31,7 +29,7 @@ const version = __LIB_VERSION__;
     </div>
     <div class="ov-container mt-14">
       <div class="ov-frame">
-        <ExampleFrame><BasicGrid /></ExampleFrame>
+        <LiveMarket />
       </div>
     </div>
   </section>

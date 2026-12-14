@@ -6,7 +6,21 @@ A theme is a set of tokens: colours, radius, font, shadows and densities. The gr
 
 ## Presets
 
-`themes.default`, `themes.material`, `themes.antd`, `themes.bootstrap`, `themes.chakra` and `themes.shadcn`. Each has light and dark tokens. The shadcn preset reads your shadcn CSS variables (`--background`, `--primary`, …), so it follows your app's theme.
+`themes.default`, `themes.material`, `themes.antd`, `themes.bootstrap`, `themes.chakra`, `themes.shadcn` and `themes.elementPlus`. Each has light and dark tokens. The shadcn preset reads your shadcn CSS variables (`--background`, `--primary`, …), so it follows your app's theme.
+
+### Element Plus
+
+For apps built with [Element Plus](https://element-plus.org), `elementPlusTheme` (also `themes.elementPlus`) matches its table: the `#409eff` primary, a 4px radius, `#ebeef5` lines and its row heights (32, 40 and 48px for compact, standard and comfortable). The colours are Element Plus's own CSS variables, light and dark. It's a Vue-only preset.
+
+```vue
+<script setup lang="ts">
+import { DataGrid, elementPlusTheme } from '@gridwise/vue';
+</script>
+
+<template>
+  <DataGrid :theme="elementPlusTheme" :columns="columns" :data="rows" :get-row-id="(r) => r.id" />
+</template>
+```
 
 ## Your own
 

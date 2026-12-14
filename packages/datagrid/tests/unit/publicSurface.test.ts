@@ -26,6 +26,8 @@ test('the main entry exports the documented runtime API', () => {
     [
       // Vue: the `GridWise` plugin (also the default export) and `provideDataGridTheme`, the provider as a composable.
       'CONFIG_VERSION', 'DataGrid', 'DataGridThemeProvider', 'GridWise', 'TREE_COLUMN_ID', 'aggregations', 'antdTheme', 'bootstrapTheme', 'default',
+      // Vue only (user, 2026-12-14): the Element Plus preset.
+      'elementPlusTheme',
       'chakraTheme', 'configsEqual', 'defaultDensity', 'defaultHotkeys', 'defaultTheme', 'en', 'localStorageAdapter',
       'materialTheme', 'matchFilter', 'memoryStorageAdapter', 'mergeLocale', 'noopStorageAdapter', 'provideDataGridTheme', 'sessionStorageAdapter',
       'shadcnTheme', 'themes', 'useDataGrid',

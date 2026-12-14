@@ -54,6 +54,7 @@ All decisions are final in the design doc: [`superpowers/specs/2026-12-14-vue-po
 | `GridConfigApi`, `UpdateOptions`, `ColumnNode`, `ColumnInfo`, `RowSelectionApi`, `TreeState`, `ServerGroupsApi`, `ServerNode`, `ViewsApi`, `InfiniteStatus`, `DataQuery`, `MigrateFn` (`publicTypes.ts`) | types | same names | ☑ done |
 | `DataGridThemeProvider` | component | `DataGridThemeProvider.vue` + `provideDataGridTheme()` (D18) | ☑ done (Phase 4.15; `ThemeProvider` tests, `visual.spec`) |
 | `themes`, `defaultTheme`, `materialTheme`, `antdTheme`, `bootstrapTheme`, `chakraTheme`, `shadcnTheme` | theme presets | same (pure TS, copied) | ☑ done |
+| `elementPlusTheme` (`themes.elementPlus`) | — (Vue only) | Element Plus preset, from Element Plus's own CSS variables and table sizes (user, 2026-12-14) | ☑ done (ThemeProvider.test) |
 | `ThemeName`, `GridTokens`, `DensityTokens`, `ThemeOverrides` | types | same | ☑ done (exported; Phase 4.15) |
 | `defaultDensity` | constant | same | ☑ done |
 | `en` | locale | same | ☑ done |
@@ -582,7 +583,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 | `ExampleFrame` (`DataGridThemeProvider` + `dir`) | `dir` only | ◐ partial (theme provider lands with theming, Phase 4) |
 | `CodeBlock`, `InstallTabs`, `Example`, `LiveExample`, MDX `a`/`Callout` | Same; examples are `.vue`, highlighted as `vue` | ☑ done |
 | `PropsTable`, `generate-api.ts`, `AdvancedBadge`, `Kbd` | — | ☐ todo (Phase 6, with the API pages) |
-| Landing page (`Overview`: hero, bento, perf showcase, code-to-result, styled showcase, comparison, community, sponsors) | Hero only, with the basic grid in place of the live market and a pre-release badge | ◐ partial (rest in Phase 6) |
+| Landing page (`Overview`: hero, bento, perf showcase, code-to-result, styled showcase, comparison, community, sponsors) | Every section, with the live market grid in the hero. Differences: a pre-release badge, no playground button (Phase 6), bundle sizes are Vue's, comparison caption says "other data grids" | ☑ done (`landing.spec` twin + live-prices test) |
 | Pages: Getting Started, Contributing | Ported for Vue (install, styles, plugin, entry points) | ◐ partial (Getting Started grows with the API: SSR, server data) |
 | Other 40 pages | Arrive with their feature slices (Phase 4) and Phase 6; nav, header and footer list a page only once it exists | ☐ todo |
 

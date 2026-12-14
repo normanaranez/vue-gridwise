@@ -1,10 +1,12 @@
-@@ -24,9 +24,10 @@ test('the main entry exports the documented runtime API', () => {
+@@ -24,9 +24,12 @@ test('the main entry exports the documented runtime API', () => {
    expect(names).toBeNull();
    expect(Object.keys(main).sort()).toEqual(
      [
 -      'CONFIG_VERSION', 'DataGrid', 'DataGridThemeProvider', 'TREE_COLUMN_ID', 'aggregations', 'antdTheme', 'bootstrapTheme',
 +      // Vue: the `GridWise` plugin (also the default export) and `provideDataGridTheme`, the provider as a composable.
 +      'CONFIG_VERSION', 'DataGrid', 'DataGridThemeProvider', 'GridWise', 'TREE_COLUMN_ID', 'aggregations', 'antdTheme', 'bootstrapTheme', 'default',
++      // Vue only (user, 2026-12-14): the Element Plus preset.
++      'elementPlusTheme',
        'chakraTheme', 'configsEqual', 'defaultDensity', 'defaultHotkeys', 'defaultTheme', 'en', 'localStorageAdapter',
 -      'materialTheme', 'matchFilter', 'memoryStorageAdapter', 'mergeLocale', 'noopStorageAdapter', 'sessionStorageAdapter',
 +      'materialTheme', 'matchFilter', 'memoryStorageAdapter', 'mergeLocale', 'noopStorageAdapter', 'provideDataGridTheme', 'sessionStorageAdapter',
