@@ -75,6 +75,8 @@ const measure = (el: Element | ComponentPublicInstance | null) => ui.rowVirtuali
     :aria-busy="edit.isRowSaving(row.id) || undefined"
     :data-index="index"
     :data-row-id="row.id"
+    :data-dragging="ui.rowDrag.state?.rowId === row.id || undefined"
+    :data-drop="ui.rowDrag.state?.target?.rowId === row.id ? ui.rowDrag.state.target.position : undefined"
     :ref="ui.dynamicRowHeight || hasDetail ? measure : undefined"
     :class="`dg-row absolute start-0 top-0 flex flex-col ${ui.classNames.row ?? ''}`"
     :style="{

@@ -20,6 +20,7 @@ import type {
 import type { ColumnLayout } from './layout';
 import type { CellMenuTarget } from '../features/menu/CellMenu.vue';
 import type { FillUi } from '../features/fill/useFillHandle';
+import type { RowDragUi } from '../features/rowDrag/useRowDrag';
 
 /** React's notification callbacks, which `<DataGrid>` turns into events (`DataGridEmits`). */
 export type DataGridEmitCallback =
@@ -98,6 +99,8 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   autosize: (columnIds?: string[]) => void;
   /** Focuses a grid cell (e.g. after an editor closes). */
   focusCell: (rowId: string, columnId: string) => void;
+  /** Row drag state (`rowDrag`). */
+  rowDrag: RowDragUi<TData>;
   /** Master-detail: opens or closes a row's detail panel (respects `hasDetail` and `detailExpandMode`, emits the change). */
   setDetail: (row: GridRow<TData>, expanded: boolean) => void;
   /** Row editing: moves to the row's next or previous editor without saving. */

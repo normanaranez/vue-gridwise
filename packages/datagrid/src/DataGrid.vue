@@ -64,6 +64,10 @@ import VirtualBody, { LOADING_MORE_ROWS } from './components/Body/VirtualBody.vu
 import ColumnDndContext from './features/dnd/HeaderDndContext.vue';
 import FilterChips from './features/filter/FilterChips.vue';
 import { createSelectionColumn } from './features/selection/SelectionColumn';
+import { useRowDrag } from './features/rowDrag/useRowDrag';
+import { createDragColumn } from './features/rowDrag/DragColumn';
+import RowDragPreview from './features/rowDrag/RowDragPreview.vue';
+import { formatValue } from './core/format';
 import { createExpandColumn, detailModeOf, setAllDetails, setDetail, type DetailTable } from './features/detail/useMasterDetail';
 import Announcer, { type AnnouncerHandle } from './components/Announcer.vue';
 import Toolbar from './components/Toolbar/Toolbar.vue';
@@ -133,8 +137,10 @@ const renderDetail = computed<((row: GridRow<TData>) => VNodeChild) | undefined>
 
 const systemColumns = computed<GridColumnDef<TData>[]>(() => {
   const cols: GridColumnDef<TData>[] = [];
-  if (checkboxSelection.value && props.selectionMode !== 'none') cols.push(createSelectionColumn<TData>());
+  if (props.rowDrag) cols.push(createDragColumn<TData>());
+  // Tree data uses row expansion itself, so it takes precedence over master-detail.
   if (renderDetail.value && !props.treeData) cols.push(createExpandColumn<TData>());
+  if (checkboxSelection.value && props.selectionMode !== 'none') cols.push(createSelectionColumn<TData>());
   return cols;
 });
 
@@ -764,6 +770,29 @@ const alignFocused = (align: 'left' | 'center' | 'right') => {
 };
 
 const fill = useFillHandle(table, editing, () => !!props.fillHandle);
+const rowDrag = useRowDrag<TData>(() => {
+  const labelColumn = navColumns.value[0];
+  return {
+    enabled: !!props.rowDrag,
+    // Sorted or grouped, the screen order isn't the data order: a drop position would mean nothing.
+    disabled: grid.config.sorting.length > 0 || grid.grouped,
+    tree: !!grid.tree,
+    rows: grid.rows,
+    isDroppable: (row) => !grid.isGroupRow(row) && !isServerNode(row.original) && !grid.tree?.model.fillers.has(row.original),
+    scrollRef,
+    rowVirtualizer: rowVirtualizer.value,
+    onRowDrop: (event) => emit('row-drop', event),
+    canDropRow: props.canDropRow,
+    announce: (text) => announcerRef.value?.announce(text),
+    labelOf: (row) =>
+      labelColumn ? formatValue(row.getValue(labelColumn.id), row.original, labelColumn.columnDef.meta, locale.value.code) || row.id : row.id,
+    locale: locale.value,
+    refocus: (rowId) =>
+      requestAnimationFrame(() => {
+        scrollRef.value?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(rowId)}"] [data-dg-drag-handle]`)?.focus();
+      }),
+  };
+});
 const fillDown = () => {
   const filled = editing.fillDown();
   const c = filled && editing.getRangeContext();
@@ -946,6 +975,9 @@ const ctx: GridUiContextValue<TData> = {
   setFilterOpenFor: (id) => (filterOpenFor.value = id),
   autosize,
   focusCell,
+  get rowDrag() {
+    return rowDrag as never;
+  },
   setDetail: (row, expanded) => toggleDetail(row as GridRow<TData>, expanded),
   moveRowEditor,
   fill,
@@ -1107,5 +1139,6 @@ const onScrollFocus = (e: FocusEvent) => {
     <div :ref="(el) => (portal = el as HTMLElement | null)" />
     <ShortcutsDialog :open="shortcutsOpen" @close="shortcutsOpen = false" />
     <CellMenu v-if="cellMenu" :target="cellMenu" @close="cellMenu = null" />
+    <RowDragPreview v-if="props.rowDrag" />
   </div>
 </template>

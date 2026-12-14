@@ -150,3 +150,10 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **The panel content renders in a child functional component inside `CellErrorBoundary`**, so `onErrorCaptured` catches what the slot or `renderDetail` throws. The row goes in as a declared prop, or the panel wouldn't re-render when the row changes.
 - **Escape from a teleported popup never reaches the panel.** React's portals bubble through the React tree, so React checks `currentTarget.contains(target)`; a Vue `<Teleport>` doesn't bubble to the panel at all. The same check stays for popups rendered inside the panel.
 - **The examples' panel components are `defineComponent` + `h()` in a plain `<script>` block of the same file**, so the docs' "show source" view holds the whole example (one example = one `.vue` file, as React's one `.tsx`).
+
+## Phase 4.12: row drag (2026-12-14)
+
+- **`useRowDrag` is a composable reading its arguments through a getter**, so every handler sees the current props as React's `latest` ref does. State is a `shallowRef`; the component reads a getter object (`ui.rowDrag`).
+- **The capture listeners are added by a `flush: 'sync'` watcher** on "a row is lifted". React adds them in the effect after the lifting render; a Vue post-flush watcher would leave a gap in which a key pressed straight after Space reached the grid.
+- **`onRowDrop` is the `row-drop` event**, emitted with React's single `RowDropEvent` argument. Exempt from the drift check (`scripts/core-drift.json`); `dropSlots.ts` stays a byte-identical copy.
+- **System columns are added in React's order: drag, expand, selection.**

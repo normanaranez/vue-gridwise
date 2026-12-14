@@ -85,6 +85,7 @@
   },
   "exempt": {
     "src/index.ts": "Rewritten for Vue: exports the SFC and the GridWise plugin, and grows as each phase ports what React exports.",
-    "src/features/fill/useFillHandle.ts": "A React hook (state, refs, effects) rewritten as a Vue composable: same logic, refs and watchers in place of useState/useEffect."
+    "src/features/fill/useFillHandle.ts": "A React hook (state, refs, effects) rewritten as a Vue composable: same logic, refs and watchers in place of useState/useEffect.",
+    "src/features/rowDrag/useRowDrag.ts": "A React hook (state, refs, effects) rewritten as a Vue composable: same logic, a shallowRef and watchers in place of useState/useEffect."
   }
 }
