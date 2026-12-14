@@ -101,3 +101,9 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **The global search box lands with the toolbar (Phase 4.5).** React renders `GlobalSearch` only inside `Toolbar`, so its five `global search` twins and the `grid.spec` search e2e move there too; nothing else in the grid shows it.
 - **Set-filter options rebuild only when React's would.** React memoises the options (or the server loader) on the other filters and the search as a string key, plus the row count. `ColumnFilter.vue` watches those same keys; a `computed` would also rebuild when an unrelated config change (a sort) re-creates the filter list, and ask the server again. Pinned by a Vue-only test in `ApiRenames.test.ts`.
 - **Filter editors emit `change`** (React passes `onChange`). Internal components only.
+
+## Phase 4.4: selection and the announcer (2026-12-14)
+
+- **Checkboxes are controlled by `preventDefault`.** React's checkbox is `readOnly` and follows `checked`; a Vue click would toggle the DOM box first and leave it out of step when the selection doesn't change (a rejected row, a single-select click). `Checkbox` cancels the browser toggle and lets `checked` follow the state.
+- **The selection column's renderers are small components** (`SelectAllCheckbox`, `RowCheckbox`) created with `h()` in `SelectionColumn.ts`, as React's are, reading the grid through `useGridUi()` from inside `FlexRender`.
+- **No React twin for the checkbox column itself.** React tests it inside the grouping, tree and editing suites (later slices); `Selection.test.ts` adds Vue-only tests now for the column and the `selection-change` payload.

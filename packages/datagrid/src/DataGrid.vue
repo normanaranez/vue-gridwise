@@ -58,6 +58,8 @@ import Header from './components/Header/Header.vue';
 import VirtualBody, { LOADING_MORE_ROWS } from './components/Body/VirtualBody.vue';
 import ColumnDndContext from './features/dnd/HeaderDndContext.vue';
 import FilterChips from './features/filter/FilterChips.vue';
+import { createSelectionColumn } from './features/selection/SelectionColumn';
+import Announcer, { type AnnouncerHandle } from './components/Announcer.vue';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
 import { TREE_COLUMN_ID } from './features/tree/treeData';
 import { useGridVirtualizer } from './features/virtual/useGridVirtualizer';
@@ -110,7 +112,11 @@ const classNames = computed(() => props.classNames ?? {});
 
 /* ------------------------------ grid model ----------------------------- */
 
-const systemColumns = computed<GridColumnDef<TData>[]>(() => []);
+const systemColumns = computed<GridColumnDef<TData>[]>(() => {
+  const cols: GridColumnDef<TData>[] = [];
+  if (checkboxSelection.value && props.selectionMode !== 'none') cols.push(createSelectionColumn<TData>());
+  return cols;
+});
 
 // A callback is handed to the grid only while someone listens, as React's optional callback props are: the grid
 // skips work (building `selectedRows`) for callbacks nobody set.
@@ -320,6 +326,8 @@ const nextEditable = (rowId: string, columnId: string, dir: 1 | -1, sameRow: boo
 };
 
 // After a commit closes an editor: move focus as Enter (down/up) or Tab (next/previous editable cell) would.
+const announcerRef = ref<AnnouncerHandle | null>(null);
+editing.setAnnouncer((text) => announcerRef.value?.announce(text));
 editing.setMoveHandler((move, from) => {
   const rows = grid.rows;
   if (move === 'none') {
@@ -991,6 +999,7 @@ const onScrollFocus = (e: FocusEvent) => {
         <template v-if="grid.selection.count">{{ ` ${locale.rowsSelected(grid.selection.count)}` }}</template>
       </span>
     </div>
+    <Announcer v-if="editing.hasEditableColumns || props.rowDrag" ref="announcerRef" />
     <div :ref="(el) => (portal = el as HTMLElement | null)" />
   </div>
 </template>

@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/vue';
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, nextTick, ref } from 'vue';
 import { describe, expect, test, vi } from 'vitest';
 import { act } from '../renderHook';
-import { DataGrid, useDataGrid, type DataGridInstance, type GridColumnDef, type UseDataGridOptions } from '../../src';
+import { DataGrid, useDataGrid, type DataGridInstance, type DataGridRef, type GridColumnDef, type UseDataGridOptions } from '../../src';
 
 interface Item {
   id: string;
@@ -108,5 +108,22 @@ describe('getFilterOptions is not asked again for unrelated changes', () => {
     await fireEvent.click(screen.getByRole('columnheader', { name: /^B/ }));
     await waitFor(() => expect(screen.getByRole('columnheader', { name: /^B/ })).toHaveAttribute('aria-sort', 'ascending'));
     expect(getFilterOptions).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('renamed props', () => {
+  test('cellSelection={false} turns cell range selection off', () => {
+    const grid = renderHeadless({ cellSelection: false });
+    expect(grid().table.options.enableCellSelection).toBe(false);
+  });
+});
+
+describe('ref selectAll and expandAll', () => {
+  test('selectAll takes an options object', async () => {
+    const gridRef = ref<DataGridRef<Item> | null>(null);
+    render(defineComponent({ setup: () => () => h(DataGrid<Item>, { ref: gridRef, columns, data, getRowId: (r: Item) => r.id, height: 300, selectionMode: 'multiple' }) }));
+    gridRef.value!.selectAll({ acrossPages: false });
+    await nextTick();
+    expect(gridRef.value!.getSelectedRows().map((r) => r.id)).toEqual(['1', '2']);
   });
 });

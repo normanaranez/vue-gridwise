@@ -28,8 +28,10 @@ export const nav: NavSection[] = [
     pages: [
       { slug: 'features/sorting', title: 'Sorting', keywords: 'multi sort server' },
       { slug: 'features/filtering', title: 'Filtering', keywords: 'text number date set quick search global' },
+      { slug: 'features/row-selection', title: 'Row Selection', keywords: 'checkbox select all pages' },
       { slug: 'features/virtualization', title: 'Virtualization', keywords: 'performance 100k rows columns' },
       { slug: 'features/grouped-columns', title: 'Grouped Columns', keywords: 'parent sub columns header groups' },
+      { slug: 'features/cell-range', title: 'Cell Range & Clipboard', keywords: 'copy excel tsv' },
       { slug: 'features/header-menu', title: 'Header Menu', keywords: 'context menu column menu' },
       { slug: 'features/drag-and-drop', title: 'Drag & Drop', keywords: 'reorder move columns dnd' },
       { slug: 'features/resizing', title: 'Resizing', keywords: 'autosize width' },

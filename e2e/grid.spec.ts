@@ -98,6 +98,23 @@ test('pins a column from the header menu and it stays put on horizontal scroll',
   await expect(grid.locator('[data-col-id="m38"]')).toHaveCount(0);
 });
 
+test('copies a cell range as TSV', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const grid = await openExample(page, '/features/cell-range', 'CellRange');
+  const from = grid.locator('[role="row"][data-index="0"] [data-col-id="firstName"]');
+  const to = grid.locator('[role="row"][data-index="1"] [data-col-id="lastName"]');
+  const a = (await from.boundingBox())!;
+  const b = (await to.boundingBox())!;
+  await page.mouse.move(a.x + 5, a.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(b.x + 5, b.y + 5, { steps: 5 });
+  await page.mouse.up();
+  await expect(grid.locator('[data-range]')).toHaveCount(4);
+  await page.keyboard.press('ControlOrMeta+C');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text.trim().split(/\r?\n/)).toEqual(['First name\tLast name', 'Katherine\tLovelace', 'Hedy\tLiskov']);
+});
+
 // Vue-only until the landing page (Phase 6): the hero renders the basic grid.
 
 test('the home page renders a grid', async ({ page }) => {

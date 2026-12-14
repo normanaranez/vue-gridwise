@@ -130,11 +130,11 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `columnOverscan` | `number` |  | 2 | Columns rendered beyond each side of the visible area. | prop (same name) | ☐ todo |
 | `height` | `number \| string` |  | 480 | Grid height: a number in pixels or any CSS length (e.g. `'100%'`). | prop (same name) | ☐ todo |
 | `defaultColumn` | `Partial<GridColumnDef<TData>>` |  |  | Options applied to every column; each column's own definition overrides them. | prop (same name) | ☐ todo |
-| `selectionMode` | `SelectionMode` |  | 'none' | Row selection: none, one row, or many rows. | prop (same name) | ☐ todo |
-| `checkboxSelection` | `boolean` |  |  | Adds a checkbox column for selecting rows. When set to `true`, clicking a row no longer selects it. Left unset, the checkbox column shows when `selectionMode` is `'multiple'` and clicking a row still selects it. | prop (same name) | ☐ todo |
-| `isRowSelectable` | `(row: TData) => boolean` |  |  | Return `false` for rows the user can't select; their checkbox is disabled. Default: every row. | prop (same name) | ☐ todo |
-| `cellSelection` | `boolean` |  | true | Cell range selection (click and drag, Shift+click, Shift+arrows) and copying it. | prop (same name) | ☐ todo |
-| `copyHeaders` | `boolean` |  | false | Copying cells or rows puts the column headers on the first line. | prop (same name) | ☐ todo |
+| `selectionMode` | `SelectionMode` |  | 'none' | Row selection: none, one row, or many rows. | prop (same name) | ☑ done (Vue-only `Selection.test.ts`) |
+| `checkboxSelection` | `boolean` |  |  | Adds a checkbox column for selecting rows. When set to `true`, clicking a row no longer selects it. Left unset, the checkbox column shows when `selectionMode` is `'multiple'` and clicking a row still selects it. | prop (same name) | ☑ done (`SelectionColumn.ts`) |
+| `isRowSelectable` | `(row: TData) => boolean` |  |  | Return `false` for rows the user can't select; their checkbox is disabled. Default: every row. | prop (same name) | ☑ done |
+| `cellSelection` | `boolean` |  | true | Cell range selection (click and drag, Shift+click, Shift+arrows) and copying it. | prop (same name) | ☑ done (twin `renamed props`; e2e `copies a cell range as TSV`) |
+| `copyHeaders` | `boolean` |  | false | Copying cells or rows puts the column headers on the first line. | prop (same name) | ☑ done (e2e copy range) |
 | `floatingFilters` | `boolean` |  | false | Shows a row of filters under the column headers. | prop (same name) | ☑ done (twin `classNames.filterCell`) |
 | `showToolbar` | `boolean` |  | true | Shows the toolbar above the grid (search, views, undo/redo, density, export and the sidebar toggle). | prop (same name) | ☐ todo |
 | `theme` | `ThemeInput` |  |  | Theme overrides for this grid. Takes precedence over a surrounding `ThemeProvider`. | prop (same name) | ☐ todo |
@@ -162,7 +162,7 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `onColumnSizingChange` | `(columnSizing: Record<string, number>) => void` |  |  | Called (debounced) after columns are resized, with every column's width. | emit `column-sizing-change` (same args) → `@column-sizing-change` | ☐ todo |
 | `onColumnPinningChange` | `( columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide \| false }, ) => void` |  |  | Called after a column is pinned or unpinned, with the whole pinning and what changed. | emit `column-pinning-change` (same args) → `@column-pinning-change` | ☑ done (twin `ApiRenames`) |
 | `onColumnVisibilityChange` | `(visibility: Record<string, boolean>) => void` |  |  | Called when columns are shown or hidden, with every column's visibility. | emit `column-visibility-change` (same args) → `@column-visibility-change` | ☐ todo |
-| `onSelectionChange` | `(selection: SelectionState, selectedRows: TData[]) => void` |  |  | Called when the selection changes, with the selection state and the selected rows. With `mode: 'all'` on the server, `selectedRows` holds only the loaded ones. | emit `selection-change` (same args) → `@selection-change` | ☐ todo |
+| `onSelectionChange` | `(selection: SelectionState, selectedRows: TData[]) => void` |  |  | Called when the selection changes, with the selection state and the selected rows. With `mode: 'all'` on the server, `selectedRows` holds only the loaded ones. | emit `selection-change` (same args) → `@selection-change` | ☑ done (emit `selection-change`, Vue-only test) |
 | `onScrollEnd` | `() => void` |  |  | Called once when the user scrolls to the last row and there are no more pages to load. | emit `scroll-end` (same args) → `@scroll-end` | ☐ todo |
 | `onExport` | `(options: ExportOptions) => void` |  |  | Called after an export file is written, with the options used (including the resolved `scope`). | emit `export` (same args) → `@export` | ☐ todo |
 | `onRenderError` | `(error: unknown, info: { rowId: string; columnId: string }) => void` |  |  | Called when a custom cell renderer throws. The cell shows an error mark instead; the rest of the grid keeps working. | emit `render-error` (same args) → `@render-error` | ☐ todo |
@@ -201,10 +201,10 @@ React: `forwardRef` + `useImperativeHandle`. Vue: `defineExpose` with the same n
 | `redo` | `() => void` | Redoes the latest undone step. | exposed, same | ☐ todo |
 | `canUndo` | `() => boolean` | Whether `undo` has a step to undo, as of the last render (call it after React has re-rendered). | exposed; "as of last render" becomes "as of the last flush". Note in DECISIONS | ☐ todo |
 | `canRedo` | `() => boolean` | Whether `redo` has a step to redo, as of the last render. | exposed; "as of last render" becomes "as of the last flush". Note in DECISIONS | ☐ todo |
-| `getSelectedRows` | `() => TData[]` | Returns the selected rows' data. With server data, only the loaded rows. | exposed, same | ☐ todo |
+| `getSelectedRows` | `() => TData[]` | Returns the selected rows' data. With server data, only the loaded rows. | exposed, same | ☑ done |
 | `getSelectionState` | `() => SelectionState` | Returns the selection by row id; `mode: 'all'` means every row except `excludedIds`. | exposed, same | ☐ todo |
-| `clearSelection` | `() => void` | Deselects every row. | exposed, same | ☐ todo |
-| `selectAll` | `(options?: { acrossPages?: boolean }) => void` | Selects every row. `acrossPages` (server data) selects rows that aren't loaded yet too. | exposed, same | ☐ todo |
+| `clearSelection` | `() => void` | Deselects every row. | exposed, same | ☑ done |
+| `selectAll` | `(options?: { acrossPages?: boolean }) => void` | Selects every row. `acrossPages` (server data) selects rows that aren't loaded yet too. | exposed, same | ☑ done (twin `selectAll takes an options object`) |
 | `exportData` | `(options: ExportOptions) => Promise<void>` | Downloads a CSV or Excel file. Resolves when the file is written. | exposed, same | ☐ todo |
 | `copySelection` | `() => Promise<string>` | Copies the selected cell range, or else the selected rows, or else the focused cell, as tab-separated text. Resolves with the copied text (empty when there was nothing to copy). | exposed, same | ☐ todo |
 | `autosizeColumns` | `(columnIds?: string[]) => void` | Fits columns to their content. Default: every resizable column. | exposed, same | ☐ todo |
@@ -445,8 +445,8 @@ Each row is ported from the named React source and verified by the ported tests 
 | **Cell menu** | `cellContextMenu`: right-click, ContextMenu key or Shift+F10; `getContextMenuItems` (`kind:'cell'`) | `features/menu/CellMenu.tsx` | ☐ todo |
 | **Sidebar** | Columns tab (tree with reorder, visibility, pin), filters tab, views tab, row-groups section; `position`, `tabs`, `defaultTab`, `enabled`; open state in config | `components/Sidebar` | ☐ todo |
 | **Toolbar** | Search, views, undo/redo, density, export, sidebar toggle; `showToolbar`; `toolbar(default)` override | `components/Toolbar` | ☐ todo |
-| **Selection** | none/single/multiple, checkbox column rules (`checkboxSelection` unset vs true), `isRowSelectable`, select all across pages (`mode:'all'`), tri-state for tree/groups, `onSelectionChange(state, rows)` | `features/selection`, `features/grouping/groupSelection.ts` | ☐ todo |
-| **Cell range & clipboard** | Range by drag, Shift+click, Shift+arrows; copy as TSV (range → selected rows → focused cell); `copyHeaders`; data rows in display order (collapsed groups included) | `features/range` | ☐ todo |
+| **Selection** | none/single/multiple, checkbox column rules (`checkboxSelection` unset vs true), `isRowSelectable`, select all across pages (`mode:'all'`), tri-state for tree/groups, `onSelectionChange(state, rows)` | `features/selection`, `features/grouping/groupSelection.ts` | ◐ modes, checkbox column, `isRowSelectable`, across pages, emit done (Phase 4.4); tri-state for tree/groups twins with slices 9–10 |
+| **Cell range & clipboard** | Range by drag, Shift+click, Shift+arrows; copy as TSV (range → selected rows → focused cell); `copyHeaders`; data rows in display order (collapsed groups included) | `features/range` | ☑ done (e2e `copies a cell range as TSV`) |
 | **Editing** | Built-in editors text/number/select/date/checkbox + custom component; `editable` (bool/fn), `validate`, `valueParser` (locale-aware numbers), typing starts edit with `initialText`, F2/Enter, Enter/Shift+Enter/Tab/Shift+Tab moves, Escape cancels, async save with saving/saved/error states and revert on reject, `editSaveFailed`, row mode with batch save, `startEditing`/`stopEditing` | `features/editing` | ☐ todo |
 | **Paste / clear** | Paste TSV from Excel/Sheets at range or focus (validated per value), Delete clears the range, batches through `onCellsEdit` or per-cell `onCellEdit` | `features/editing/pastePlan.ts`, `useCellEditing.ts` | ☐ todo |
 | **Fill handle** | Corner handle drag to fill, Mod+D, `classNames.fillHandle` | `features/fill` | ☐ todo |
@@ -515,7 +515,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 | unit/useGridConfig | 31 | tests/unit/useGridConfig | ☑ ported |
 | unit/useInfiniteRows | 23 | tests/unit/useInfiniteRows | ☑ ported |
 | unit/views | 31 | tests/unit/views | ☑ ported |
-| components/ApiRenames | 11 | tests/components/ApiRenames | ◐ 3/11 ported |
+| components/ApiRenames | 11 | tests/components/ApiRenames | ◐ 5/11 ported |
 | components/CellEditing | 25 | tests/components/CellEditing | ☐ todo |
 | components/CellMenu | 10 | tests/components/CellMenu | ☐ todo |
 | components/ClassNames | 2 | tests/components/ClassNames | ☑ ported |
@@ -569,7 +569,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 
 ## 8. Playground (one page per React example)
 
-`Alignment, ApiStorage, BasicGrid, CellEditing, CellMenu, CellRange, ControlledConfig, CustomEditor, CustomTheme, DragAndDrop, EmptyLoading, ErrorHandling, Export, ExportAll, FillHandle, Filtering, GroupedColumns, HeaderMenu, Headless, Hotkeys, I18nRtl, InfiniteReactQuery (→ InfiniteVueQuery), InfiniteScroll, KitchenSink, MasterDetail, MasterDetailForm, MasterDetailSingle, MultiSort, Pagination, PerfBench, Persistence, PinnedRows, Pinning, Playground, QuickStart, Resizing, RowDrag, RowEditing, RowGroupingGrid, RowSelection, SavedViews, SelectAcrossPages, ServerFilters, ServerGroupingGrid, ServerPagination, Sidebar, SpreadsheetEditing, Theming, TreeData, TreeDataOrgChart, TreeRowDrag, UrlState, Virtualization`. That's 53 `.vue` pages sharing ported `columns.ts` + `mockApi.ts`. Status: ◐ 14/53 (BasicGrid, QuickStart, MultiSort, Virtualization, EmptyLoading, ErrorHandling, GroupedColumns, Resizing, Pinning, Alignment, DragAndDrop, HeaderMenu, Filtering, ServerFilters).
+`Alignment, ApiStorage, BasicGrid, CellEditing, CellMenu, CellRange, ControlledConfig, CustomEditor, CustomTheme, DragAndDrop, EmptyLoading, ErrorHandling, Export, ExportAll, FillHandle, Filtering, GroupedColumns, HeaderMenu, Headless, Hotkeys, I18nRtl, InfiniteReactQuery (→ InfiniteVueQuery), InfiniteScroll, KitchenSink, MasterDetail, MasterDetailForm, MasterDetailSingle, MultiSort, Pagination, PerfBench, Persistence, PinnedRows, Pinning, Playground, QuickStart, Resizing, RowDrag, RowEditing, RowGroupingGrid, RowSelection, SavedViews, SelectAcrossPages, ServerFilters, ServerGroupingGrid, ServerPagination, Sidebar, SpreadsheetEditing, Theming, TreeData, TreeDataOrgChart, TreeRowDrag, UrlState, Virtualization`. That's 53 `.vue` pages sharing ported `columns.ts` + `mockApi.ts`. Status: ◐ 17/53 (BasicGrid, QuickStart, MultiSort, Virtualization, EmptyLoading, ErrorHandling, GroupedColumns, Resizing, Pinning, Alignment, DragAndDrop, HeaderMenu, Filtering, ServerFilters, RowSelection, SelectAcrossPages, CellRange).
 
 ---
 
