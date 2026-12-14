@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Component, VNodeChild } from 'vue';
 import type {
+  DataGridComponentProps,
   DataGridEmits,
   DataGridProps,
   DataGridSlots,
@@ -224,4 +225,15 @@ test('slots replace the render props and get their arguments as slot props', () 
   expectTypeOf<NonNullable<S['toolbar']>>().toEqualTypeOf<(props: { defaultToolbar: Component }) => VNodeChild>();
   expectTypeOf<NonNullable<S['detail']>>().toEqualTypeOf<(props: { row: GridRow<Item> }) => VNodeChild>();
   expectTypeOf<NonNullable<S['tree-label']>>().toEqualTypeOf<(props: { row: GridRow<Item>; label: string }) => VNodeChild>();
+});
+
+test('the component props are React\'s minus the callbacks that are events, with plain function types', () => {
+  type C = DataGridComponentProps<Item>;
+  type P = DataGridProps<Item>;
+  expectTypeOf<'onConfigChange' | 'onSelectionChange' | 'onRowDrop' | 'onDetailExpandedChange'>().not.toMatchTypeOf<keyof C>();
+  // Callbacks whose result the grid uses stay props.
+  expectTypeOf<'onCellEdit' | 'onCellsEdit' | 'onCellContextMenu'>().toMatchTypeOf<keyof C>();
+  expectTypeOf<C['columns']>().toEqualTypeOf<P['columns']>();
+  expectTypeOf<NonNullable<C['canDropRow']>>().toBeFunction();
+  expectTypeOf<NonNullable<C['fetchPage']>>().returns.toEqualTypeOf<Promise<import('../../src').FetchPageResult<Item, any>>>();
 });

@@ -186,11 +186,21 @@ const callbacks = (): Partial<UseDataGridOptions<TData>> => ({
   ...(listening('onDetailExpandedChange') ? { onDetailExpandedChange: (row: TData, open: boolean) => emit('detail-expanded-change', row, open) } : {}),
 });
 
+// A theme provider's density is the starting one: the grid's own `initialConfig`, stored layouts and the user's choice
+// win (React 1.3.1 drops it, since the config always has a density; DECISIONS).
+const themeCtx = useThemeContext();
+const initialConfig = computed(() => {
+  const density = themeCtx().density;
+  const own = props.initialConfig;
+  return density && !own?.density ? { ...own, density } : own;
+});
+
 const grid = useDataGrid<TData>(
   () =>
     ({
       ...props,
       ...callbacks(),
+      initialConfig: initialConfig.value,
       renderDetail: renderDetail.value,
       treeData: treeData.value,
       selectionMode: props.selectionMode,
@@ -207,10 +217,9 @@ const locale = provideLocale(() => props.locale);
 
 /* -------------------------------- theme -------------------------------- */
 
-const themeCtx = useThemeContext();
 const theme = computed(() => resolveTheme(props.theme ?? themeCtx().theme, defaultTheme));
 const colorMode = computed(() => props.colorMode ?? themeCtx().colorMode ?? 'light');
-const density = computed(() => grid.config.density ?? themeCtx().density ?? 'standard');
+const density = computed(() => grid.config.density);
 const cssVars = computed(() => themeToCssVars(theme.value, colorMode.value, density.value));
 const rowHeight = computed(() => props.rowHeight ?? theme.value.density[density.value].rowHeight);
 const headerHeight = computed(() => theme.value.density[density.value].headerHeight);

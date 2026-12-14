@@ -62,7 +62,7 @@ All decisions are final in the design doc: [`superpowers/specs/2026-12-14-vue-po
 | `CONFIG_VERSION`, `configsEqual` | config | same | ☑ done |
 | `defaultHotkeys` | constant | same (Mod+C, Mod+V, Mod+A, Space, Mod+F, Alt+ArrowDown, Mod+Shift+L/C/R/P, Mod+B, Mod+Z, Mod+Shift+Z, Mod+E, Shift+/, Alt+Enter, Delete, Mod+D) | ☑ done |
 | `aggregations` | constant | same | ☑ done |
-| `TextFilterValue`, `NumberFilterValue`, `DateFilterValue`, `SetFilterValue`, `ColumnFilterValue` | types | same | ☐ todo |
+| `TextFilterValue`, `NumberFilterValue`, `DateFilterValue`, `SetFilterValue`, `ColumnFilterValue` | types | same | ☑ done (filterFns, publicTypes) |
 | `matchFilter` | function | same | ☑ done |
 | `TREE_COLUMN_ID` | constant (`'dg-tree'`) | same | ☑ done |
 | All of `types.ts`: `Align Density ColorMode PinSide FilterType SelectionMode SidebarTab BivariantFn ExportCellValue AggregationKind EditMove CellEditorProps GridColumnMeta GridColumnDef GridColumn GridRow GridCell GridHeader SortItem FilterItem AlignmentConfig GridConfig GridConfigInput ConfigChangeMeta StorageAdapter GridView ViewsState FetchPageParams FetchPageResult FetchPage GroupResult FetchGroupsParams FetchGroupsResult FetchGroups FetchAllParams ExternalDataSource SelectionState CellEventParams ContextMenuItem ContextMenuParams ExportFormat ExportScope ExportOptions RowDropEvent CellEditParams HotkeysOptions GridHotkeyAction SidebarOptions ClassNameSlot PaginationState GridPaginationApi DataGridProps TreeDataCommonOptions TreeDataOptions GridHistory DataGridRef GridEditingApi GridFeatures GridLocale ShortcutLabel GridTheme ThemeInput` | types | same names and shapes. Only `ReactNode`→`VNodeChild`, `ComponentType`→`Component`, `React.MouseEvent`→`MouseEvent` change (D11, D16) | ☑ done |
@@ -103,10 +103,10 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 
 | Prop | Type | Req | Default | Description | Vue equivalent | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `columns` | `ReadonlyArray<GridColumnDef<TData>>` | ✔ |  | Column definitions. Nest `columns` inside a definition to make a header group. | prop (required). Column `header`/`cell`/`footer` render fns return `VNodeChild` (TanStack `FlexRender` for Vue) | ☐ todo |
-| `data` | `ReadonlyArray<TData>` |  |  | Client-side rows. Mutually exclusive with `fetchPage` and `dataSource`. | prop (same name) | ☐ todo |
+| `columns` | `ReadonlyArray<GridColumnDef<TData>>` | ✔ |  | Column definitions. Nest `columns` inside a definition to make a header group. | prop (required). Column `header`/`cell`/`footer` render fns return `VNodeChild` (TanStack `FlexRender` for Vue) | ☑ done (every component test) |
+| `data` | `ReadonlyArray<TData>` |  |  | Client-side rows. Mutually exclusive with `fetchPage` and `dataSource`. | prop (same name) | ☑ done (every component test) |
 | `fetchPage` | `FetchPage<TData>` |  |  | Server-side infinite loading. | prop (same name) | ☑ done (InfiniteCursor, ApiRenames, ServerGrouping, Pagination twins; grid.spec infinite) |
-| `dataSource` | `ExternalDataSource<TData>` |  |  | Rows loaded by an external loader such as React Query. | prop (same name) | ☐ todo |
+| `dataSource` | `ExternalDataSource<TData>` |  |  | Rows loaded by an external loader such as React Query. | prop (same name) | ☑ done (ApiRenames) |
 | `fetchAllForExport` | `(params: FetchAllParams) => Promise<TData[]>` |  |  | Server data: loads every row matching the current sort and filters for an `'all'` export. Without it, an `'all'` export of server data includes only the loaded rows. | prop (same name) | ☑ done (Phase 4.6; Vue-only `Export.test.ts`) |
 | `getFilterOptions` | `( columnId: string, context: { signal: AbortSignal; columnFilters: FilterItem[]; globalFilter: string }, ) => Promise<string[]> \| string[]` |  |  | Server data: the distinct values a set filter offers for a column. Called when the filter opens. `signal` aborts when it closes; `columnFilters` are the *other* columns' filters (so a user can still re-pick values this column's own filter hides) and `globalFilter` is the quick search. One-argument functions still work. | prop (same name) | ☑ done (twins `getFilterOptions context` and the open-sidebar one) |
 | `pageSize` | `number` |  | 100 (25 with `pagination`) | Rows per `fetchPage` request and groups per `fetchGroups` request; with `pagination`, rows per page. | prop (same name) | ☑ done (Phase 4.14; `Pagination` twins, `pagination.spec`) |
@@ -121,15 +121,15 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `canDropRow` | `BivariantFn<[event: RowDropEvent<TData>], boolean>` |  |  | Return `false` to refuse a drop position. A tree row can never be dropped on itself or its descendants. Default: every drop allowed. | prop (same name) | ☑ done (Phase 4.12; `RowDrag` twins, `row-drag.spec`) |
 | `fillHandle` | `boolean` |  | false | Shows a fill handle at the corner of the selected cells: drag it to copy their values into neighbouring cells, like a spreadsheet. `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`. | prop (same name) | ☑ done (Phase 4.8; `FillHandle` twins, e2e) |
 | `loadMoreThreshold` | `number` |  | 10 | Infinite loading: how many rows before the end the next page is requested. | prop (same name) | ☑ done (Phase 4.16; ApiRenames twin) |
-| `getRowId` | `(row: TData, index: number) => string` | ✔ |  | Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id. | prop (required) | ☐ todo |
-| `manualSorting` | `boolean` |  |  | Sorting runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | prop (same name) | ☐ todo |
-| `manualFiltering` | `boolean` |  |  | Filtering runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | prop (same name) | ☐ todo |
-| `rowHeight` | `number` |  |  | Row height in pixels. Default: the theme's height for the current density. | prop (same name) | ☐ todo |
-| `dynamicRowHeight` | `boolean` |  |  | Measure each row's real height (variable row heights). | prop (same name) | ☐ todo |
-| `overscan` | `number` |  | 8 | Rows rendered above and below the visible area, for smoother scrolling. | prop (same name) | ☐ todo |
-| `columnOverscan` | `number` |  | 2 | Columns rendered beyond each side of the visible area. | prop (same name) | ☐ todo |
-| `height` | `number \| string` |  | 480 | Grid height: a number in pixels or any CSS length (e.g. `'100%'`). | prop (same name) | ☐ todo |
-| `defaultColumn` | `Partial<GridColumnDef<TData>>` |  |  | Options applied to every column; each column's own definition overrides them. | prop (same name) | ☐ todo |
+| `getRowId` | `(row: TData, index: number) => string` | ✔ |  | Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id. | prop (required) | ☑ done (every component test) |
+| `manualSorting` | `boolean` |  |  | Sorting runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | prop (same name) | ☑ done (PropCoverage) |
+| `manualFiltering` | `boolean` |  |  | Filtering runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | prop (same name) | ☑ done (PropCoverage) |
+| `rowHeight` | `number` |  |  | Row height in pixels. Default: the theme's height for the current density. | prop (same name) | ☑ done (PropCoverage, VirtualBody) |
+| `dynamicRowHeight` | `boolean` |  |  | Measure each row's real height (variable row heights). | prop (same name) | ☑ done (PropCoverage) |
+| `overscan` | `number` |  | 8 | Rows rendered above and below the visible area, for smoother scrolling. | prop (same name) | ☑ done (PropCoverage) |
+| `columnOverscan` | `number` |  | 2 | Columns rendered beyond each side of the visible area. | prop (same name) | ☑ done (PropCoverage) |
+| `height` | `number \| string` |  | 480 | Grid height: a number in pixels or any CSS length (e.g. `'100%'`). | prop (same name) | ☑ done (component tests) |
+| `defaultColumn` | `Partial<GridColumnDef<TData>>` |  |  | Options applied to every column; each column's own definition overrides them. | prop (same name) | ☑ done (PropCoverage) |
 | `selectionMode` | `SelectionMode` |  | 'none' | Row selection: none, one row, or many rows. | prop (same name) | ☑ done (Vue-only `Selection.test.ts`) |
 | `checkboxSelection` | `boolean` |  |  | Adds a checkbox column for selecting rows. When set to `true`, clicking a row no longer selects it. Left unset, the checkbox column shows when `selectionMode` is `'multiple'` and clicking a row still selects it. | prop (same name) | ☑ done (`SelectionColumn.ts`) |
 | `isRowSelectable` | `(row: TData) => boolean` |  |  | Return `false` for rows the user can't select; their checkbox is disabled. Default: every row. | prop (same name) | ☑ done |
@@ -141,7 +141,7 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `colorMode` | `ColorMode` |  |  | Light or dark colors. Default: the surrounding `ThemeProvider`'s mode, otherwise `'light'`. | prop (same name) | ☑ done (Phase 4.15; `ThemeProvider` tests, `visual.spec`) |
 | `locale` | `Partial<GridLocale>` |  |  | Replaces some or all of the built-in English UI text. | prop | ☑ done (Phase 4.16; `LocaleProp` tests, `grid.spec` RTL pin) |
 | `dir` | `'ltr' \| 'rtl'` |  |  | Text direction. `'rtl'` mirrors the layout and the arrow keys. | prop (same name) | ☑ done (Phase 4.16; DataGridBehaviour RTL twins, `grid.spec` RTL pin) |
-| `classNames` | `Partial<Record<ClassNameSlot, string>>` |  |  | Extra CSS classes for parts of the grid. | prop `classNames` (same slots). Root `class`/`style` fall through natively | ☐ todo |
+| `classNames` | `Partial<Record<ClassNameSlot, string>>` |  |  | Extra CSS classes for parts of the grid. | prop `classNames` (same slots). Root `class`/`style` fall through natively | ☑ done (ClassNames.test) |
 | `sidebar` | `SidebarOptions` |  |  | Sidebar settings: whether it's available, its side and its tabs. | prop (same name) | ☑ done (Phase 4.5) |
 | `initialConfig` | `Partial<GridConfig>` |  |  | Starting layout when the grid manages its own config. A config loaded from `storage` replaces it. | prop (same name) | ☑ done (Phase 4.7; `ConfigModel.test.ts`) |
 | `config` | `GridConfigInput` |  |  | Controlled layout. The grid shows this config and reports every change through `onConfigChange`; update it there. | prop `config` + **`v-model:config`** (emits `update:config`) | ☑ done (`v-model:config`; `ConfigModel.test.ts`) |
@@ -151,21 +151,21 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `configVersion` | `number` |  | 1 | Your app's config version. Raise it when stored configs need `migrate`. | prop (same name) | ☑ done (`useGridConfig` twins) |
 | `migrate` | `(config: Record<string, unknown>, fromVersion: number) => Partial<GridConfig>` |  |  | Upgrades a stored config saved under an older `configVersion`. Returns the fields to change. | prop (same name) | ☑ done (`useGridConfig` twins) |
 | `views` | `GridView[]` |  |  | Built-in saved views, listed before the user's own. They are read-only. | prop (same name) | ☑ done (Phase 4.7; views tab tests) |
-| `hotkeys` | `HotkeysOptions` |  |  | Keyboard shortcut settings: turn them off, or change or disable single shortcuts. | prop (same name) | ☐ todo |
-| `onRowClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | Called when a row is clicked. | emit `row-click` (same args) → `@row-click` | ☐ todo |
-| `onRowDoubleClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | Called when a row is double-clicked. | emit `row-double-click` (same args) → `@row-double-click` | ☐ todo |
-| `onCellClick` | `(params: CellEventParams<TData>) => void` |  |  | Called when a cell is clicked. | emit `cell-click` (same args) → `@cell-click` | ☐ todo |
-| `onCellContextMenu` | `(params: CellEventParams<TData>) => void` |  |  | Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. | function prop `onCellContextMenu` (bind as `@cell-context-menu`): presence suppresses the browser menu, so it must be a declared prop, not an emit | ☐ todo |
-| `onSortChange` | `(sorting: SortItem[]) => void` |  |  | Called when the sorting changes, with the sorted columns in priority order. | emit `sort-change` (same args) → `@sort-change` | ☐ todo |
+| `hotkeys` | `HotkeysOptions` |  |  | Keyboard shortcut settings: turn them off, or change or disable single shortcuts. | prop (same name) | ☑ done (MasterDetail, PasteClear, misc tests) |
+| `onRowClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | Called when a row is clicked. | emit `row-click` (same args) → `@row-click` | ☑ done (emit; PropCoverage) |
+| `onRowDoubleClick` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  |  | Called when a row is double-clicked. | emit `row-double-click` (same args) → `@row-double-click` | ☑ done (emit; MasterDetail) |
+| `onCellClick` | `(params: CellEventParams<TData>) => void` |  |  | Called when a cell is clicked. | emit `cell-click` (same args) → `@cell-click` | ☑ done (emit; PropCoverage) |
+| `onCellContextMenu` | `(params: CellEventParams<TData>) => void` |  |  | Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. | function prop `onCellContextMenu` (bind as `@cell-context-menu`): presence suppresses the browser menu, so it must be a declared prop, not an emit | ☑ done (prop; CellMenu) |
+| `onSortChange` | `(sorting: SortItem[]) => void` |  |  | Called when the sorting changes, with the sorted columns in priority order. | emit `sort-change` (same args) → `@sort-change` | ☑ done (emit; DataGridBehaviour, PropCoverage) |
 | `onFilterChange` | `(filters: FilterItem[], globalFilter: string) => void` |  |  | Called when a column filter or the quick search changes, with all column filters and the search text. | emit `filter-change` (same args) → `@filter-change` | ☑ done (column filters 4.3, toolbar search 4.5) |
-| `onColumnOrderChange` | `(columnOrder: string[], meta: { columnId: string }) => void` |  |  | Called after a column is moved, with the new order of every leaf column id. | emit `column-order-change` (same args) → `@column-order-change` | ☐ todo |
-| `onColumnSizingChange` | `(columnSizing: Record<string, number>) => void` |  |  | Called (debounced) after columns are resized, with every column's width. | emit `column-sizing-change` (same args) → `@column-sizing-change` | ☐ todo |
+| `onColumnOrderChange` | `(columnOrder: string[], meta: { columnId: string }) => void` |  |  | Called after a column is moved, with the new order of every leaf column id. | emit `column-order-change` (same args) → `@column-order-change` | ☑ done (emit; ApiRenames) |
+| `onColumnSizingChange` | `(columnSizing: Record<string, number>) => void` |  |  | Called (debounced) after columns are resized, with every column's width. | emit `column-sizing-change` (same args) → `@column-sizing-change` | ☑ done (emit; ApiRenames) |
 | `onColumnPinningChange` | `( columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide \| false }, ) => void` |  |  | Called after a column is pinned or unpinned, with the whole pinning and what changed. | emit `column-pinning-change` (same args) → `@column-pinning-change` | ☑ done (twin `ApiRenames`) |
-| `onColumnVisibilityChange` | `(visibility: Record<string, boolean>) => void` |  |  | Called when columns are shown or hidden, with every column's visibility. | emit `column-visibility-change` (same args) → `@column-visibility-change` | ☐ todo |
+| `onColumnVisibilityChange` | `(visibility: Record<string, boolean>) => void` |  |  | Called when columns are shown or hidden, with every column's visibility. | emit `column-visibility-change` (same args) → `@column-visibility-change` | ☑ done (emit; PropCoverage) |
 | `onSelectionChange` | `(selection: SelectionState, selectedRows: TData[]) => void` |  |  | Called when the selection changes, with the selection state and the selected rows. With `mode: 'all'` on the server, `selectedRows` holds only the loaded ones. | emit `selection-change` (same args) → `@selection-change` | ☑ done (emit `selection-change`, Vue-only test) |
-| `onScrollEnd` | `() => void` |  |  | Called once when the user scrolls to the last row and there are no more pages to load. | emit `scroll-end` (same args) → `@scroll-end` | ☐ todo |
+| `onScrollEnd` | `() => void` |  |  | Called once when the user scrolls to the last row and there are no more pages to load. | emit `scroll-end` (same args) → `@scroll-end` | ☑ done (emit; InfiniteCursor) |
 | `onExport` | `(options: ExportOptions) => void` |  |  | Called after an export file is written, with the options used (including the resolved `scope`). | emit `export` (same args) → `@export` | ☑ done (emit `export`, payload pinned in `Export.test.ts`) |
-| `onRenderError` | `(error: unknown, info: { rowId: string; columnId: string }) => void` |  |  | Called when a custom cell renderer throws. The cell shows an error mark instead; the rest of the grid keeps working. | emit `render-error` (same args) → `@render-error` | ☐ todo |
+| `onRenderError` | `(error: unknown, info: { rowId: string; columnId: string }) => void` |  |  | Called when a custom cell renderer throws. The cell shows an error mark instead; the rest of the grid keeps working. | emit `render-error` (same args) → `@render-error` | ☑ done (emit; DataGridBehaviour) |
 | `getContextMenuItems` | `(params: ContextMenuParams<TData>) => ContextMenuItem[]` |  |  | Changes the items of a column's header menu. Gets the built-in items and returns the items to show. | prop (same name) | ☑ done (header menu 4.2, `kind: 'cell'` 4.5) |
 | `emptyState` | `ReactNode` |  |  | Shown when there are no rows to display. | slot `#empty` (prop also accepts `VNodeChild` / `Component`) | ☑ done (slot wins: `VueSurface`) |
 | `loadingState` | `ReactNode` |  |  | Shown instead of the built-in loading state while the first rows load. | slot `#loading` (prop also accepts `VNodeChild` / `Component`) | ☑ done (slot wins: `VueSurface`) |
@@ -184,7 +184,7 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `fetchGroups` | `FetchGroups` |  |  | Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows. | prop (same name) | ☑ done (Phase 4.9; `ServerGrouping` twins) |
 | `groupDefaultExpanded` | `number` |  |  | Levels of groups open at first: 0 none (default), n levels, -1 all. On the server, last-level groups never open by themselves. | prop (same name) | ☑ done (Phase 4.9) |
 | `treeData` | `TreeDataOptions<TData>` |  |  | Show rows as a tree (like AG Grid's tree data). Give one of `getDataPath`, `getChildren` or `getParentId`. Not combined with `renderDetail` or row grouping. | prop. `column.renderLabel` returns `VNodeChild`; also scoped slot `#tree-label="{ row, label }"` | ☑ done (Phase 4.10; `TreeData` twins, `tree.spec`) |
-| `aria-label` | `string` |  |  | Accessible name of the grid. Default: the locale's `grid` text. | attr `aria-label` (declared prop `ariaLabel`, so `aria-label="…"` works and is typed) | ☐ todo |
+| `aria-label` | `string` |  |  | Accessible name of the grid. Default: the locale's `grid` text. | attr `aria-label` (declared prop `ariaLabel`, so `aria-label="…"` works and is typed) | ☑ done (VueSurface, a11y e2e) |
 
 ### Imperative API (`DataGridRef<TData>`, 25 methods)
 
@@ -222,22 +222,22 @@ React: `forwardRef` + `useImperativeHandle`. Vue: `defineExpose` with the same n
 
 | Key | Type | Default | Description | Vue | Status |
 | --- | --- | --- | --- | --- | --- |
-| `align` | `Align` |  | Cell content alignment. Numbers default to right, text to left. | same | ☐ todo |
-| `headerAlign` | `Align` |  | Header label alignment. Independent from `align` and from parent groups. | same | ☐ todo |
-| `label` | `string` |  | Plain-text label used in menus, the sidebar and exports when `header` is a function. | same | ☐ todo |
+| `align` | `Align` |  | Cell content alignment. Numbers default to right, text to left. | same | ☑ done (DataGridBehaviour, columns tests) |
+| `headerAlign` | `Align` |  | Header label alignment. Independent from `align` and from parent groups. | same | ☑ done (DataGridBehaviour, columns tests) |
+| `label` | `string` |  | Plain-text label used in menus, the sidebar and exports when `header` is a function. | same | ☑ done (CellMenu, export tests) |
 | `pinnable` | `boolean` | true | Set to `false` to stop users pinning the column (header menu, sidebar, shortcut, or dragging it into a pinned area). | same | ☑ done (header menu, shortcut, sidebar) |
 | `movable` | `boolean` | true | Set to `false` to stop users dragging the column to a new position. Others can still be dropped next to it; use `lockPosition` to prevent that too. | same | ☑ done (e2e `grid.spec`) |
-| `resizable` | `boolean` | true | Set to `false` to stop users resizing or autosizing the column. | same | ☐ todo |
-| `sortable` | `boolean` | true | Set to `false` to stop users sorting by the column. | same | ☐ todo |
+| `resizable` | `boolean` | true | Set to `false` to stop users resizing or autosizing the column. | same | ☑ done (columns.test) |
+| `sortable` | `boolean` | true | Set to `false` to stop users sorting by the column. | same | ☑ done (DataGridBehaviour, columns tests) |
 | `filterable` | `boolean` | true | Set to `false` to hide the column's filter. | same | ☑ done |
 | `filterType` | `FilterType` |  | Which filter the column shows. Default: `'number'` or `'date'` from `dataType`, otherwise `'text'`. | same | ☑ done (twins `NumberDateFilters`) |
 | `filterOptions` | `ReadonlyArray<string>` |  | Static options for the set filter. Client grids derive them from data when omitted. | same | ☑ done |
-| `hideable` | `boolean` | true | Set to `false` to stop users hiding the column. | same | ☐ todo |
+| `hideable` | `boolean` | true | Set to `false` to stop users hiding the column. | same | ☑ done (columns.test) |
 | `lockPosition` | `boolean` |  | Keeps the column at its position: it cannot be dragged and others cannot be dropped past it. | same | ☑ done (e2e `locked column cannot be moved or passed`) |
 | `exportable` | `boolean` | true | Set to `false` to leave the column out of CSV/Excel exports and copied rows. | same | ☑ done (export unit twins; used by `exportData`) |
-| `valueFormatter` | `BivariantFn<[value: unknown, row: unknown], string>` |  | Formats the value for display, copy and export. | same | ☐ todo |
+| `valueFormatter` | `BivariantFn<[value: unknown, row: unknown], string>` |  | Formats the value for display, copy and export. | same | ☑ done (misc, export, RowGrouping tests) |
 | `exportValue` | `BivariantFn<[value: unknown, row: unknown], ExportCellValue>` |  | Overrides the value written to CSV/Excel. | same | ☑ done (export unit twins; used by `exportData`) |
-| `dataType` | `'text' \| 'number' \| 'date' \| 'boolean'` |  | Marks the value as numeric for default alignment, filters and Excel output. | same | ☐ todo |
+| `dataType` | `'text' \| 'number' \| 'date' \| 'boolean'` |  | Marks the value as numeric for default alignment, filters and Excel output. | same | ☑ done (EditingCore, editParse tests) |
 | `editable` | `boolean \| BivariantFn<[row: unknown], boolean>` |  | Lets users edit this column's cells. A function decides per row (it gets the app's source row). Group rows, auto-created tree parents and server group rows are never editable. | same | ☑ done (editing twins) |
 | `editor` | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| ComponentType<CellEditorProps>` |  | Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date', boolean → 'checkbox', otherwise 'text'). | `ComponentType<CellEditorProps>` → Vue `Component` receiving `CellEditorProps` as props (`onChange`/`onCommit`/`onCancel` can be declared as props **or** emits `change`/`commit`/`cancel`) | ☑ done (editing twins; custom component per `CellEditorProps`) |
 | `editorOptions` | `ReadonlyArray<{ label: string; value: unknown }>` |  | Choices for the 'select' editor (also passed to custom editors as `options`). | same | ☑ done (editing twins) |
@@ -359,8 +359,8 @@ Vue: composable `useDataGrid(options)` returns a `shallowReactive` object with t
 
 | Member | Type | Description | Status |
 | --- | --- | --- | --- |
-| `enabled` | `boolean` | Set to `false` to turn off the grid's keyboard handling: shortcuts and arrow-key navigation. | ☐ todo |
-| `bindings` | `Partial<Record<GridHotkeyAction, string \| null>>` | Override or disable (`null`) individual shortcuts by action id. | ☐ todo |
+| `enabled` | `boolean` | Set to `false` to turn off the grid's keyboard handling: shortcuts and arrow-key navigation. | ☑ done (MasterDetail, PasteClear, misc tests) |
+| `bindings` | `Partial<Record<GridHotkeyAction, string \| null>>` | Override or disable (`null`) individual shortcuts by action id. | ☑ done (MasterDetail, PasteClear, misc tests) |
 
 ### `SidebarOptions`
 
@@ -375,11 +375,11 @@ Vue: composable `useDataGrid(options)` returns a `shallowReactive` object with t
 
 | Member | Type | Description | Status |
 | --- | --- | --- | --- |
-| `column` | `{ /** Header text. Default: the locale's `treeColumn` ("Group"). */ header?: string; /** Column width in pixels. */ size?: number; /** Smallest width the user can resize the column to. */ minSize?: number; /** Show the number of children after a parent's label. */ showChildCount?: boolean; /** Custom label content; indentation and the expand button are added around it. */ renderLabel?: (row: GridRow<TData>, label: string) => ReactNode; }` | The automatic tree column (id `dg-tree`). | ☐ todo |
+| `column` | `{ /** Header text. Default: the locale's `treeColumn` ("Group"). */ header?: string; /** Column width in pixels. */ size?: number; /** Smallest width the user can resize the column to. */ minSize?: number; /** Show the number of children after a parent's label. */ showChildCount?: boolean; /** Custom label content; indentation and the expand button are added around it. */ renderLabel?: (row: GridRow<TData>, label: string) => ReactNode; }` | The automatic tree column (id `dg-tree`). | ☑ done (TreeData, treeColumns tests) |
 | `defaultExpanded` | `number` | How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. | ☑ done (`TreeData` twins) |
 | `isOpenByDefault` | `(row: TData, depth: number) => boolean` | Decide per row whether it starts expanded. Overrides `defaultExpanded`. | ☑ done (tree unit twins) |
-| `excludeChildrenWhenFiltering` | `boolean` | By default, when a parent matches a filter all of its children are shown. Set this to show only the children that match too (ancestors of matches are always kept). | ☐ todo |
-| `selectDescendants` | `boolean` | Selecting a parent selects all its descendants. Default true. | ☐ todo |
+| `excludeChildrenWhenFiltering` | `boolean` | By default, when a parent matches a filter all of its children are shown. Set this to show only the children that match too (ancestors of matches are always kept). | ☑ done (PropCoverage) |
+| `selectDescendants` | `boolean` | Selecting a parent selects all its descendants. Default true. | ☑ done (PropCoverage) |
 
 ### `<DataGridThemeProvider>`
 
@@ -411,8 +411,8 @@ Public hooks are `useDataGrid` and `useGridInfiniteQuery`, specified above. The 
 | `useFillHandle` (`features/fill/useFillHandle.ts`) | Drag fill, Mod+D fill down, one undo step, `source:'fill'` | `useFillHandle` | ☑ done (Phase 4.8; composable, drift-exempt) |
 | `useRowDrag` (`features/rowDrag/useRowDrag.ts`) | Pointer + keyboard row drag, auto-scroll, drop slots, tree "inside", `canDropRow`, announcements | `useRowDrag` | ☑ done (Phase 4.12) |
 | `useMasterDetail` (`features/detail/useMasterDetail.tsx`) | Expand column, `hasDetail`, single/multiple, detail height, focus in/out of panel | `useMasterDetail` | ☑ done (Phase 4.11) |
-| `useGridVirtualizer` (`features/virtual/useGridVirtualizer.ts`) | Row + column virtualization, dynamic row height, overscan, `scrollPaddingEnd` from sticky stacks | `useGridVirtualizer` (`@tanstack/vue-virtual`) | ☐ todo |
-| `useStickyStacks` (`features/pinnedRows/useStickyStacks.ts`) | Measures header + pinned top/bottom stacks | `useStickyStacks` (ResizeObserver, SSR-guarded) | ☐ todo |
+| `useGridVirtualizer` (`features/virtual/useGridVirtualizer.ts`) | Row + column virtualization, dynamic row height, overscan, `scrollPaddingEnd` from sticky stacks | `useGridVirtualizer` (`@tanstack/vue-virtual`) | ☑ done (PropCoverage, e2e) |
+| `useStickyStacks` (`features/pinnedRows/useStickyStacks.ts`) | Measures header + pinned top/bottom stacks | `useStickyStacks` (ResizeObserver, SSR-guarded) | ☑ done (pinned-rows e2e) |
 | `useGridHotkeys` (`features/hotkeys/useGridHotkeys.ts`) | Configurable shortcuts on the document with target filtering (`isGridTarget`, `[data-dg-drag-handle]`), arrow/Home/End/PageUp/PageDown/Enter/Escape/F2 navigation keys | `useGridHotkeys` (`@tanstack/vue-hotkeys`) | ☑ done (Phase 4.17; ApiRenames hotkey twin, Hotkeys page, cleanup test) |
 | `useWarnOnce` (`core/warnOnce.ts`) | Dev-only warnings | `useWarnOnce` | ◐ ported (`core/warnOnce.ts`, a watcher); covered once a warning's component test lands |
 | `useLocale` / `useThemeContext` / grid UI context | Context readers | `inject` helpers (§4) | ☑ done (inject helpers) |
@@ -435,7 +435,7 @@ Each row is ported from the named React source and verified by the ported tests 
 
 | Area | Behaviour (as implemented in React) | React source | Status |
 | --- | --- | --- | --- |
-| **Data modes** | Client `data`; server `fetchPage` (infinite); external `dataSource`; tree data; server grouping. `manualSorting`/`manualFiltering` default to true for server data. `loadMoreThreshold` (10); `onScrollEnd` fires once at the end | `core/useDataGrid.ts`, `features/infinite` | ☐ todo |
+| **Data modes** | Client `data`; server `fetchPage` (infinite); external `dataSource`; tree data; server grouping. `manualSorting`/`manualFiltering` default to true for server data. `loadMoreThreshold` (10); `onScrollEnd` fires once at the end | `core/useDataGrid.ts`, `features/infinite` | ☑ done (component tests) |
 | **Pagination** | `pagination` with pager, `pageSizeOptions`, `pageSize` 25 by default with pagination, page index sent to `fetchPage`, dev warning and ignored with `fetchGroups`/`dataSource` | `features/pagination` | ☑ done (Phase 4.14; `Pagination` twins, `pagination.spec`) |
 | **Virtualization** | Rows + columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight`, `scrollToRow`, sticky header and pinned stacks | `features/virtual`, `components/Body/VirtualBody.tsx` | ◐ rows, columns, overscan, `scrollToRow`, sticky header (Phase 4.1); pinned stacks with pinned rows (4.13) |
 | **Sorting** | Multi-sort (priority order), `sortable:false`, `onSortChange`, sort indicator | `features/sort` | ☑ ported (`DataGridBehaviour` sorting twins, e2e `grid.spec` sorting) |
@@ -475,13 +475,13 @@ Each row is ported from the named React source and verified by the ported tests 
 | Item | React | Vue | Status |
 | --- | --- | --- | --- |
 | Stylesheet | `src/styles.css` → Tailwind v4 (theme + utilities, no preflight, `@layer theme, base, components, utilities`) → `dist/styles.css`, 4 kB budget | Same source; `@source` scans `.vue`; same output rules (D8) | ◐ partial (build + `.dg-*`/`border-dg-border` in `dist/styles.css` tested; `style.css` alias pending) |
-| Utility classes | Inline in markup (`bg-dg-header`, `text-dg-muted`, `border-dg-border`, `rounded-dg`, …) | Identical strings in templates | ☐ todo |
-| Component classes | `.dg-root`, `.dg-cell`, `.dg-cell-content`, `.dg-row`, `.dg-pinned-start`, `.dg-pinned-end`, `.dg-sticky`, `.dg-sr`, `.dg-skeleton`, `.dg-detail`, `.dg-editor`, `.dg-editor-wrap`, `.dg-edit-msg`, `.dg-fill-handle`, `.dg-drag-handle`, `.dg-drag-preview`, `.dg-range`, `.dg-overlay`, `.dg-selected`, `.dg-tab-*`, `.dg-panel-*`, `.dg-shortcuts-title`, `.dg-export-scope`, `.dg-export-format` | Same | ☐ todo |
-| CSS variables (26 tokens + 3 density) | `--dg-bg --dg-header-bg --dg-header-text --dg-border --dg-row-hover --dg-row-selected --dg-row-stripe --dg-range-bg --dg-range-border --dg-text --dg-text-muted --dg-accent --dg-accent-text --dg-danger --dg-radius --dg-font --dg-font-size --dg-header-font-weight --dg-pinned-shadow --dg-focus-ring --dg-menu-bg --dg-menu-shadow --dg-input-bg --dg-input-border --dg-overlay-bg --dg-skeleton`, `--dg-row-height --dg-header-height --dg-cell-px` | Same names, same `themeToCssVars` | ☐ todo |
-| Data attributes | `data-dg-mode`, `data-dg-theme`, `data-dg-density`, `data-dg-detail`, `data-dg-drag-handle`, `data-dg-drag-preview`, `data-dg-fill-handle`, `data-dg-sticky`, `data-row-id` | Same | ☐ todo |
+| Utility classes | Inline in markup (`bg-dg-header`, `text-dg-muted`, `border-dg-border`, `rounded-dg`, …) | Identical strings in templates | ☑ done (visual e2e) |
+| Component classes | `.dg-root`, `.dg-cell`, `.dg-cell-content`, `.dg-row`, `.dg-pinned-start`, `.dg-pinned-end`, `.dg-sticky`, `.dg-sr`, `.dg-skeleton`, `.dg-detail`, `.dg-editor`, `.dg-editor-wrap`, `.dg-edit-msg`, `.dg-fill-handle`, `.dg-drag-handle`, `.dg-drag-preview`, `.dg-range`, `.dg-overlay`, `.dg-selected`, `.dg-tab-*`, `.dg-panel-*`, `.dg-shortcuts-title`, `.dg-export-scope`, `.dg-export-format` | Same | ☑ done (visual e2e) |
+| CSS variables (26 tokens + 3 density) | `--dg-bg --dg-header-bg --dg-header-text --dg-border --dg-row-hover --dg-row-selected --dg-row-stripe --dg-range-bg --dg-range-border --dg-text --dg-text-muted --dg-accent --dg-accent-text --dg-danger --dg-radius --dg-font --dg-font-size --dg-header-font-weight --dg-pinned-shadow --dg-focus-ring --dg-menu-bg --dg-menu-shadow --dg-input-bg --dg-input-border --dg-overlay-bg --dg-skeleton`, `--dg-row-height --dg-header-height --dg-cell-px` | Same names, same `themeToCssVars` | ☑ done (ThemeProvider.test, visual e2e) |
+| Data attributes | `data-dg-mode`, `data-dg-theme`, `data-dg-density`, `data-dg-detail`, `data-dg-drag-handle`, `data-dg-drag-preview`, `data-dg-fill-handle`, `data-dg-sticky`, `data-row-id` | Same | ☑ done (component tests) |
 | Dark variant | `@custom-variant dark` on `[data-dg-mode="dark"]` | Same | ☑ done (visual.spec dark baselines) |
-| `classNames` slots (16) | `root toolbar header headerCell filterCell body row cell sidebar menu overlay editor pager pinnedRow rowDragHandle fillHandle` | Same prop | ☐ todo |
-| `className` / `style` passthrough | Not a prop in React (root uses `classNames.root`) | Native `class`/`style` fall through to the root, plus `classNames` | ☐ todo |
+| `classNames` slots (16) | `root toolbar header headerCell filterCell body row cell sidebar menu overlay editor pager pinnedRow rowDragHandle fillHandle` | Same prop | ☑ done (ClassNames.test) |
+| `className` / `style` passthrough | Not a prop in React (root uses `classNames.root`) | Native `class`/`style` fall through to the root, plus `classNames` | ☑ done (PropCoverage) |
 
 ---
 

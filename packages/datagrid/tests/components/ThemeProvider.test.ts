@@ -13,8 +13,6 @@ const data: Item[] = [{ id: 'a', name: 'Ada' }];
 const grid = (props: Record<string, unknown> = {}) => h(DataGrid<Item>, { columns, data, getRowId: (r: Item) => r.id, ...props });
 const root = (container: Element) => container.querySelector('[data-dg-mode]') as HTMLElement;
 
-// The provider's `density` is shadowed by the grid's own config, which always has one ('standard' by default), in React
-// too: kept for parity, see DECISIONS 4.15.
 test('grids below the provider take its theme and color mode', () => {
   const { container } = render(() => h(DataGridThemeProvider, { theme: materialTheme, colorMode: 'dark' }, () => grid()));
   expect(root(container)).toHaveAttribute('data-dg-mode', 'dark');
@@ -45,4 +43,17 @@ test('without a provider the grid is light, default and standard', () => {
   const { container } = render(() => grid());
   expect(root(container)).toHaveAttribute('data-dg-mode', 'light');
   expect(root(container)).toHaveAttribute('data-dg-density', 'standard');
+});
+
+// React 1.3.1 drops the provider's density (the grid's config always has one); Vue makes it the default (DECISIONS).
+test("the provider's density is the grid's starting density", () => {
+  const { container } = render(() => h(DataGridThemeProvider, { density: 'compact' }, () => grid()));
+  expect(root(container)).toHaveAttribute('data-dg-density', 'compact');
+});
+
+test("a grid's own initialConfig density wins over the provider's", () => {
+  const { container } = render(() =>
+    h(DataGridThemeProvider, { density: 'compact' }, () => grid({ initialConfig: { density: 'comfortable' } })),
+  );
+  expect(root(container)).toHaveAttribute('data-dg-density', 'comfortable');
 });

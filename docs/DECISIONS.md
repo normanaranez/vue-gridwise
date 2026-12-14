@@ -167,7 +167,7 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 ## Phase 4.15: theming (2026-12-14)
 
 - **`DataGridThemeProvider` and `provideDataGridTheme` are exported, and the `GridWise` plugin registers the provider globally** (spec §4, D18). `provideDataGridTheme` takes a getter, so a theme computed from app state follows it.
-- **The provider's `density` has no effect, as in React.** The grid's config always has a density (`'standard'` unless `initialConfig` sets one), and it wins over the provider's (`config.density ?? themeCtx.density`). React's docs only promise theme and mode. Kept for parity, reported to the user; a fix belongs in both libraries.
+- **The provider's `density` is the grid's starting density** (changed 2026-12-14 after Phase 4; it first had no effect, as in React). React drops it because the grid's config always has a density. Vue hands it to the core as `initialConfig.density` when the grid's own `initialConfig` sets none, so a grid's `initialConfig`, stored layouts and the user's choice still win. A fix React lacks.
 - **Visual baselines are Vue's own**, recorded in the CI Docker image. React's baselines can't match: the example frame names `Theming.vue`, and the docs content column is 808 px wide here against React's 1032 px (a docs-shell difference, Phase 6). The grids themselves match React's screenshots by eye for every preset checked.
 
 ## Phase 4.16: i18n, RTL and the rest of pagination (2026-12-14)
@@ -189,3 +189,8 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **Stored layouts apply after hydration, not during it** (`core/ssr.ts`, `useClientReady()`). Reading a sync storage adapter while hydrating server HTML rendered a different layout and produced hydration mismatches. React reads storage in effects, after hydration; Vue now waits for mount when hydrating (and still applies sync storage before the first paint on a plain client mount). The default view waits too.
 - **`emptyState: null` keeps the built-in "No rows" text and a falsy `loadingState` keeps the skeleton**, as React's `children ?? …` and `loadingState ? …` do.
 - **Turning `rowDrag` off while a row is lifted drops the drag.** React keeps the lifted state and its window key listener; Vue clears it, so the keyboard isn't left swallowed. A fix React lacks, kept deliberately.
+
+## After Phase 4 (2026-12-14, user: "do what is best for the package")
+
+- **`DataGridComponentProps<TData>` is exported**, as the spec's public types list says: the props `<DataGrid>` declares, for typing wrapper components. Pinned in `publicTypes.test.ts` and the built-types check.
+- **A theme provider's density applies** (see Phase 4.15).

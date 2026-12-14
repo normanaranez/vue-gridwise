@@ -44,6 +44,8 @@ export { aggregations } from './features/grouping/aggregations';
 export { TREE_COLUMN_ID } from './features/tree/treeData';
 
 export type * from './types';
+// The props `<DataGrid>` declares (React's, minus the callbacks that are events): for wrapper components.
+export type { DataGridComponentProps } from './components/GridContext';
 
 declare module 'vue' {
   interface GlobalComponents {
