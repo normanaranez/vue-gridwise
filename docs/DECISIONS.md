@@ -115,3 +115,7 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **The sidebar tree's recursive pieces (`TreeItem`, `TreeLevel`) are `defineComponent`s with written-out types.** TypeScript can't infer a pair of components that render each other.
 - **Popovers take focus on mount and again in the next frame.** React focuses only in a frame; Vue mounts the popover a tick after the event, so a key pressed in between (Escape straight after a right-click) reached the cell and the menu stayed open. The frame still wins over the grid's own rAF cell focus. Pinned by a Vue-only test in `CellMenu.test.ts`.
 - **The group-row cell-menu twin waits for row grouping** (slice 9): it needs the group panel.
+
+## Phase 4.6: export (2026-12-14)
+
+- **No React twin for the export UI.** React tests the export modules (copied byte-for-byte) and the CSV download in e2e; `Export.test.ts` adds Vue-only tests for the `export` emit payload (React's `onExport` argument, scope resolved), the server default scope, `fetchAllForExport` and the toolbar menu's "Selected rows".

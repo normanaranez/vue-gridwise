@@ -146,3 +146,18 @@ test('the home page has no axe violations', async ({ page }) => {
   const results = await new AxeBuilder({ page }).include('[role="grid"], [role="treegrid"]').analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} × ${v.help}`)).toEqual([]);
 });
+
+test('exports CSV with grouped header rows', async ({ page }) => {
+  await openExample(page, '/features/export', 'Export');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download CSV' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('people.csv');
+  const stream = await file.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const c of stream) chunks.push(c as Buffer);
+  const lines = Buffer.concat(chunks).toString('utf8').replace(/^\uFEFF/, '').split(/\r?\n/);
+  expect(lines[0]).toContain('Name');
+  expect(lines[1]).toContain('First name');
+  expect(lines.length).toBeGreaterThan(1000);
+});
