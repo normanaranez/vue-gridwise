@@ -7,6 +7,7 @@
     ]
   ],
   "files": {
+    "src/components/layout.ts": "same",
     "src/core/columnTree.ts": "same",
     "src/core/columns.ts": "same",
     "src/core/features.ts": "same",
@@ -36,12 +37,14 @@
     "src/features/persistence/storageAdapters.ts": "same",
     "src/features/persistence/useGridConfig.ts": "patch",
     "src/features/persistence/views.ts": "patch",
+    "src/features/pinnedRows/useStickyStacks.ts": "patch",
     "src/features/range/clipboard.ts": "same",
     "src/features/range/useCellRange.ts": "same",
     "src/features/rowDrag/dropSlots.ts": "same",
     "src/features/selection/useRowSelection.ts": "patch",
     "src/features/tree/treeData.ts": "same",
     "src/features/tree/useTreeData.ts": "patch",
+    "src/features/virtual/useGridVirtualizer.ts": "patch",
     "src/headless.ts": "same",
     "src/publicTypes.ts": "same",
     "src/styles.css": "patch",

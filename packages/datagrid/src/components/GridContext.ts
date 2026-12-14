@@ -1,13 +1,88 @@
-import { inject, provide, type InjectionKey } from 'vue';
+import { inject, provide, type InjectionKey, type Ref } from 'vue';
 import type { RowData } from '@tanstack/vue-table';
+import type { Virtualizer } from '@tanstack/vue-virtual';
 import type { DataGridInstance } from '../core/useDataGrid';
+import type {
+  ClassNameSlot,
+  ContextMenuItem,
+  ContextMenuParams,
+  DataGridEmits,
+  DataGridProps,
+  DataGridSlots,
+  ExportOptions,
+} from '../types';
+import type { ColumnLayout } from './layout';
+
+/** React's notification callbacks, which `<DataGrid>` turns into events (`DataGridEmits`). */
+export type DataGridEmitCallback =
+  | 'onConfigChange'
+  | 'onPaginationChange'
+  | 'onRowDrop'
+  | 'onRowClick'
+  | 'onRowDoubleClick'
+  | 'onCellClick'
+  | 'onSortChange'
+  | 'onFilterChange'
+  | 'onColumnOrderChange'
+  | 'onColumnSizingChange'
+  | 'onColumnPinningChange'
+  | 'onColumnVisibilityChange'
+  | 'onSelectionChange'
+  | 'onScrollEnd'
+  | 'onExport'
+  | 'onRenderError'
+  | 'onDetailExpandedChange';
+
+/** `<DataGrid>`'s props: React's, minus the callbacks that are events. */
+export type DataGridComponentProps<TData extends RowData> = Omit<DataGridProps<TData>, DataGridEmitCallback>;
+
+/** `<DataGrid>`'s `emit`, typed by event. */
+export type GridEmit<TData extends RowData> = <K extends keyof DataGridEmits<TData>>(event: K, ...args: DataGridEmits<TData>[K]) => void;
 
 /**
- * What `<DataGrid>` provides to the components inside it. React's context also carries the props, refs, layout,
- * virtualizers and UI callbacks; those members arrive with the styled grid (Phase 4).
+ * What `<DataGrid>` provides to the components inside it. Every value member is a getter, so it is current wherever it
+ * is read (React passes a fresh object each render instead).
  */
 export interface GridUiContextValue<TData extends RowData = RowData> {
   grid: DataGridInstance<TData>;
+  /** All of `<DataGrid>`'s props, including the UI-only ones `useDataGrid` doesn't take. */
+  props: DataGridComponentProps<TData>;
+  /** Emits one of `<DataGrid>`'s events (React calls `props.onX`). */
+  emit: GridEmit<TData>;
+  slots: DataGridSlots<TData>;
+  rootRef: Ref<HTMLDivElement | null>;
+  scrollRef: Ref<HTMLDivElement | null>;
+  searchRef: Ref<HTMLInputElement | null>;
+  portal: HTMLElement | null;
+  layout: ColumnLayout<TData>;
+  rowVirtualizer: Virtualizer<HTMLDivElement, HTMLDivElement>;
+  columnVirtualizer: Virtualizer<HTMLDivElement, HTMLDivElement>;
+  dynamicRowHeight: boolean;
+  headerRowCount: number;
+  classNames: Partial<Record<ClassNameSlot, string>>;
+  rowHeight: number;
+  headerHeight: number;
+  isRtl: boolean;
+  floatingFilters: boolean;
+  /** Opens a header's filter popover. */
+  filterOpenFor: string | null;
+  setFilterOpenFor: (id: string | null) => void;
+  autosize: (columnIds?: string[]) => void;
+  /** Focuses a grid cell (e.g. after an editor closes). */
+  focusCell: (rowId: string, columnId: string) => void;
+  /** Row editing: moves to the row's next or previous editor without saving. */
+  moveRowEditor: (rowId: string, columnId: string, move: 'next' | 'previous') => void;
+  exportData: (options: ExportOptions) => Promise<void>;
+  /** Copies the selected cell range (or selected rows, or the focused cell), with or without a header line. */
+  copyRange: (withHeaders: boolean) => Promise<string>;
+  exportProgress: { loaded: number; total?: number } | null;
+  cancelExport: () => void;
+  exportMenuOpen: boolean;
+  setExportMenuOpen: (open: boolean) => void;
+  openShortcuts: () => void;
+  formatHotkey: (action: string) => string | undefined;
+  getFilterOptions?: DataGridProps<TData>['getFilterOptions'];
+  getContextMenuItems?: (params: ContextMenuParams<TData>) => ContextMenuItem[];
 }
 
 export const GridUiKey: InjectionKey<GridUiContextValue> = Symbol('dgGridUi');

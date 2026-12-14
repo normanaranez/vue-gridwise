@@ -21,7 +21,8 @@ function renderCell(row: Partial<GridRow<Node>>, column: { showChildCount?: bool
   };
   const Host = defineComponent({
     setup() {
-      provideGridUi({ grid: { locale: en } as unknown as DataGridInstance<Node> });
+      // TreeCell reads only `grid.locale` from the context.
+      provideGridUi({ grid: { locale: en } as unknown as DataGridInstance<Node> } as never);
       return () => def.cell({ row: row as GridRow<Node>, getValue: () => (row.original as Node).name });
     },
   });

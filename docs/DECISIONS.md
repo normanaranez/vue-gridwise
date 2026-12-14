@@ -78,3 +78,11 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **Composable tests `await rerender(...)`**: the `renderHook` helper returns `nextTick()`, because Vue watchers run on the next tick where React effects run inside `act`.
 - **`tests/components/HeadlessExample.test.ts` renders the docs example from the library's suite** (React has no such test), through the `@gridwise/vue/headless` alias, so the example can't silently break.
 - **`HeadlessHistory.test.ts` ports only the headless block** for now; its `DataGrid` ref block needs `DataGrid.vue` and comes with Phase 4.
+
+## Phase 4.1: the styled grid (2026-12-14)
+
+- **Events reach `useDataGrid` only while someone listens.** React's optional callbacks let the grid skip work nobody asked for (`onSelectionChange?.(state, selectedData(state))` never builds the rows). `<DataGrid>` hands an emit-backed callback to the grid only when the parent bound that event, so the same work is skipped.
+- **A cell's error fallback appears on the next tick.** `onErrorCaptured` changes state during the failing render and Vue re-renders in the next flush; React swaps synchronously. The ported `CellErrorBoundary` tests await one tick. The fallback comes from a `#fallback` slot.
+- **Only `DataGrid.vue` is generic.** Inner components read everything from the grid context typed with `RowData`. vue-tsc can't infer a child SFC's type parameter from a value typed with the parent's `TData`, and the TanStack types are invariant, so generic children would need casts everywhere. Users see the same types: `TData` lives on `<DataGrid>`, its events, slots and ref.
+- **React files with several components** (`Row.tsx`, `HeaderCell.tsx`, `HeaderGroupRow.tsx`, `VirtualBody.tsx`) stay one `.vue` file each: the main component in `<script setup>`, the helpers (`SkeletonRow`, `PlaceholderHeaderCell`, `windowHeaders`, `LOADING_MORE_ROWS`) exported from a plain `<script>` block. `Overlays.tsx` has no main component and becomes `Overlays.ts`. `Row.tsx`'s internal `RegionCells` is `Body/RegionCells.vue`.
+- **Cells and headers take `colIndex`, not `ariaColIndex`.** vue-tsc reads an `aria-*` prop name in a template as the HTML attribute. Internal prop only.

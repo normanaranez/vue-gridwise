@@ -1,0 +1,11 @@
+# Virtualization
+
+Rows and columns are both virtualized: only what is visible (plus a small `overscan`) is in the DOM. Pinned columns are always rendered.
+
+<Example name="Virtualization" title="100,000 rows × 49 columns" />
+
+Tips:
+
+- Keep `columns` and `data` stable: define them as constants, or keep them in a `ref`/`shallowRef` and replace the array when it changes. The grid watches `data` one level deep, so `push` and `splice` work too, but a field changed inside a row isn't picked up: replace the row.
+- Cell renderers should be cheap; avoid creating components inside them.
+- `rowHeight` is fixed by default. Set `dynamic-row-height` when rows wrap text: rows are then measured, which costs some speed.

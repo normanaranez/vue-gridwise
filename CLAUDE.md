@@ -138,6 +138,8 @@ This file is the project's memory. Keep it true:
 - 2026-12-14: Docs pages fade in (`gw-page-in`); an axe scan mid-fade reports colour-contrast failures. Scan with `page.emulateMedia({ reducedMotion: 'reduce' })`.
 - 2026-12-14: React's `rerender` runs effects synchronously inside `act`; Vue watchers run on the next tick. In composable tests, `await rerender(...)` (it returns `nextTick()`) before asserting on what a watcher does, or the assertion sees the old state.
 - 2026-12-14: A `deep` watcher calls back every time its getter re-runs, even with the same value. Read the option through its own `computed` (`watch(dataOption, …, { deep: 1 })`), or any options change re-copies every row.
+- 2026-12-14: Vue doesn't add `px` to numbers in `:style` (React does). Write `` `${width}px` ``.
+- 2026-12-14: vue-tsc can't infer a child SFC's generic from a parent's `TData` value (TanStack types are invariant). Keep inner components non-generic (`useGridUi()` with `RowData`); only `DataGrid.vue` is generic. And never name a prop `aria*`: in a template it is read as the attribute.
 - 2026-12-14: `vue-demi` (pulled in by `@tanstack/vue-pacer`) is denied in `allowBuilds`; its shipped build is already Vue 3. Don't allow its postinstall.
 
 ### Inherited from react-gridwise (each one is a parity trap)

@@ -24,6 +24,15 @@ export const nav: NavSection[] = [
     ],
   },
   {
+    title: 'Features',
+    pages: [
+      { slug: 'features/sorting', title: 'Sorting', keywords: 'multi sort server' },
+      { slug: 'features/virtualization', title: 'Virtualization', keywords: 'performance 100k rows columns' },
+      { slug: 'features/grouped-columns', title: 'Grouped Columns', keywords: 'parent sub columns header groups' },
+      { slug: 'features/error-handling', title: 'Error Handling', keywords: 'error boundary retry' },
+    ],
+  },
+  {
     title: 'Guides',
     pages: [
       { slug: 'contributing', title: 'Contributing & Support', keywords: 'bugs issues reproduction' },

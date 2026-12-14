@@ -108,7 +108,73 @@
    };
    /** How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. */
    defaultExpanded?: number;
-@@ -924,7 +935,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -897,6 +908,65 @@ export type TreeDataOptions<TData extends RowData> = TreeDataCommonOptions<TData
+   );
+ 
+ /** The grid's undo timeline: cell edits and layout changes in the order they happened (`grid.history`). */
++/**
++ * Events of `<DataGrid>`: React's notification callbacks, with the same arguments. Listen with `@config-change`,
++ * `@selection-change` and so on; an `onConfigChange` prop works too, as for any Vue event.
++ */
++export interface DataGridEmits<TData extends RowData> {
++  /** The layout changed (sort, filters, columns, …). Emitted after `update:config`. */
++  'config-change': [config: GridConfig, change: ConfigChangeMeta];
++  /** `v-model:config`: the new layout. */
++  'update:config': [config: GridConfig];
++  /** The page or the page size changed. */
++  'pagination-change': [state: PaginationState];
++  /** A dragged row was dropped. Move the row in your data. */
++  'row-drop': [event: RowDropEvent<TData>];
++  /** A row was clicked. */
++  'row-click': [row: GridRow<TData>, event: MouseEvent];
++  /** A row was double-clicked. */
++  'row-double-click': [row: GridRow<TData>, event: MouseEvent];
++  /** A cell was clicked. */
++  'cell-click': [params: CellEventParams<TData>];
++  /** The sort changed. */
++  'sort-change': [sorting: SortItem[]];
++  /** The column filters or the quick search changed. */
++  'filter-change': [filters: FilterItem[], globalFilter: string];
++  /** A column was moved. */
++  'column-order-change': [columnOrder: string[], meta: { columnId: string }];
++  /** Column widths changed (debounced while dragging). */
++  'column-sizing-change': [columnSizing: Record<string, number>];
++  /** Columns were pinned or unpinned. */
++  'column-pinning-change': [columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide | false }];
++  /** Columns were shown or hidden. */
++  'column-visibility-change': [visibility: Record<string, boolean>];
++  /** The row selection changed. */
++  'selection-change': [selection: SelectionState, selectedRows: TData[]];
++  /** Infinite loading: the last row was reached and there is nothing more to load. */
++  'scroll-end': [];
++  /** An export finished, with its resolved scope. */
++  export: [options: ExportOptions];
++  /** A custom cell renderer threw; the cell shows an error mark. */
++  'render-error': [error: unknown, info: { rowId: string; columnId: string }];
++  /** A detail panel was opened or closed. */
++  'detail-expanded-change': [row: TData, expanded: boolean];
++}
++
++/** Slots of `<DataGrid>`. Each replaces the render prop of the same purpose; a slot wins over the prop. */
++export interface DataGridSlots<TData extends RowData> {
++  /** Shown when there are no rows (replaces `emptyState`). */
++  empty?: () => VNodeChild;
++  /** Shown while the first rows load (replaces `loadingState`). */
++  loading?: () => VNodeChild;
++  /** Shown when loading failed (replaces `errorState`). */
++  error?: (props: { error: unknown; retry: () => void }) => VNodeChild;
++  /** Replaces the toolbar; render the built-in one with `<component :is="defaultToolbar" />` (replaces `toolbar`). */
++  toolbar?: (props: { defaultToolbar: Component }) => VNodeChild;
++  /** A row's detail panel; turns master-detail on (replaces `renderDetail`). */
++  detail?: (props: { row: GridRow<TData> }) => VNodeChild;
++  /** The tree column's label (replaces `treeData.column.renderLabel`). */
++  'tree-label'?: (props: { row: GridRow<TData>; label: string }) => VNodeChild;
++}
++
+ export interface GridHistory {
+   /** Undoes the latest step, an edit or a layout change. */
+   undo: () => void;
+@@ -924,7 +994,7 @@ export interface DataGridRef<TData extends RowData> {
    undo: () => void;
    /** Redoes the latest undone step. */
    redo: () => void;

@@ -437,8 +437,8 @@ Each row is ported from the named React source and verified by the ported tests 
 | --- | --- | --- | --- |
 | **Data modes** | Client `data`; server `fetchPage` (infinite); external `dataSource`; tree data; server grouping. `manualSorting`/`manualFiltering` default to true for server data. `loadMoreThreshold` (10); `onScrollEnd` fires once at the end | `core/useDataGrid.ts`, `features/infinite` | ☐ todo |
 | **Pagination** | `pagination` with pager, `pageSizeOptions`, `pageSize` 25 by default with pagination, page index sent to `fetchPage`, dev warning and ignored with `fetchGroups`/`dataSource` | `features/pagination` | ☐ todo |
-| **Virtualization** | Rows + columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight`, `scrollToRow`, sticky header and pinned stacks | `features/virtual`, `components/Body/VirtualBody.tsx` | ☐ todo |
-| **Sorting** | Multi-sort (priority order), `sortable:false`, `onSortChange`, sort indicator | `features/sort` | ☐ todo |
+| **Virtualization** | Rows + columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight`, `scrollToRow`, sticky header and pinned stacks | `features/virtual`, `components/Body/VirtualBody.tsx` | ◐ rows, columns, overscan, `scrollToRow`, sticky header (Phase 4.1); pinned stacks with pinned rows (4.13) |
+| **Sorting** | Multi-sort (priority order), `sortable:false`, `onSortChange`, sort indicator | `features/sort` | ☑ ported (`DataGridBehaviour` sorting twins, e2e `grid.spec` sorting) |
 | **Filtering** | Text/number/date/set filters (object values `{kind, op, value}`), floating filter row (debounced), global quick filter (debounced), filter chips, highlight matches, `getFilterOptions` with abort and other columns' filters, set options derived on the client, `null` never matches a number filter | `features/filter` | ☐ todo |
 | **Columns** | Header groups (nested `columns`), drag reorder with `movable`/`lockPosition`/same-parent rule, resize + debounced `onColumnSizingChange`, autosize, pin left/right (`pinnable`) + cycle, show/hide (`hideable`), per-column cell and header alignment, `defaultColumn`, system columns (`__` ids, `dg-tree`) | `core/columnTree.ts`, `core/columns.ts`, `features/dnd`, `features/resize` | ☐ todo |
 | **Header menu** | Sort/pin/align/hide/group/autosize/reset items, `getContextMenuItems` (`kind:'header'`), keyboard-operable menu with `menuitem`/`menuitemcheckbox` | `components/Header/HeaderMenu.tsx`, `components/Menu` | ☐ todo |
@@ -459,11 +459,11 @@ Each row is ported from the named React source and verified by the ported tests 
 | **Pinned rows** | `pinnedTopRows`/`pinnedBottomRows`: sticky, rendered with column renderers, excluded from sort/filter/paging/selection/editing/export | `features/pinnedRows` | ☐ todo |
 | **Export** | CSV and XLSX (`write-excel-file`), scope selected/loaded/all, `fetchAllForExport` with progress and cancel, `exportable`, `exportValue`, `valueFormatter`, collapsed groups export their leaves, export menu, `onExport` with resolved scope | `features/export` | ☐ todo |
 | **Persistence & views** | `storage` adapters (sync/async), `storageKey` (`<key>:config`, `<key>:views`), `configVersion` + `migrate`, internal `SCHEMA` migrations, `upgradeSchema` before merge, `exportConfig`/`importConfig` (invalid JSON ignored), built-in read-only views, default view, `configsEqual` ignoring `schemaVersion`, SSR never touches storage | `features/persistence` | ☐ todo |
-| **Keyboard & a11y** | `role=grid`/`treegrid`, `aria-rowindex`/`colindex`/`selected`/`expanded`/`level`/`busy`/`colspan`, roving focus (moves in rAF), arrows (mirrored in RTL), Home/End, PageUp/PageDown, Enter, Escape, F2, configurable hotkeys + `hotkeys.enabled`, shortcuts dialog (Shift+/) with platform-formatted keys, live-region `Announcer` (rendered only when something announces), `aria-label` from locale | `DataGrid.tsx`, `features/hotkeys`, `components/Announcer.tsx`, `components/Overlay/ShortcutsDialog.tsx` | ☐ todo |
-| **Overlays / states** | Loading skeleton, `loadingState`, empty state, error state with retry, saving/busy flags | `components/Overlay` | ☐ todo |
-| **Render errors** | Per-cell error boundary, error mark, `onRenderError(error, {rowId, columnId})` | `components/Body/CellErrorBoundary.tsx` | ☐ todo |
-| **i18n / RTL** | `locale` merge over `en` (154 keys), `dir='rtl'` mirrors layout and arrow keys | `features/i18n` | ☐ todo |
-| **Theming** | `theme` (full or overrides with `base`), presets, `colorMode`, densities (compact 28/32/8, standard 36/40/12, comfortable 48/52/16), `rowHeight` override, `--dg-*` CSS vars on root, `data-dg-theme`/`data-dg-mode`/`data-dg-density` | `theme/*` | ☐ todo |
+| **Keyboard & a11y** | `role=grid`/`treegrid`, `aria-rowindex`/`colindex`/`selected`/`expanded`/`level`/`busy`/`colspan`, roving focus (moves in rAF), arrows (mirrored in RTL), Home/End, PageUp/PageDown, Enter, Escape, F2, configurable hotkeys + `hotkeys.enabled`, shortcuts dialog (Shift+/) with platform-formatted keys, live-region `Announcer` (rendered only when something announces), `aria-label` from locale | `DataGrid.tsx`, `features/hotkeys`, `components/Announcer.tsx`, `components/Overlay/ShortcutsDialog.tsx` | ◐ roles, ARIA, roving focus, navigation keys (4.1); shortcuts dialog and Announcer with their slices |
+| **Overlays / states** | Loading skeleton, `loadingState`, empty state, error state with retry, saving/busy flags | `components/Overlay` | ◐ ported with slots `#empty`/`#loading`/`#error` and the props (4.1; `ErrorHandling`, `EmptyLoading` examples); slot tests with 4.17 |
+| **Render errors** | Per-cell error boundary, error mark, `onRenderError(error, {rowId, columnId})` | `components/Body/CellErrorBoundary.tsx` | ☑ ported (`CellErrorBoundary` twins; `render-error` event) |
+| **i18n / RTL** | `locale` merge over `en` (154 keys), `dir='rtl'` mirrors layout and arrow keys | `features/i18n` | ◐ locale provided by the grid, `dir` and RTL twins (4.1); i18n example (4.16) |
+| **Theming** | `theme` (full or overrides with `base`), presets, `colorMode`, densities (compact 28/32/8, standard 36/40/12, comfortable 48/52/16), `rowHeight` override, `--dg-*` CSS vars on root, `data-dg-theme`/`data-dg-mode`/`data-dg-density` | `theme/*` | ◐ theme, color mode, density, CSS vars on the root (4.1); `DataGridThemeProvider` twins and examples (4.15) |
 | **SSR** | No DOM globals at module scope; renders client, server (no fetch) and grouped/RTL/themed grids; no storage on the server; isomorphic layout effect | `tests/ssr/ssr.test.tsx` | ☐ todo |
 | **Performance** | Throttled scroll/pointer handlers, debounced config save, filter and sizing callbacks, O(1) per-row checks, perf bench | `bench/run.ts` | ☐ todo |
 | **Touch / pointer** | Pointer events for resize, range, fill and row drag; dnd-kit pointer sensor with a 6 px activation distance | various | ☐ todo |
@@ -491,49 +491,49 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 
 | React file | Tests | Vue target | Status |
 | --- | --- | --- | --- |
-| unit/clipboard | 27 | tests/unit/clipboard | ☐ todo |
-| unit/columnTree | 51 | tests/unit/columnTree | ☑ done |
-| unit/columns | 21 | tests/unit/columns | ☑ done |
-| unit/config | 35 | tests/unit/config | ☑ done |
+| unit/clipboard | 27 | tests/unit/clipboard | ☑ ported |
+| unit/columnTree | 51 | tests/unit/columnTree | ☑ ported |
+| unit/columns | 21 | tests/unit/columns | ☑ ported |
+| unit/config | 35 | tests/unit/config | ☑ ported |
 | unit/describeFilter | 1 | tests/unit/describeFilter | ☐ todo |
-| unit/dropSlots | 8 | tests/unit/dropSlots | ☑ done |
-| unit/editOverlay | 3 | tests/unit/editOverlay | ☑ done |
-| unit/editParse | 16 | tests/unit/editParse | ☑ done |
-| unit/editingSurface | 2 | tests/unit/editingSurface | ☐ todo |
-| unit/export | 28 | tests/unit/export | ☑ done |
-| unit/filterFns | 42 | tests/unit/filterFns | ☑ done |
-| unit/locale | 2 | tests/unit/locale | ☑ done |
-| unit/misc | 35 | tests/unit/misc | ◐ partial (`mergeLocale`, `resolveHotkeys` blocks wait for LocaleProvider / useGridHotkeys) |
-| unit/pastePlan | 4 | tests/unit/pastePlan | ☑ done |
-| unit/planFill | 9 | tests/unit/planFill | ☑ done |
-| unit/publicSurface | 3 | tests/unit/publicSurface | ☐ todo |
+| unit/dropSlots | 8 | tests/unit/dropSlots | ☑ ported |
+| unit/editOverlay | 3 | tests/unit/editOverlay | ☑ ported |
+| unit/editParse | 16 | tests/unit/editParse | ☑ ported |
+| unit/editingSurface | 2 | tests/unit/editingSurface | ☑ ported |
+| unit/export | 28 | tests/unit/export | ☑ ported |
+| unit/filterFns | 42 | tests/unit/filterFns | ☑ ported |
+| unit/locale | 2 | tests/unit/locale | ☑ ported |
+| unit/misc | 35 | tests/unit/misc | ☑ ported |
+| unit/pastePlan | 4 | tests/unit/pastePlan | ☑ ported |
+| unit/planFill | 9 | tests/unit/planFill | ☑ ported |
+| unit/publicSurface | 3 | tests/unit/publicSurface | ☑ ported |
 | unit/publicTypes | 9 | tests/unit/publicTypes | ☐ todo |
-| unit/selection | 20 | tests/unit/selection | ◐ partial (`useRowSelection` block waits for the Phase 3 composable) |
-| unit/selectionPerf | 1 | tests/unit/selectionPerf | ☐ todo |
-| unit/serverGroups | 7 | tests/unit/serverGroups | ☑ done |
-| unit/treeData | 18 | tests/unit/treeData | ☑ done |
-| unit/useGridConfig | 31 | tests/unit/useGridConfig | ☐ todo |
-| unit/useInfiniteRows | 23 | tests/unit/useInfiniteRows | ☐ todo |
-| unit/views | 31 | tests/unit/views | ☐ todo |
+| unit/selection | 20 | tests/unit/selection | ☑ ported |
+| unit/selectionPerf | 1 | tests/unit/selectionPerf | ☑ ported |
+| unit/serverGroups | 7 | tests/unit/serverGroups | ☑ ported |
+| unit/treeData | 18 | tests/unit/treeData | ☑ ported |
+| unit/useGridConfig | 31 | tests/unit/useGridConfig | ☑ ported |
+| unit/useInfiniteRows | 23 | tests/unit/useInfiniteRows | ☑ ported |
+| unit/views | 31 | tests/unit/views | ☑ ported |
 | components/ApiRenames | 11 | tests/components/ApiRenames | ☐ todo |
 | components/CellEditing | 25 | tests/components/CellEditing | ☐ todo |
 | components/CellMenu | 10 | tests/components/CellMenu | ☐ todo |
 | components/ClassNames | 2 | tests/components/ClassNames | ☐ todo |
-| components/DataGrid | 2 | tests/components/DataGrid | ☐ todo |
-| components/DataGridBehaviour | 25 | tests/components/DataGridBehaviour | ☐ todo |
+| components/DataGrid | 2 | tests/components/DataGrid | ☑ ported |
+| components/DataGridBehaviour | 25 | tests/components/DataGridBehaviour | ◐ 11/25 ported |
 | components/EditUndo | 11 | tests/components/EditUndo | ☐ todo |
 | components/EditingCore | 19 | tests/components/EditingCore | ☐ todo |
 | components/EditingDataModes | 6 | tests/components/EditingDataModes | ☐ todo |
 | components/EditingReviewFixes | 9 | tests/components/EditingReviewFixes | ☐ todo |
 | components/FillHandle | 18 | tests/components/FillHandle | ☐ todo |
-| components/HeadlessHistory | 3 | tests/components/HeadlessHistory | ☐ todo |
+| components/HeadlessHistory | 3 | tests/components/HeadlessHistory | ◐ 2/3 ported |
 | components/InfiniteCursor | 1 | tests/components/InfiniteCursor | ☐ todo |
 | components/MasterDetail | 26 | tests/components/MasterDetail | ☐ todo |
 | components/NumberDateFilters | 3 | tests/components/NumberDateFilters | ☐ todo |
 | components/Pagination | 25 | tests/components/Pagination | ☐ todo |
 | components/PasteClear | 8 | tests/components/PasteClear | ☐ todo |
 | components/PinnedRows | 7 | tests/components/PinnedRows | ☐ todo |
-| components/ReactQueryAdapter | 1 | tests/components/VueQueryAdapter | ☐ todo |
+| components/ReactQueryAdapter | 1 | tests/components/ReactQueryAdapter | ☐ todo |
 | components/RowDrag | 22 | tests/components/RowDrag | ☐ todo |
 | components/RowEditing | 11 | tests/components/RowEditing | ☐ todo |
 | components/RowGrouping | 21 | tests/components/RowGrouping | ☐ todo |

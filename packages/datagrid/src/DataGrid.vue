@@ -1,20 +1,988 @@
-<script setup lang="ts" generic="TData">
+<script lang="ts">
+import type { RowData } from '@tanstack/vue-table';
+import type { GridColumn, GridLocale } from './types';
+import type { TreeState } from './features/tree/useTreeData';
+import { countVisible } from './features/tree/treeData';
+
+/** Keys and pastes aimed at the grid or a cell, not at an editor or a control inside a cell, header or detail panel. */
+const INTERACTIVE =
+  '[data-dg-detail], .dg-editor-wrap, input, select, textarea, button, a[href], [contenteditable="true"], [tabindex]:not([role="gridcell"]):not([role="grid"]):not([role="treegrid"])';
+function isGridTarget(target: EventTarget | null, grid: HTMLElement): boolean {
+  if (!(target instanceof HTMLElement) || !grid.contains(target)) return false;
+  const hit = target.closest(INTERACTIVE);
+  return !hit || !grid.contains(hit);
+}
+
+function sumSizes<TData extends RowData>(cols: GridColumn<TData>[]): number {
+  let s = 0;
+  for (const c of cols) s += c.getSize();
+  return s;
+}
+
 /**
- * GridWise data grid for Vue. Phase 1 scaffold: renders the grid root only; the base-grid slice of Phase 4 replaces
- * this with the full port of React's `DataGrid.tsx`.
+ * Footer row count. In tree mode the visible rows (including folder rows and
+ * excluding collapsed ones) don't compare with the data length, so count the
+ * whole filtered tree against the whole tree instead.
  */
-const { height = 480 } = defineProps<{
-  /** Column definitions. */
-  columns: ReadonlyArray<unknown>;
-  /** Client-side rows. */
-  data?: ReadonlyArray<TData>;
-  /** Returns a stable, unique id for a row. */
-  getRowId: (row: TData, index: number) => string;
-  /** Grid height: a number in pixels or any CSS length. @default 480 */
-  height?: number | string;
-}>();
+function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total: number | undefined, locale: GridLocale): string {
+  if (!tree) return locale.rowsCount(shown, total);
+  const all = tree.model.all.length;
+  const kept = countVisible(tree.visible);
+  return kept === all ? locale.rowsCount(all, undefined) : locale.rowsCount(kept, all);
+}
+</script>
+
+<script setup lang="ts" generic="TData extends RowData">
+/**
+ * The data grid component.
+ *
+ * @example
+ * <DataGrid :columns="columns" :data="rows" :get-row-id="(r) => r.id" />
+ */
+import { computed, getCurrentInstance, onBeforeUnmount, ref, shallowRef, watch, type FunctionalComponent, type VNodeChild } from 'vue';
+import { useFormatForDisplay } from '@tanstack/vue-hotkeys';
+import type {
+  DataGridEmits,
+  DataGridRef,
+  DataGridSlots,
+  ExportOptions,
+  GridColumnDef,
+  GridConfig,
+  ConfigChangeMeta,
+} from './types';
+import { useDataGrid, type UseDataGridOptions } from './core/useDataGrid';
+import { isSystemColumn } from './core/columns';
+import { provideGridUi, type DataGridComponentProps, type GridUiContextValue } from './components/GridContext';
+import type { ColumnLayout } from './components/layout';
+import Header from './components/Header/Header.vue';
+import VirtualBody, { LOADING_MORE_ROWS } from './components/Body/VirtualBody.vue';
+import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
+import { TREE_COLUMN_ID } from './features/tree/treeData';
+import { useGridVirtualizer } from './features/virtual/useGridVirtualizer';
+import { useGridHotkeys, resolveHotkeys, type NavigationKey } from './features/hotkeys/useGridHotkeys';
+import { provideLocale } from './features/i18n/LocaleProvider';
+import { mergeBounds, rangeToMatrix } from './features/range/useCellRange';
+import { toTsv, writeClipboard } from './features/range/clipboard';
+import { buildExportHeaderRows, getCopyValue, getExportValue } from './features/export/buildExportTable';
+import type { ExportTable } from './features/export/exportModel';
+import { exportCsv } from './features/export/exportCsv';
+import { useThemeContext } from './theme/ThemeProvider';
+import { resolveTheme, themeToCssVars } from './theme/tokens';
+import { defaultTheme } from './theme/presets/default';
+import { parseConfig } from './features/persistence/config';
+import { isServerNode } from './features/grouping/serverGroups';
+import { toggleGroupRow } from './features/grouping/toggleGroup';
+import { useWarnOnce } from './core/warnOnce';
+import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
+import type { EditingInternal } from './features/editing/useCellEditing';
+
+const props = withDefaults(defineProps<DataGridComponentProps<TData>>(), {
+  selectionMode: 'none',
+  overscan: 8,
+  columnOverscan: 2,
+  loadMoreThreshold: 10,
+  floatingFilters: false,
+  showToolbar: true,
+  copyHeaders: false,
+  height: 480,
+  // Tri-state and optional booleans: unset means what React's `undefined` means, never `false`.
+  checkboxSelection: undefined,
+  manualSorting: undefined,
+  manualFiltering: undefined,
+  pagination: undefined,
+  cellContextMenu: undefined,
+  rowDrag: undefined,
+  fillHandle: undefined,
+  dynamicRowHeight: undefined,
+  cellSelection: undefined,
+  showGroupPanel: undefined,
+  showFooterTotals: undefined,
+});
+const emit = defineEmits<DataGridEmits<TData>>();
+const slots = defineSlots<DataGridSlots<TData>>();
+
+const checkboxSelection = computed(() => props.checkboxSelection ?? props.selectionMode === 'multiple');
+const sidebarEnabled = computed(() => props.sidebar?.enabled ?? true);
+const isRtl = computed(() => props.dir === 'rtl');
+const classNames = computed(() => props.classNames ?? {});
+
+/* ------------------------------ grid model ----------------------------- */
+
+const systemColumns = computed<GridColumnDef<TData>[]>(() => []);
+
+// A callback is handed to the grid only while someone listens, as React's optional callback props are: the grid
+// skips work (building `selectedRows`) for callbacks nobody set.
+const instance = getCurrentInstance()!;
+const listening = (name: string) => !!instance.vnode.props?.[name];
+const onConfigChange = (config: GridConfig, change: ConfigChangeMeta) => {
+  emit('update:config', config);
+  emit('config-change', config, change);
+};
+const callbacks = (): Partial<UseDataGridOptions<TData>> => ({
+  ...(listening('onConfigChange') || listening('onUpdate:config') ? { onConfigChange } : {}),
+  ...(listening('onPaginationChange') ? { onPaginationChange: (s) => emit('pagination-change', s) } : {}),
+  ...(listening('onSortChange') ? { onSortChange: (s) => emit('sort-change', s) } : {}),
+  ...(listening('onFilterChange') ? { onFilterChange: (f, g) => emit('filter-change', f, g) } : {}),
+  ...(listening('onColumnOrderChange') ? { onColumnOrderChange: (o, m) => emit('column-order-change', o, m) } : {}),
+  ...(listening('onColumnSizingChange') ? { onColumnSizingChange: (s) => emit('column-sizing-change', s) } : {}),
+  ...(listening('onColumnPinningChange') ? { onColumnPinningChange: (p, m) => emit('column-pinning-change', p, m) } : {}),
+  ...(listening('onColumnVisibilityChange') ? { onColumnVisibilityChange: (v) => emit('column-visibility-change', v) } : {}),
+  ...(listening('onSelectionChange') ? { onSelectionChange: (s, rows) => emit('selection-change', s, rows) } : {}),
+  ...(listening('onDetailExpandedChange') ? { onDetailExpandedChange: (row: TData, open: boolean) => emit('detail-expanded-change', row, open) } : {}),
+});
+
+const grid = useDataGrid<TData>(
+  () =>
+    ({
+      ...props,
+      ...callbacks(),
+      selectionMode: props.selectionMode,
+      systemColumns: systemColumns.value,
+    }) as UseDataGridOptions<TData>,
+);
+const table = grid.table;
+const locale = provideLocale(() => props.locale);
+
+/* -------------------------------- theme -------------------------------- */
+
+const themeCtx = useThemeContext();
+const theme = computed(() => resolveTheme(props.theme ?? themeCtx().theme, defaultTheme));
+const colorMode = computed(() => props.colorMode ?? themeCtx().colorMode ?? 'light');
+const density = computed(() => grid.config.density ?? themeCtx().density ?? 'standard');
+const cssVars = computed(() => themeToCssVars(theme.value, colorMode.value, density.value));
+const rowHeight = computed(() => props.rowHeight ?? theme.value.density[density.value].rowHeight);
+const headerHeight = computed(() => theme.value.density[density.value].headerHeight);
+
+/* -------------------------------- layout ------------------------------- */
+
+const rootRef = ref<HTMLDivElement | null>(null);
+const scrollRef = ref<HTMLDivElement | null>(null);
+const searchRef = ref<HTMLInputElement | null>(null);
+const portal = shallowRef<HTMLElement | null>(null);
+
+const regions = computed(() => {
+  const start = table.getStartVisibleLeafColumns();
+  const center = table.getCenterVisibleLeafColumns();
+  const end = table.getEndVisibleLeafColumns();
+  return { start, center, end, startWidth: sumSizes(start), centerWidth: sumSizes(center), endWidth: sumSizes(end) };
+});
+const centerSizes = computed(() => regions.value.center.map((c) => c.getSize()));
+
+const headerRowCount = computed(() => table.getHeaderGroups().length + (props.floatingFilters ? 1 : 0));
+const loadingMore = computed(() => grid.data.isServer && grid.data.hasNextPage && grid.rows.length > 0 && grid.data.isFetching);
+const rowCount = computed(() => grid.rows.length + (loadingMore.value ? LOADING_MORE_ROWS : 0));
+
+const pinnedTopCount = computed(() => props.pinnedTopRows?.length ?? 0);
+const pinnedBottomCount = computed(() => props.pinnedBottomRows?.length ?? 0);
+const stacks = useStickyStacks(scrollRef, [pinnedTopCount, pinnedBottomCount, () => !!props.showFooterTotals, headerRowCount]);
+
+const { rowVirtualizer, columnVirtualizer } = useGridVirtualizer(() => ({
+  scrollRef,
+  rowCount: rowCount.value,
+  rowHeight: rowHeight.value,
+  getRowKey: (i: number) => grid.rows[i]?.id ?? `__skeleton_${i}`,
+  dynamicRowHeight: !!props.dynamicRowHeight || !!props.renderDetail || !!slots.detail,
+  overscan: props.overscan,
+  centerColumnSizes: centerSizes.value,
+  startPinnedWidth: regions.value.startWidth,
+  endPinnedWidth: regions.value.endWidth,
+  columnOverscan: props.columnOverscan,
+  isRtl: isRtl.value,
+  headerHeight: headerHeight.value * headerRowCount.value,
+  // Row offsets start below the top stack, so a row aligned to the bottom must
+  // clear both stacks: the top one pushes it down, the bottom one covers it.
+  footerHeight: stacks.value.top + stacks.value.bottom,
+}));
+
+const layout = computed<ColumnLayout<TData>>(() => {
+  const { start, center, end, startWidth, centerWidth, endWidth } = regions.value;
+  const virtualColumns = columnVirtualizer.value.getVirtualItems();
+  const first = virtualColumns[0]?.index ?? 0;
+  const last = virtualColumns[virtualColumns.length - 1]?.index ?? center.length - 1;
+  const visibleCenter = center.slice(first, last + 1);
+  let offset = 0;
+  for (let i = 0; i < first; i++) offset += center[i]?.getSize() ?? 0;
+  const displayColumns = [...start, ...center, ...end];
+  return {
+    start,
+    center,
+    end,
+    startWidth,
+    centerWidth,
+    endWidth,
+    totalWidth: startWidth + centerWidth + endWidth,
+    visibleCenter,
+    centerOffset: offset,
+    centerRange: [offset, offset + sumSizes(visibleCenter)],
+    displayColumns,
+    ariaColIndex: new Map(displayColumns.map((c, i) => [c.id, i + 1])),
+  };
+});
+
+/* --------------------------- keyboard & focus -------------------------- */
+
+let keyboardNav = false;
+const editing = grid.editing as EditingInternal<TData>;
+const focusedKey = computed(() => {
+  const f = table.getFocusedCell();
+  return f ? `${f.row.id}::${f.column.id}` : null;
+});
+
+watch(
+  focusedKey,
+  (_key, _old, onCleanup) => {
+    const focused = table.getFocusedCell();
+    if (!focused || !keyboardNav) return;
+    keyboardNav = false;
+    const rowIndex = grid.rows.findIndex((r) => r.id === focused.row.id);
+    if (rowIndex >= 0) rowVirtualizer.value.scrollToIndex(rowIndex, { align: 'auto' });
+    const centerIndex = regions.value.center.findIndex((c) => c.id === focused.column.id);
+    if (centerIndex >= 0) columnVirtualizer.value.scrollToIndex(centerIndex, { align: 'auto' });
+    const id = requestAnimationFrame(() => {
+      // An open editor keeps focus; the cell gets it back when the editor closes.
+      if (editing.active) return;
+      const el = scrollRef.value?.querySelector<HTMLElement>(
+        `[data-row-id="${CSS.escape(focused.row.id)}"] [data-col-id="${CSS.escape(focused.column.id)}"]`,
+      );
+      el?.focus({ preventScroll: true });
+    });
+    onCleanup(() => cancelAnimationFrame(id));
+  },
+  { flush: 'post' },
+);
+
+const navColumns = computed(() => layout.value.displayColumns.filter((c) => !isSystemColumn(c.id)));
+
+/* ------------------------------- editing ------------------------------- */
+
+/** Focuses a cell. When its row is gone by then (filtered out by the edit), the row now at `fallbackIndex` gets it. */
+const focusCell = (rowId: string, columnId: string, fallbackIndex?: number) => {
+  keyboardNav = true;
+  table.setFocusedCell(rowId, columnId);
+  requestAnimationFrame(() => {
+    // An editor opened since (Tab, double-click): it keeps focus.
+    if (editing.active) return;
+    let id = rowId;
+    const latest = grid.rows;
+    if (fallbackIndex !== undefined && latest.length && !latest.some((r) => r.id === rowId)) {
+      id = (latest[Math.min(fallbackIndex, latest.length - 1)] as (typeof latest)[number]).id;
+      table.setFocusedCell(id, columnId);
+    }
+    const el = scrollRef.value?.querySelector<HTMLElement>(
+      `[data-row-id="${CSS.escape(id)}"] [role="gridcell"][data-col-id="${CSS.escape(columnId)}"]`,
+    );
+    el?.focus({ preventScroll: true });
+  });
+};
+
+// A new page: start at its top, and keep keyboard focus on a row that is on screen.
+const pageKey = computed(() => (grid.pagination ? `${grid.pagination.pageIndex}:${grid.pagination.pageSize}` : ''));
+// Read before the DOM changes: by the time the post-flush watcher runs, the focused row has left the DOM and taken
+// focus with it.
+let gridHadFocus = false;
+watch(pageKey, () => (gridHadFocus = !!scrollRef.value?.contains(document.activeElement)), { flush: 'pre' });
+watch(
+  pageKey,
+  () => {
+    if (scrollRef.value) scrollRef.value.scrollTop = 0;
+    const cell = table.getFocusedCell();
+    const first = grid.rows[0];
+    if (cell && first && gridHadFocus) focusCell(first.id, cell.column.id, 0);
+  },
+  { flush: 'post' },
+);
+
+/** The next or previous editable cell in display order, wrapping across rows; null at the grid's ends. */
+const nextEditable = (rowId: string, columnId: string, dir: 1 | -1, sameRow: boolean) => {
+  const rows = grid.rows;
+  const cols = navColumns.value;
+  let r = rows.findIndex((x) => x.id === rowId);
+  let c = cols.findIndex((x) => x.id === columnId);
+  if (r < 0 || c < 0) return null;
+  for (let guard = 0; guard < rows.length * cols.length; guard++) {
+    c += dir;
+    if (c < 0 || c >= cols.length) {
+      if (sameRow) return null;
+      r += dir;
+      if (r < 0 || r >= rows.length) return null;
+      c = dir > 0 ? 0 : cols.length - 1;
+    }
+    const row = rows[r];
+    const col = cols[c];
+    if (row && col && editing.isEditable(row, col.id) && editing.editorOf(col.id) !== 'checkbox') return { rowId: row.id, columnId: col.id };
+  }
+  return null;
+};
+
+// After a commit closes an editor: move focus as Enter (down/up) or Tab (next/previous editable cell) would.
+editing.setMoveHandler((move, from) => {
+  const rows = grid.rows;
+  if (move === 'none') {
+    // Closed from code (stopEditing) while the editor had focus: keep the user's place. A blur to elsewhere
+    // leaves focus where the user put it.
+    if (scrollRef.value?.contains(document.activeElement)) {
+      focusCell(from.rowId, from.columnId, Math.max(0, rows.findIndex((x) => x.id === from.rowId)));
+    }
+    return;
+  }
+  if (move === 'down' || move === 'up') {
+    const i = rows.findIndex((x) => x.id === from.rowId);
+    const target = rows[i + (move === 'down' ? 1 : -1)];
+    focusCell(target && !isServerNode(target.original) ? target.id : from.rowId, from.columnId);
+    return;
+  }
+  const next = nextEditable(from.rowId, from.columnId, move === 'next' ? 1 : -1, false);
+  if (!next) {
+    focusCell(from.rowId, from.columnId);
+    return;
+  }
+  keyboardNav = true;
+  table.setFocusedCell(next.rowId, next.columnId);
+  editing.start(next.rowId, next.columnId);
+});
+onBeforeUnmount(() => {
+  editing.setMoveHandler(null);
+  editing.setAnnouncer(null);
+});
+
+const moveRowEditor = (rowId: string, columnId: string, move: 'next' | 'previous') => {
+  const next = nextEditable(rowId, columnId, move === 'next' ? 1 : -1, true);
+  if (!next) return;
+  table.setFocusedCell(next.rowId, next.columnId);
+  editing.start(next.rowId, next.columnId);
+};
+
+// Typing a printable character on an editable cell starts editing with it. Capture phase, so it runs
+// before the grid's shortcuts (a key bound to a shortcut still types into the cell).
+watch(
+  () => [scrollRef.value, editing.hasEditableColumns] as const,
+  ([el, editable], _old, onCleanup) => {
+    if (!el || !editable) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key.length !== 1 || e.key === ' ' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      // Only keys aimed at the grid or a cell: an open editor, detail panels and header controls keep theirs.
+      if (!isGridTarget(e.target, el) || editing.active) return;
+      const f = table.getFocusedCell();
+      if (!f || !editing.isEditable(f.row, f.column.id)) return;
+      const editor = editing.editorOf(f.column.id);
+      if (editor === 'checkbox') return;
+      e.preventDefault();
+      e.stopPropagation();
+      editing.start(f.row.id, f.column.id, editor === 'select' ? undefined : e.key);
+    };
+    el.addEventListener('keydown', onKeyDown, true);
+    onCleanup(() => el.removeEventListener('keydown', onKeyDown, true));
+  },
+  { flush: 'post' },
+);
+
+// Paste uses the browser's own paste event (Mod+V, Edit menu, context menu), so it needs no clipboard permission.
+// Its binding can only be turned off.
+const pasteBinding = computed(() => props.hotkeys?.bindings?.paste);
+const pasteEnabled = computed(() => props.hotkeys?.enabled !== false && pasteBinding.value !== null);
+useWarnOnce(
+  () => pasteBinding.value !== undefined && pasteBinding.value !== null && pasteBinding.value !== 'Mod+V',
+  "[DataGrid] hotkeys.bindings.paste can only be null (paste off). Paste follows the browser's paste shortcut.",
+);
+watch(
+  () => [scrollRef.value, editing.hasEditableColumns, pasteEnabled.value] as const,
+  ([el, editable, enabled], _old, onCleanup) => {
+    if (!el || !editable || !enabled) return;
+    const onPaste = (e: ClipboardEvent) => {
+      if (!isGridTarget(e.target, el) || editing.active) return;
+      const text = e.clipboardData?.getData('text/plain');
+      if (!text) return;
+      e.preventDefault();
+      editing.paste(text);
+    };
+    el.addEventListener('paste', onPaste);
+    onCleanup(() => el.removeEventListener('paste', onPaste));
+  },
+  { flush: 'post' },
+);
+
+const navigate = (key: NavigationKey, extend: boolean) => {
+  keyboardNav = true;
+  const rows = grid.rows;
+  const cols = navColumns.value;
+  const swap = (d: 'left' | 'right') => (isRtl.value ? (d === 'left' ? 'right' : 'left') : d);
+  const focusedNow = table.getFocusedCell();
+  if (key === 'activate' || key === 'edit' || key === 'editEmpty' || key === 'escape') {
+    if (!focusedNow) return;
+    const { row, column } = focusedNow;
+    if (key === 'activate' && grid.isGroupRow(row)) {
+      toggleGroupRow(row);
+      return;
+    }
+    if (key === 'escape') {
+      editing.clearError(row.id, column.id);
+      return;
+    }
+    // Backspace with a multi-cell range clears it (Macs have no Delete key).
+    if (key === 'editEmpty' && table.getSelectedCellCount() > 1) {
+      editing.clear();
+      return;
+    }
+    if (!editing.isEditable(row, column.id)) return;
+    if (editing.editorOf(column.id) === 'checkbox') {
+      if (key === 'activate') editing.toggle(row.id, column.id);
+      return;
+    }
+    editing.start(row.id, column.id, key === 'editEmpty' ? '' : undefined);
+    return;
+  }
+  // Grouped rows: on a group row (any column) → expands and ← collapses or goes to the parent group;
+  // ← on a data row's first column focuses its group row.
+  if (grid.grouped && !extend && focusedNow && (key === 'left' || key === 'right')) {
+    const row = focusedNow.row;
+    const forward = key === 'right';
+    const parent = row.getParentRow();
+    if (grid.isGroupRow(row)) {
+      if (forward !== row.getIsExpanded()) {
+        toggleGroupRow(row, forward);
+        return;
+      }
+      if (!forward && parent) {
+        table.setFocusedCell(parent.id, focusedNow.column.id);
+        return;
+      }
+      if (!forward) return;
+    } else if (!forward && parent && grid.isGroupRow(parent) && focusedNow.column.id === cols[0]?.id) {
+      table.setFocusedCell(parent.id, focusedNow.column.id);
+      return;
+    }
+  }
+  if (key === 'up' || key === 'down' || key === 'left' || key === 'right') {
+    const dir = key === 'left' || key === 'right' ? swap(key) : key;
+    // Tree data: on the tree column, → expands and ← collapses (or goes to the parent).
+    const focused = table.getFocusedCell();
+    if (!extend && focused && focused.column.id === TREE_COLUMN_ID && (key === 'left' || key === 'right')) {
+      const row = focused.row;
+      const forward = key === 'right';
+      if (forward && row.getCanExpand() && !row.getIsExpanded()) {
+        row.toggleExpanded(true);
+        return;
+      }
+      if (!forward && row.getCanExpand() && row.getIsExpanded()) {
+        row.toggleExpanded(false);
+        return;
+      }
+      const parent = row.getParentRow();
+      if (!forward && parent) {
+        table.setFocusedCell(parent.id, TREE_COLUMN_ID);
+        return;
+      }
+    }
+    if (!table.getFocusedCell()) {
+      const r = rows[0];
+      const c = cols[0];
+      if (r && c) table.setFocusedCell(r.id, c.id);
+      return;
+    }
+    if (extend) table.extendCellSelection(dir);
+    else table.moveCellSelection(dir);
+    return;
+  }
+  const cur = table.getFocusedCell();
+  const rowIndex = cur ? rows.findIndex((r) => r.id === cur.row.id) : 0;
+  const colId = cur?.column.id ?? cols[0]?.id;
+  const page = Math.max(1, Math.floor((scrollRef.value?.clientHeight ?? 400) / rowHeight.value) - headerRowCount.value);
+  let r = rowIndex;
+  let c = colId;
+  if (key === 'home') c = cols[0]?.id;
+  else if (key === 'end') c = cols[cols.length - 1]?.id;
+  else if (key === 'pageUp') r = Math.max(0, rowIndex - page);
+  else if (key === 'pageDown') r = Math.min(rows.length - 1, rowIndex + page);
+  else if (key === 'gridStart') {
+    r = 0;
+    c = cols[0]?.id;
+  } else if (key === 'gridEnd') {
+    r = rows.length - 1;
+    c = cols[cols.length - 1]?.id;
+  }
+  const row = rows[r];
+  if (row && c) table.setFocusedCell(row.id, c);
+};
+
+/** Column the keyboard is on: the focused header or the focused cell. */
+const getFocusedColumnId = (): string | null => {
+  const active = document.activeElement as HTMLElement | null;
+  const header = active?.closest<HTMLElement>('[role="columnheader"][data-col-id]');
+  if (header && rootRef.value?.contains(header)) return header.dataset.colId ?? null;
+  return table.getFocusedCell()?.column.id ?? null;
+};
+
+/**
+ * Data rows in display order: a collapsed group stands for every row inside it, and group rows
+ * and server placeholder rows are left out (they aren't data).
+ */
+const dataRowsInOrder = () =>
+  table.getRowModel().rows.flatMap((r) => {
+    if (isServerNode(r.original)) return [];
+    if (!grid.isGroupRow(r)) return [r];
+    if (r.getIsExpanded()) return [];
+    return r.getLeafRows().filter((l) => !l.getIsGrouped() && !isServerNode(l.original));
+  });
+
+/* ------------------------------ clipboard ------------------------------ */
+
+const copySelection = async (withHeaders: boolean = props.copyHeaders): Promise<string> => {
+  const bounds = mergeBounds(table.getCellSelectionBounds());
+  const indexes = table.getCellSelectionColumnIndexes();
+  const byIndex: string[] = [];
+  for (const [id, i] of Object.entries(indexes)) byIndex[i] = id;
+  const modelRows = table.getRowModel().rows;
+  let text = '';
+  if (bounds && table.getSelectedCellCount() > 1) {
+    const cols: number[] = [];
+    for (let c = bounds.minColumnIndex; c <= bounds.maxColumnIndex; c++) {
+      const id = byIndex[c];
+      if (id && !isSystemColumn(id)) cols.push(c);
+    }
+    const matrix = rangeToMatrix(
+      { ...bounds, minColumnIndex: 0, maxColumnIndex: cols.length - 1 },
+      (r, ci) => {
+        const row = modelRows[r];
+        const id = byIndex[cols[ci] as number] as string;
+        return row ? getCopyValue(row.getValue(id), row.original, grid.getColumnInfo(id)?.meta) : '';
+      },
+      withHeaders ? (ci) => grid.getLabel(byIndex[cols[ci] as number] as string) : undefined,
+    );
+    text = toTsv(matrix);
+  } else {
+    const selected = dataRowsInOrder().filter((r) => grid.selection.isSelected(r.id));
+    if (selected.length) {
+      const cols = navColumns.value.filter((c) => c.columnDef.meta?.exportable !== false);
+      const matrix: unknown[][] = selected.map((row) => cols.map((c) => getCopyValue(row.getValue(c.id), row.original, c.columnDef.meta)));
+      if (withHeaders) matrix.unshift(cols.map((c) => grid.getLabel(c.id)));
+      text = toTsv(matrix);
+    } else {
+      const f = table.getFocusedCell();
+      if (f) text = toTsv([[getCopyValue(f.getValue(), f.row.original, f.column.columnDef.meta)]]);
+    }
+  }
+  if (text) await writeClipboard(text);
+  return text;
+};
+
+/* -------------------------------- export ------------------------------- */
+
+const exportProgress = shallowRef<{ loaded: number; total?: number } | null>(null);
+const exportMenuOpen = ref(false);
+let exportAbort: AbortController | null = null;
+
+const exportData = async (options: ExportOptions) => {
+  const data = grid.data;
+  const config = grid.config;
+  const scope = options.scope ?? (data.isServer ? 'loaded' : 'all');
+  const cols = navColumns.value.filter((c) => c.columnDef.meta?.exportable !== false);
+  const leaves = cols.map((c) => {
+    const node = grid.columnIndex.get(c.id);
+    const path: { id: string; label: string }[] = [];
+    let cur = node;
+    while (cur) {
+      path.unshift({ id: cur.id, label: grid.getLabel(cur.id) });
+      cur = cur.parentId ? grid.columnIndex.get(cur.parentId) : undefined;
+    }
+    return { id: c.id, path };
+  });
+  const valueOf = (original: TData, index: number, col: GridColumn<TData>) =>
+    getExportValue(col.accessorFn ? col.accessorFn(original, index) : undefined, original, col.columnDef.meta);
+
+  let originals: TData[];
+  if (scope === 'all' && data.isServer && props.fetchAllForExport) {
+    const controller = new AbortController();
+    exportAbort = controller;
+    exportProgress.value = { loaded: 0 };
+    try {
+      originals = await props.fetchAllForExport({
+        sorting: config.sorting,
+        columnFilters: config.columnFilters,
+        globalFilter: config.globalFilter ?? '',
+        signal: controller.signal,
+        onProgress: (loaded, total) => (exportProgress.value = total === undefined ? { loaded } : { loaded, total }),
+      });
+    } finally {
+      exportProgress.value = null;
+      exportAbort = null;
+    }
+    if (controller.signal.aborted) return;
+    if (grid.selection.state.mode === 'all' && options.scope === 'selected') {
+      const excluded = new Set(grid.selection.state.excludedIds);
+      originals = originals.filter((o, i) => !excluded.has(props.getRowId(o, i)));
+    }
+  } else if (grid.serverGroups) {
+    // Server grouping: loaded rows, whether their group is open or not.
+    originals = scope === 'selected' ? grid.selection.selectedRows() : grid.serverGroups.loadedRows();
+  } else if (scope === 'selected') {
+    originals = dataRowsInOrder()
+      .filter((r) => grid.selection.isSelected(r.id))
+      .map((r) => r.original);
+  } else {
+    originals = dataRowsInOrder().map((r) => r.original);
+  }
+
+  const exportTable: ExportTable = {
+    headerRows: buildExportHeaderRows(leaves),
+    columns: cols.map((c) => ({ id: c.id, label: grid.getLabel(c.id), width: c.getSize() })),
+    rows: originals.map((o, i) => cols.map((c) => valueOf(o, i, c))),
+  };
+  const fileName = options.fileName ?? 'export';
+  const includeHeaders = options.includeHeaders ?? true;
+  if (options.format === 'xlsx') {
+    const { exportExcel } = await import('./features/export/exportExcel');
+    await exportExcel(exportTable, fileName, includeHeaders);
+  } else {
+    exportCsv(exportTable, fileName, includeHeaders);
+  }
+  emit('export', { ...options, scope });
+};
+
+/* ------------------------------- autosize ------------------------------ */
+
+const autosize = (columnIds?: string[]) => {
+  const root = scrollRef.value;
+  if (!root) return;
+  const ids = columnIds ?? navColumns.value.map((c) => c.id);
+  const sizes: Record<string, number> = {};
+  for (const id of ids) {
+    const col = table.getColumn(id);
+    if (!col || isSystemColumn(id) || col.columnDef.meta?.resizable === false) continue;
+    const selector = `[data-col-id="${CSS.escape(id)}"]`;
+    let max = 0;
+    root.querySelectorAll<HTMLElement>(`.dg-cell${selector} > .dg-cell-content`).forEach((el) => {
+      max = Math.max(max, el.scrollWidth);
+    });
+    const header = root.querySelector<HTMLElement>(`[role="columnheader"]${selector}`);
+    if (header) {
+      const label = header.firstElementChild?.nextElementSibling ?? header.firstElementChild;
+      max = Math.max(max, (label as HTMLElement | null)?.scrollWidth ?? 0, 0) + 48;
+    }
+    const padding = theme.value.density[density.value].cellPaddingX * 2 + 4;
+    const min = col.columnDef.minSize ?? 48;
+    const maxSize = col.columnDef.maxSize ?? 1000;
+    sizes[id] = Math.round(Math.min(maxSize, Math.max(min, max + padding)));
+  }
+  if (Object.keys(sizes).length) grid.actions.setColumnSizes(sizes);
+};
+
+/* -------------------------------- hotkeys ------------------------------ */
+
+const shortcutsOpen = ref(false);
+const filterOpenFor = ref<string | null>(null);
+const format = useFormatForDisplay();
+const bindings = computed(() => resolveHotkeys(props.hotkeys));
+const formatHotkey = (action: string) => {
+  const k = bindings.value[action as keyof typeof bindings.value];
+  return k && props.hotkeys?.enabled !== false ? format(k as Parameters<typeof format>[0]) : undefined;
+};
+
+const alignFocused = (align: 'left' | 'center' | 'right') => {
+  const id = getFocusedColumnId();
+  if (!id) return;
+  const isHeader = !!(document.activeElement as HTMLElement | null)?.closest('[role="columnheader"]');
+  const isGroup = (grid.columnIndex.get(id)?.children.length ?? 0) > 0;
+  grid.actions.setAlign(id, isHeader && isGroup ? 'header' : 'cell', align);
+};
+
+useGridHotkeys(
+  rootRef,
+  scrollRef,
+  () => props.hotkeys,
+  () => ({
+    navigate,
+    editable: editing.hasEditableColumns,
+    actions: {
+      copy: () => void copySelection(),
+      ...(editing.hasEditableColumns ? { clearCells: () => editing.clear() } : {}),
+      selectAll: () => table.selectAllCells(),
+      toggleRowSelection: () => {
+        const f = table.getFocusedCell();
+        if (!f) return;
+        // Space on an editable checkbox cell flips the value instead.
+        if (editing.isEditable(f.row, f.column.id) && editing.editorOf(f.column.id) === 'checkbox') {
+          editing.toggle(f.row.id, f.column.id);
+          return;
+        }
+        grid.selection.toggle(
+          f.row.id,
+          grid.rows.findIndex((r) => r.id === f.row.id),
+        );
+      },
+      focusSearch: () => searchRef.value?.focus(),
+      openFilter: () => {
+        const id = getFocusedColumnId();
+        if (id) filterOpenFor.value = id;
+      },
+      alignLeft: () => alignFocused('left'),
+      alignCenter: () => alignFocused('center'),
+      alignRight: () => alignFocused('right'),
+      cyclePin: () => {
+        const id = getFocusedColumnId();
+        if (id) grid.actions.cyclePin(id);
+      },
+      toggleSidebar: () => {
+        if (sidebarEnabled.value) grid.actions.toggleSidebar();
+      },
+      undo: () => grid.history.undo(),
+      redo: () => grid.history.redo(),
+      export: () => (exportMenuOpen.value = true),
+      help: () => (shortcutsOpen.value = true),
+      toggleExpand: () => {
+        const f = table.getFocusedCell();
+        if (!f) return;
+        if (grid.isGroupRow(f.row)) toggleGroupRow(f.row);
+        else if (props.treeData && f.row.getCanExpand()) f.row.toggleExpanded();
+      },
+    },
+  }),
+);
+
+/* ------------------------------ ref API -------------------------------- */
+
+const api: DataGridRef<TData> = {
+  getConfig: () => grid.config,
+  setConfig: (c) => grid.configApi.setConfig(c, 'api'),
+  resetConfig: () => grid.configApi.reset(),
+  exportConfig: () => JSON.stringify(grid.config, null, 2),
+  importConfig: (json) => {
+    const parsed = parseConfig(json);
+    if (parsed && typeof parsed === 'object') grid.configApi.setConfig(parsed as Record<string, never>, 'import');
+  },
+  undo: () => grid.history.undo(),
+  redo: () => grid.history.redo(),
+  canUndo: () => editing.canUndoNow(),
+  canRedo: () => editing.canRedoNow(),
+  getSelectedRows: () => grid.selection.selectedRows(),
+  getSelectionState: () => grid.selection.state,
+  clearSelection: () => grid.selection.clear(),
+  selectAll: (options) => (options?.acrossPages ? grid.selection.selectAllAcrossPages() : grid.selection.setRows(grid.allRowIds, true)),
+  exportData,
+  copySelection: () => copySelection(),
+  autosizeColumns: autosize,
+  setPagination: (next) => grid.pagination?.setPagination(next),
+  scrollToRow: (index) => rowVirtualizer.value.scrollToIndex(index, { align: 'start' }),
+  refresh: () => grid.data.refresh(),
+  focus: () => scrollRef.value?.focus(),
+  expandAll: () => {
+    if (grid.tree) grid.tree.expandAll();
+    else if (grid.grouped) table.toggleAllRowsExpanded(true);
+  },
+  collapseAll: () => {
+    if (grid.tree) grid.tree.collapseAll();
+    else if (grid.grouped) table.toggleAllRowsExpanded(false);
+  },
+  setDetailExpanded: () => undefined,
+  startEditing: (rowId, columnId) => {
+    const row = table.getPrePaginatedRowModel().rowsById[rowId];
+    if (!row || !editing.isEditable(row, columnId)) return;
+    table.setFocusedCell(rowId, columnId);
+    editing.start(rowId, columnId);
+  },
+  stopEditing: (options) => editing.stop(options),
+};
+defineExpose(api);
+
+/* ------------------------- apply default view -------------------------- */
+
+let defaultApplied = false;
+watch(
+  () => grid.configApi.hydrated,
+  (hydrated) => {
+    if (defaultApplied || !hydrated) return;
+    const { defaultViewId, activeViewId } = grid.views.state;
+    if (defaultViewId && !activeViewId) {
+      defaultApplied = true;
+      grid.views.apply(defaultViewId);
+    }
+  },
+  { immediate: true },
+);
+
+/* -------------------------------- render ------------------------------- */
+
+const ctx: GridUiContextValue<TData> = {
+  grid,
+  props,
+  emit: emit as GridUiContextValue<TData>['emit'],
+  slots,
+  rootRef,
+  scrollRef,
+  searchRef,
+  get portal() {
+    return portal.value;
+  },
+  get layout() {
+    return layout.value;
+  },
+  get rowVirtualizer() {
+    return rowVirtualizer.value;
+  },
+  get columnVirtualizer() {
+    return columnVirtualizer.value;
+  },
+  get dynamicRowHeight() {
+    return !!props.dynamicRowHeight || !!props.renderDetail || !!slots.detail;
+  },
+  get headerRowCount() {
+    return headerRowCount.value;
+  },
+  get classNames() {
+    return classNames.value;
+  },
+  get rowHeight() {
+    return rowHeight.value;
+  },
+  get headerHeight() {
+    return headerHeight.value;
+  },
+  get isRtl() {
+    return isRtl.value;
+  },
+  get floatingFilters() {
+    return props.floatingFilters;
+  },
+  get filterOpenFor() {
+    return filterOpenFor.value;
+  },
+  setFilterOpenFor: (id) => (filterOpenFor.value = id),
+  autosize,
+  focusCell,
+  moveRowEditor,
+  copyRange: copySelection,
+  exportData,
+  get exportProgress() {
+    return exportProgress.value;
+  },
+  cancelExport: () => exportAbort?.abort(),
+  get exportMenuOpen() {
+    return exportMenuOpen.value;
+  },
+  setExportMenuOpen: (open) => (exportMenuOpen.value = open),
+  openShortcuts: () => (shortcutsOpen.value = true),
+  formatHotkey,
+  get getFilterOptions() {
+    return props.getFilterOptions;
+  },
+  get getContextMenuItems() {
+    return props.getContextMenuItems;
+  },
+};
+provideGridUi(ctx);
+
+const isInitialLoading = computed(() => grid.data.status === 'loading' && grid.rows.length === 0);
+const dataRowCount = computed(
+  () => grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups ? grid.rows.length : (grid.data.totalCount ?? grid.rows.length)),
+);
+const isEmpty = computed(() => !isInitialLoading.value && grid.rows.length === 0 && grid.data.status !== 'error');
+const loadedSelected = computed(() => grid.rows.length > 0 && grid.rows.every((r) => grid.selection.isSelected(r.id)));
+const moreThanLoaded = computed(
+  () => grid.data.hasNextPage || (grid.data.totalCount !== undefined && grid.data.totalCount > grid.rows.length),
+);
+const errorRender = computed(() =>
+  slots.error ? (error: unknown, retry: () => void): VNodeChild => slots.error!({ error, retry }) : props.errorState,
+);
+const loadingContent = computed(() => !!slots.loading || props.loadingState !== undefined);
+const emptyContent = computed(() => !!slots.empty || props.emptyState !== undefined);
+
+/** Renders a `VNodeChild` handed over as a prop (React renders a `ReactNode` prop the same way). */
+const RenderNode: FunctionalComponent<{ node?: unknown }> = (p) => p.node as VNodeChild;
+
+const onScrollFocus = (e: FocusEvent) => {
+  if (e.target === e.currentTarget && !table.getFocusedCell()) {
+    const r = grid.rows[0];
+    const c = navColumns.value[0];
+    if (r && c) {
+      keyboardNav = true;
+      table.setFocusedCell(r.id, c.id);
+    }
+  }
+};
 </script>
 
 <template>
-  <div class="dg-root relative flex flex-col overflow-hidden border border-dg-border" role="grid" :style="{ height: typeof height === 'number' ? `${height}px` : height }" />
+  <div
+    ref="rootRef"
+    :dir="props.dir"
+    :data-dg-mode="colorMode"
+    :data-dg-theme="theme.name"
+    :data-dg-density="density"
+    :class="`dg-root relative flex flex-col overflow-hidden border border-dg-border ${classNames.root ?? ''}`"
+    :style="{ ...cssVars, height: typeof props.height === 'number' ? `${props.height}px` : props.height }"
+  >
+    <div
+      v-if="grid.selection.state.mode === 'some' && checkboxSelection && props.selectionMode === 'multiple' && loadedSelected && moreThanLoaded"
+      role="status"
+      class="flex items-center justify-center gap-2 border-b border-dg-border bg-dg-selected px-2 py-1 text-xs"
+    >
+      <span>{{ locale.rowsSelected(grid.selection.state.selectedIds.length) }}</span>
+      <button type="button" class="font-semibold text-dg-accent underline" @click="grid.selection.selectAllAcrossPages()">
+        {{ locale.selectAllAcrossPages(grid.data.totalCount) }}
+      </button>
+    </div>
+    <div
+      v-if="grid.selection.state.mode === 'all'"
+      role="status"
+      class="flex items-center justify-center gap-2 border-b border-dg-border bg-dg-selected px-2 py-1 text-xs"
+    >
+      <span>{{ locale.allRowsSelected(grid.selection.count) }}</span>
+      <button type="button" class="font-semibold text-dg-accent underline" @click="grid.selection.clear()">
+        {{ locale.clearSelection }}
+      </button>
+    </div>
+    <div class="flex min-h-0 flex-1">
+      <div
+        ref="scrollRef"
+        :role="grid.tree || grid.grouped ? 'treegrid' : 'grid'"
+        :tabindex="focusedKey ? -1 : 0"
+        :aria-label="(props as { ariaLabel?: string }).ariaLabel ?? locale.grid"
+        :aria-rowcount="headerRowCount + pinnedTopCount + dataRowCount + pinnedBottomCount"
+        :aria-colcount="layout.displayColumns.length"
+        :aria-multiselectable="props.selectionMode === 'multiple' || undefined"
+        :aria-busy="grid.data.isFetching || undefined"
+        class="relative min-w-0 flex-1 overflow-auto outline-none"
+        style="overflow-anchor: none"
+        @focus="onScrollFocus"
+      >
+        <Header />
+        <template v-if="isInitialLoading">
+          <Loading v-if="loadingContent">
+            <component :is="slots.loading" v-if="slots.loading" />
+            <RenderNode v-else :node="props.loadingState" />
+          </Loading>
+          <div v-else aria-busy="true" class="relative" :style="{ height: `${rowHeight * 8}px` }">
+            <div
+              v-for="i in 8"
+              :key="i"
+              class="absolute start-0 flex items-center border-b border-dg-border"
+              :style="{ top: `${(i - 1) * rowHeight}px`, height: `${rowHeight}px`, width: `${layout.totalWidth}px` }"
+            >
+              <div v-for="c in layout.displayColumns.slice(0, 12)" :key="c.id" class="dg-cell shrink-0" :style="{ width: `${c.getSize()}px` }">
+                <div class="dg-skeleton h-3 w-3/4 rounded" />
+              </div>
+            </div>
+          </div>
+        </template>
+        <ErrorState v-else-if="grid.data.status === 'error' && grid.rows.length === 0" :error="grid.data.error" :retry="grid.data.retry" :render="errorRender" />
+        <Empty v-else-if="isEmpty">
+          <template v-if="emptyContent" #default>
+            <component :is="slots.empty" v-if="slots.empty" />
+            <RenderNode v-else :node="props.emptyState" />
+          </template>
+        </Empty>
+        <VirtualBody v-else :threshold="props.loadMoreThreshold" />
+        <ErrorState v-if="grid.data.status === 'error' && grid.rows.length > 0" :error="grid.data.error" :retry="grid.data.retry" :render="errorRender" />
+      </div>
+    </div>
+    <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
+      <span>
+        {{ grid.pagination ? locale.rowsCount(grid.pagination.rowCount ?? grid.rows.length, undefined) : footerCount(grid.tree, grid.rows.length, grid.data.totalCount, locale) }}
+      </span>
+      <span>
+        <template v-if="grid.data.status === 'loadingMore'">{{ locale.loadingMore }}</template>
+        <template v-if="grid.selection.count">{{ ` ${locale.rowsSelected(grid.selection.count)}` }}</template>
+      </span>
+    </div>
+    <div :ref="(el) => (portal = el as HTMLElement | null)" />
+  </div>
 </template>

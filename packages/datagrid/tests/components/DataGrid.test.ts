@@ -1,11 +1,31 @@
-import { render } from '@testing-library/vue';
+import { render, screen, within } from '@testing-library/vue';
+import { h } from 'vue';
 import { DataGrid } from '../../src';
+import { flatColumns, groupedColumns, makePeople, type Person } from '../fixtures';
 
-test('renders the grid root with the default height', () => {
-  const { container } = render(DataGrid, {
-    props: { columns: [], data: [], getRowId: (_row: unknown, index: number) => String(index) },
+const grid = (props: Record<string, unknown>) => render(h(DataGrid<Person>, { getRowId: (r: Person) => r.id, ...props } as never));
+
+describe('DataGrid', () => {
+  it('renders headers and rows from client data', () => {
+    grid({ columns: flatColumns, data: makePeople(50) });
+    const el = screen.getByRole('grid');
+    expect(within(el).getByRole('columnheader', { name: /First name/ })).toBeInTheDocument();
+    expect(within(el).getByText('First1')).toBeInTheDocument();
+    expect(el).toHaveAttribute('aria-colcount', '4');
   });
+
+  it('renders grouped headers on two rows', () => {
+    grid({ columns: groupedColumns, data: makePeople(5) });
+    expect(screen.getByRole('columnheader', { name: /^Name/ })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /Details/ })).toBeInTheDocument();
+    expect(screen.getAllByRole('row').filter((r) => r.getAttribute('aria-rowindex') === '1')).toHaveLength(1);
+  });
+});
+
+// Vue-only: the root element.
+test('renders the grid root with the default height', () => {
+  const { container } = grid({ columns: [], data: [] });
   const root = container.querySelector('.dg-root') as HTMLElement;
-  expect(root).toHaveAttribute('role', 'grid');
   expect(root.style.height).toBe('480px');
+  expect(within(root).getByRole('grid')).toBeInTheDocument();
 });

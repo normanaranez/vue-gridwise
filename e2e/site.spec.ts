@@ -64,10 +64,10 @@ test('the table of contents lists the page sections', async ({ page }) => {
 test('a live example switches between the preview and its source', async ({ page }) => {
   await page.goto('/getting-started');
   const example = page.getByRole('region', { name: 'BasicGrid' });
-  await expect(example.getByRole('grid', { name: 'Basic grid', exact: true })).toBeVisible();
+  await expect(example.getByRole('grid', { name: 'Data grid', exact: true })).toBeVisible();
   await example.getByRole('tab', { name: 'code' }).click();
   await expect(example.getByRole('tab', { name: 'code' })).toHaveAttribute('aria-selected', 'true');
-  await expect(example).toContainText("import { DataGrid } from '@gridwise/vue'");
+  await expect(example).toContainText("from '@gridwise/vue'");
   await expect(example.getByRole('grid')).toHaveCount(0);
 });
 
