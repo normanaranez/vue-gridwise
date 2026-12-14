@@ -30,6 +30,9 @@ what was decided or found while building it.
 - **Unpublishable until 0.1.0.** `packages/datagrid/package.json` has `"private": true` (pinned by `tests/unit/packageManifest.test.ts`) because `release.yml` runs `changeset publish` on every push to `master`, which would publish the scaffold as `0.1.0` and burn that version. Remove the flag in the change that releases 0.1.0, when the user asks. React's package has no such flag; this is temporary.
 - **CI builds before testing**, so `tests/unit/buildOutput.test.ts` checks a fresh `dist/` (it fails in CI without one). `typecheck:dist` then checks `tests/types/*.vue` against the built `.d.ts` so a lost `TData` generic fails CI.
 
+- **Label colours are quoted** in `.github/labels.yml`. Unquoted, YAML reads `008672` as a number and `EndBug/label-sync` rejects the file (React's "Sync labels" run fails the same way).
+- **Every workflow that runs `pnpm test` builds first** (`tests/unit/workflows.test.ts`), because the build-output tests fail in CI without `dist/`.
+
 ## Docs site (2026-12-14)
 
 - **Shell ported in Phase 1** (spec: "the docs-site shell, so examples have a home from the start"): header, footer, sidebar, drawer, table of contents, theme toggle, install tabs and live examples match React's markup and classes. Settings use `provide`/`inject` (`provideDocsSettings`) instead of a React context.

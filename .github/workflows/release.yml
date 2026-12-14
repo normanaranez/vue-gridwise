@@ -26,6 +26,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
+      # Build first: tests/unit/buildOutput.test.ts checks dist/ and fails in CI without it.
+      - run: pnpm build
       - run: pnpm test
 
       - name: Create release PR or publish to npm
