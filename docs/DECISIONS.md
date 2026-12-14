@@ -169,3 +169,8 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **`DataGridThemeProvider` and `provideDataGridTheme` are exported, and the `GridWise` plugin registers the provider globally** (spec §4, D18). `provideDataGridTheme` takes a getter, so a theme computed from app state follows it.
 - **The provider's `density` has no effect, as in React.** The grid's config always has a density (`'standard'` unless `initialConfig` sets one), and it wins over the provider's (`config.density ?? themeCtx.density`). React's docs only promise theme and mode. Kept for parity, reported to the user; a fix belongs in both libraries.
 - **Visual baselines are Vue's own**, recorded in the CI Docker image. React's baselines can't match: the example frame names `Theming.vue`, and the docs content column is 808 px wide here against React's 1032 px (a docs-shell difference, Phase 6). The grids themselves match React's screenshots by eye for every preset checked.
+
+## Phase 4.16: i18n, RTL and the rest of pagination (2026-12-14)
+
+- **The infinite-scroll page ships without its React Query section.** `InfiniteVueQuery` and the `./vue-query` entry are Phase 5 (spec §11 step 5); the section comes back with them. Its PropsTables wait for the docs phase, as on every ported page.
+- **Slice 14's leftovers landed here**: the `InfiniteCursor` and `loadMoreThreshold` twins, the InfiniteScroll example and page, and `grid.spec`'s infinite-scroll test. The `expandAll`/`collapseAll` ApiRenames twin (slice 9's list) came with them.

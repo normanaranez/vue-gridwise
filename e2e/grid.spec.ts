@@ -126,6 +126,21 @@ test('copies a cell range as TSV', async ({ page, context }) => {
   expect(text.trim().split(/\r?\n/)).toEqual(['First name\tLast name', 'Katherine\tLovelace', 'Hedy\tLiskov']);
 });
 
+test('RTL puts start-pinned columns on the right', async ({ page }) => {
+  const grid = await openExample(page, '/features/i18n-rtl', 'I18nRtl');
+  const gridBox = (await grid.boundingBox())!;
+  const first = (await header(grid, 'firstName').boundingBox())!;
+  expect(first.x + first.width).toBeGreaterThan(gridBox.x + gridBox.width - 30);
+});
+
+test('infinite scroll loads more rows', async ({ page }) => {
+  const grid = await openExample(page, '/features/infinite-scroll', 'InfiniteScroll');
+  const section = exampleSection(page, 'InfiniteScroll');
+  await expect(section.getByText(/100 of 100,000 rows/)).toBeVisible();
+  await grid.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await expect(section.getByText(/200 of 100,000 rows/)).toBeVisible({ timeout: 5000 });
+});
+
 test('sidebar hides a column', async ({ page }) => {
   const grid = await openExample(page, '/features/sidebar', 'Sidebar');
   const section = exampleSection(page, 'Sidebar');

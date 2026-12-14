@@ -1,0 +1,24 @@
+# Infinite Scroll
+
+Pass `fetchPage` and the grid loads the next page when the user scrolls within `loadMoreThreshold` rows of the end.
+
+<Example name="InfiniteScroll" />
+
+```ts
+type FetchPage<TData> = (params: FetchPageParams) => Promise<FetchPageResult<TData>>;
+```
+
+The cursor can be anything: an offset, a page number or an opaque token. Return `nextCursor: null` on the last page. An empty page whose `nextCursor` equals the cursor it was asked for (compared by value, so a rebuilt `{ page: 1 }` counts) stops paging with an error (the locale's `serverCursorStuck` text) and **Retry**, instead of asking forever.
+
+Give rows a stable id with `getRowId` based on the row itself (`(r) => r.id`), never its index: a row's index can change between loads, and selection is kept by id.
+
+The grid:
+
+- never sends two requests for the same page,
+- cancels in-flight requests (through `signal`) when sorting or filters change, and ignores late responses,
+- starts again from the first page when sorting or filters change,
+- shows a retry button when a page fails.
+
+## Bring your own
+
+For any other data layer, pass `dataSource` instead: an object with `rows`, `hasNextPage`, `isFetching`, `isLoading`, `error`, `fetchNextPage` and `retry`.

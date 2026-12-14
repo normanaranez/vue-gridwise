@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { describe, expect, test, vi } from 'vitest';
 import { act } from '../renderHook';
-import { DataGrid, useDataGrid, type DataGridInstance, type DataGridRef, type GridColumnDef, type UseDataGridOptions } from '../../src';
+import { DataGrid, useDataGrid, type DataGridInstance, type DataGridRef, type FetchPageParams, type GridColumnDef, type UseDataGridOptions } from '../../src';
 
 interface Item {
   id: string;
@@ -138,6 +138,12 @@ describe('renamed props', () => {
     expect(screen.getByText('Detail A2')).toBeInTheDocument();
     expect(onDetailExpandedChange.mock.calls.map(([row, open]) => `${row.id}:${open}`)).toEqual(['1:true', '1:false', '2:true']);
   });
+  test('loadMoreThreshold asks for the next page earlier', async () => {
+    const page = (start: number) => Array.from({ length: 60 }, (_, i) => ({ id: String(start + i), a: `A${start + i}`, b: '' }));
+    const fetchPage = vi.fn(async (p: FetchPageParams<number>) => ({ rows: page(p.pageParam ?? 0), nextCursor: (p.pageParam ?? 0) + 60 }));
+    render(h(DataGrid<Item>, { columns, fetchPage, getRowId: (r: Item) => r.id, height: 300, loadMoreThreshold: 100 }));
+    await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(2));
+  });
 });
 
 describe('ref selectAll and expandAll', () => {
@@ -147,6 +153,21 @@ describe('ref selectAll and expandAll', () => {
     gridRef.value!.selectAll({ acrossPages: false });
     await nextTick();
     expect(gridRef.value!.getSelectedRows().map((r) => r.id)).toEqual(['1', '2']);
+  });
+  test('expandAll and collapseAll open and close row groups', async () => {
+    const gridRef = ref<DataGridRef<Item> | null>(null);
+    render(
+      defineComponent({
+        setup: () => () =>
+          h(DataGrid<Item>, { ref: gridRef, columns, data, getRowId: (r: Item) => r.id, height: 300, showGroupPanel: true, initialConfig: { grouping: ['b'] } }),
+      }),
+    );
+    const dataRows = () => document.querySelectorAll('[role="row"][data-row-id="1"], [role="row"][data-row-id="2"]').length;
+    expect(dataRows()).toBe(0);
+    await act(() => gridRef.value!.expandAll());
+    expect(dataRows()).toBe(2);
+    await act(() => gridRef.value!.collapseAll());
+    expect(dataRows()).toBe(0);
   });
 });
 
