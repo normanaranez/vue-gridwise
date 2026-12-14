@@ -149,6 +149,7 @@ This file is the project's memory. Keep it true:
 - 2026-12-14: A React handler closes over the `rows` of the last render; reading `grid.rows` live in Vue sees a commit's result already. Snapshot what React's closure would hold (post-flush watcher), as the edit move handler does.
 - 2026-12-14: `defineProps<T>()` derives runtime prop types from TS: a `BivariantFn` prop compiles to its *return* type (`Promise`, `Boolean`) and a `VNodeChild` prop to `Boolean`, and an unset Boolean prop is `false`. Declare component function props as plain function types and give render props an `undefined` default (`PropRuntimeTypes.test.ts`).
 - 2026-12-14: A composable reading its arguments through a getter (`toValue(options)`) rebuilds the whole object per call. Wrap it in a `computed` before any per-row loop: `useRowDrag` called it 80k times per lift and failed React's 400 ms speed twin under load.
+- 2026-12-14: Vue runs `immediate` watchers during setup on the server too; React's effects never run there. A first load or storage read in one fetched and read storage during SSR. Skip it with `isServerRendering()` (`core/ssr.ts`), pinned in `tests/ssr`.
 - 2026-12-14: `vue-demi` (pulled in by `@tanstack/vue-pacer`) is denied in `allowBuilds`; its shipped build is already Vue 3. Don't allow its postinstall.
 
 ### Inherited from react-gridwise (each one is a parity trap)

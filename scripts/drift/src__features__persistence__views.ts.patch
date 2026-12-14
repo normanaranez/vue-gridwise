@@ -1,11 +1,12 @@
-@@ -1,5 +1,4 @@
+@@ -1,5 +1,5 @@
 -'use client';
 -import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 +import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
++import { isServerRendering } from '../../core/ssr';
  import type { GridConfig, GridConfigInput, GridView, StorageAdapter, ViewsState } from '../../types';
  import { configsEqual, parseConfig, upgradeSchema } from './config';
  
-@@ -98,7 +97,7 @@ export interface ViewsApi {
+@@ -98,7 +98,7 @@ export interface ViewsApi {
    clearActive: () => void;
  }
  
@@ -14,7 +15,7 @@
    builtIn?: GridView[];
    storage?: StorageAdapter;
    storageKey?: string;
-@@ -107,73 +106,80 @@ export function useViews(options: {
+@@ -107,73 +107,82 @@ export function useViews(options: {
    copySuffix: string;
    /** What applying a config does to it beyond merging (sanitizing against the current columns). */
    normalize?: (config: GridConfig) => GridConfig;
@@ -72,10 +73,12 @@
 +    views: [...builtInViews.value, ...userState.value.views.filter((v) => !v.readOnly)],
 +  }));
 +
++  const onServer = isServerRendering();
 +  watch(
 +    () => [opts().storage, key()] as const,
 +    ([storage, storageKey], _old, onCleanup) => {
-+      if (!storage) return;
++      // Storage is the browser's: React reads it in an effect, which never runs on the server.
++      if (!storage || onServer) return;
 +      let cancelled = false;
 +      onCleanup(() => {
 +        cancelled = true;

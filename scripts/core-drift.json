@@ -64,6 +64,7 @@
     "tests/unit/columnTree.test.ts": "same",
     "tests/unit/columns.test.ts": "same",
     "tests/unit/config.test.ts": "same",
+    "tests/unit/describeFilter.test.ts": "patch",
     "tests/unit/dropSlots.test.ts": "same",
     "tests/unit/editOverlay.test.ts": "same",
     "tests/unit/editParse.test.ts": "same",
@@ -86,6 +87,7 @@
   "exempt": {
     "src/index.ts": "Rewritten for Vue: exports the SFC and the GridWise plugin, and grows as each phase ports what React exports.",
     "src/features/fill/useFillHandle.ts": "A React hook (state, refs, effects) rewritten as a Vue composable: same logic, refs and watchers in place of useState/useEffect.",
+    "tests/unit/publicTypes.test.ts": "React's 9 type tests with the same names and assertions, plus Vue-only pins of DataGridEmits and DataGridSlots; the vue-query line waits for Phase 5.",
     "src/features/rowDrag/useRowDrag.ts": "A React hook (state, refs, effects) rewritten as a Vue composable: same logic, a shallowRef and watchers in place of useState/useEffect."
   }
 }

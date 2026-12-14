@@ -1,4 +1,5 @@
 import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
+import { isServerRendering } from '../../core/ssr';
 import type { FetchPage, FilterItem, SortItem } from '../../types';
 import { sameCursor, stableStringify } from '../persistence/config';
 
@@ -142,6 +143,7 @@ export function useInfiniteRows<TData>(options: MaybeRefOrGetter<UseInfiniteRows
 
   // First page, and a fresh first page whenever the query changes (with pagination, the page shown).
   // One pre-flush watcher, not sync ones: a filter change that also resets the page index sends one request.
+  const onServer = isServerRendering();
   watch(
     [queryKey, fetchPage, pageSize, pagedIndex],
     ([key, fetcher, size], _old, onCleanup) => {
@@ -150,7 +152,8 @@ export function useInfiniteRows<TData>(options: MaybeRefOrGetter<UseInfiniteRows
         lastQuery = `${key}|${size}`;
         cursors.clear();
       }
-      if (!fetcher) return;
+      // Server rendering shows the loading state; the browser loads (React's effect never runs on the server).
+      if (!fetcher || onServer) return;
       load(true);
       onCleanup(() => {
         inFlight?.abort();

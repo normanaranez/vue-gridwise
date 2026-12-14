@@ -1,4 +1,5 @@
 import { useDebouncer } from '@tanstack/vue-pacer';
+import { isServerRendering } from '../../core/ssr';
 import { computed, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import type { ConfigChangeMeta, GridConfig, GridConfigInput, StorageAdapter } from '../../types';
 import { latest } from '../../core/latest';
@@ -200,10 +201,12 @@ export function useGridConfig(options: MaybeRefOrGetter<UseGridConfigOptions>): 
   };
 
   // Load the stored config (sync or async adapter), again whenever the adapter or key changes.
+  const onServer = isServerRendering();
   watch(
     () => [opts().storage, key()] as const,
     ([storage, storageKey], _old, onCleanup) => {
-      if (!storage) return;
+      // Storage is the browser's: React reads it in an effect, which never runs on the server.
+      if (!storage || onServer) return;
       let cancelled = false;
       onCleanup(() => {
         cancelled = true;

@@ -1,4 +1,5 @@
 import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
+import { isServerRendering } from '../../core/ssr';
 import type { GridConfig, GridConfigInput, GridView, StorageAdapter, ViewsState } from '../../types';
 import { configsEqual, parseConfig, upgradeSchema } from './config';
 
@@ -124,10 +125,12 @@ export function useViews(options: MaybeRefOrGetter<UseViewsOptions>): ViewsApi {
     views: [...builtInViews.value, ...userState.value.views.filter((v) => !v.readOnly)],
   }));
 
+  const onServer = isServerRendering();
   watch(
     () => [opts().storage, key()] as const,
     ([storage, storageKey], _old, onCleanup) => {
-      if (!storage) return;
+      // Storage is the browser's: React reads it in an effect, which never runs on the server.
+      if (!storage || onServer) return;
       let cancelled = false;
       onCleanup(() => {
         cancelled = true;

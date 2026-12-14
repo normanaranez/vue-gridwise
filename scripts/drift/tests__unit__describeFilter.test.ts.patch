@@ -1,0 +1,7 @@
+@@ -1,5 +1,5 @@
+ import { expect, test } from 'vitest';
+-import { describeFilter } from '../../src/features/filter/FilterChips';
++import { describeFilter } from '../../src/features/filter/FilterChips.vue';
+ import { en } from '../../src';
+ 
+ test('filter chips describe number and date operators, blank ones included', () => {

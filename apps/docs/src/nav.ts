@@ -58,6 +58,7 @@ export const nav: NavSection[] = [
     pages: [
       { slug: 'theming', title: 'Theming', keywords: 'material antd bootstrap chakra shadcn dark mode density tokens' },
       { slug: 'features/i18n-rtl', title: 'i18n & RTL', keywords: 'locale translation arabic hebrew' },
+      { slug: 'hotkeys', title: 'Hotkeys', keywords: 'keyboard shortcuts' },
     ],
   },
   {

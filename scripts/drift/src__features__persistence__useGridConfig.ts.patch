@@ -1,15 +1,16 @@
-@@ -1,7 +1,7 @@
+@@ -1,7 +1,8 @@
 -'use client';
 -import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 -import { useDebouncedCallback } from '@tanstack/react-pacer';
 +import { useDebouncer } from '@tanstack/vue-pacer';
++import { isServerRendering } from '../../core/ssr';
 +import { computed, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
  import type { ConfigChangeMeta, GridConfig, GridConfigInput, StorageAdapter } from '../../types';
 +import { latest } from '../../core/latest';
  import {
    createDefaultConfig,
    migrateConfig,
-@@ -70,185 +70,198 @@ export interface GridConfigInternal extends GridConfigApi {
+@@ -70,185 +71,200 @@ export interface GridConfigInternal extends GridConfigApi {
  const CONFIG_KEY = 'config';
  const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
  
@@ -272,10 +273,12 @@
 +  };
 +
 +  // Load the stored config (sync or async adapter), again whenever the adapter or key changes.
++  const onServer = isServerRendering();
 +  watch(
 +    () => [opts().storage, key()] as const,
 +    ([storage, storageKey], _old, onCleanup) => {
-+      if (!storage) return;
++      // Storage is the browser's: React reads it in an effect, which never runs on the server.
++      if (!storage || onServer) return;
 +      let cancelled = false;
 +      onCleanup(() => {
 +        cancelled = true;

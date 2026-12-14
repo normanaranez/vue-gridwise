@@ -1,11 +1,12 @@
-@@ -1,5 +1,4 @@
+@@ -1,5 +1,5 @@
 -'use client';
 -import { useCallback, useEffect, useRef, useState } from 'react';
 +import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
++import { isServerRendering } from '../../core/ssr';
  import type { FetchPage, FilterItem, SortItem } from '../../types';
  import { sameCursor, stableStringify } from '../persistence/config';
  
-@@ -31,12 +30,7 @@ export interface InfiniteRowsApi<TData> extends InfiniteRowsState<TData> {
+@@ -31,12 +31,7 @@ export interface InfiniteRowsApi<TData> extends InfiniteRowsState<TData> {
    isFetching: boolean;
  }
  
@@ -19,7 +20,7 @@
    fetchPage: FetchPage<TData> | undefined;
    pageSize: number;
    query: DataQuery;
-@@ -48,135 +42,157 @@ export function useInfiniteRows<TData>(options: {
+@@ -48,135 +43,159 @@ export function useInfiniteRows<TData>(options: {
    stuckCursorMessage: string;
    /** Pagination: load only this page, replacing the rows, instead of appending pages as the user scrolls. */
    paged?: { pageIndex: number };
@@ -223,6 +224,7 @@
 -    // eslint-disable-next-line react-hooks/exhaustive-deps
 -  }, [queryKey, fetchPage, load, pagedIndex]);
 +  // One pre-flush watcher, not sync ones: a filter change that also resets the page index sends one request.
++  const onServer = isServerRendering();
 +  watch(
 +    [queryKey, fetchPage, pageSize, pagedIndex],
 +    ([key, fetcher, size], _old, onCleanup) => {
@@ -231,7 +233,8 @@
 +        lastQuery = `${key}|${size}`;
 +        cursors.clear();
 +      }
-+      if (!fetcher) return;
++      // Server rendering shows the loading state; the browser loads (React's effect never runs on the server).
++      if (!fetcher || onServer) return;
 +      load(true);
 +      onCleanup(() => {
 +        inFlight?.abort();

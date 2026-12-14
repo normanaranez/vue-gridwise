@@ -136,6 +136,14 @@ const renderDetail = computed<((row: GridRow<TData>) => VNodeChild) | undefined>
   return slot ? (row) => slot({ row }) : props.renderDetail;
 });
 
+// The `#tree-label` slot wins over `treeData.column.renderLabel`; the core only knows `renderLabel`.
+const treeData = computed(() => {
+  const slot = slots['tree-label'];
+  const t = props.treeData;
+  if (!t || !slot) return t;
+  return { ...t, column: { ...t.column, renderLabel: (row: GridRow<TData>, label: string) => slot({ row, label }) } };
+});
+
 const systemColumns = computed<GridColumnDef<TData>[]>(() => {
   const cols: GridColumnDef<TData>[] = [];
   if (props.rowDrag) cols.push(createDragColumn<TData>());
@@ -172,6 +180,7 @@ const grid = useDataGrid<TData>(
       ...props,
       ...callbacks(),
       renderDetail: renderDetail.value,
+      treeData: treeData.value,
       selectionMode: props.selectionMode,
       systemColumns: systemColumns.value,
     }) as UseDataGridOptions<TData>,

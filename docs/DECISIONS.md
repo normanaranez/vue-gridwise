@@ -174,3 +174,10 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 
 - **The infinite-scroll page ships without its React Query section.** `InfiniteVueQuery` and the `./vue-query` entry are Phase 5 (spec §11 step 5); the section comes back with them. Its PropsTables wait for the docs phase, as on every ported page.
 - **Slice 14's leftovers landed here**: the `InfiniteCursor` and `loadMoreThreshold` twins, the InfiniteScroll example and page, and `grid.spec`'s infinite-scroll test. The `expandAll`/`collapseAll` ApiRenames twin (slice 9's list) came with them.
+
+## Phase 4.17: hotkeys, SSR and the Vue surface (2026-12-14)
+
+- **First loads and storage reads are skipped while rendering on the server** (`core/ssr.ts`, `isServerRendering()`: an injected `ssrContextKey`). Vue runs `immediate` watchers during setup on the server; React's effects never run there. `useInfiniteRows`, `useServerGroups`, `useGridConfig` and `views` check it, so a server render shows the loading state and fetches nothing, as React's does. Found by the `ssr.test` twin.
+- **The `#tree-label` slot now reaches the tree column.** It was declared in `DataGridSlots` and shown on the tree-data page but never read; `DataGrid.vue` now hands the core a `treeData` whose `column.renderLabel` calls the slot (the slot wins), as `#detail` does for `renderDetail`.
+- **The Hotkeys example is React's at the pinned commit** (47b1c58), without `toolbarControls`/sidebar tab flags: those are React 2.0/3.0 features, ported after Phase 4.
+- **`publicTypes.test.ts` is exempt from the drift check**: React's 9 tests are kept verbatim, but it adds Vue-only pins of `DataGridEmits` and `DataGridSlots`, and its `useGridInfiniteQuery` line waits for Phase 5.

@@ -1,4 +1,5 @@
 import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue';
+import { isServerRendering } from '../../core/ssr';
 import type { ExpandedState } from '@tanstack/vue-table';
 import type { FetchGroups, FetchPage, GroupResult } from '../../types';
 import type { DataQuery, InfiniteStatus } from '../infinite/useInfiniteRows';
@@ -191,6 +192,7 @@ export function useServerGroups<TData>(
   };
 
   // A query or grouping change: start over (open groups stay open and reload).
+  const onServer = isServerRendering();
   watch(
     [enabled, queryKey],
     ([on]) => {
@@ -200,6 +202,8 @@ export function useServerGroups<TData>(
         return;
       }
       reset();
+      // Server rendering shows the loading state; the browser loads the groups.
+      if (onServer) return;
       run({ target: 'groups', path: [], append: false });
     },
     { immediate: true },
