@@ -1,0 +1,157 @@
+/*
+ * @gridwise/vue styles. Ships Tailwind's theme and utilities (no preflight,
+ * so the host app's base styles are untouched) and maps the grid's CSS
+ * variables into Tailwind colours: `bg-dg-header`, `text-dg-muted`, `border-dg`…
+ */
+/* Declare Tailwind's standard layer order first, so a host app's preflight (base)
+   never overrides the grid's utilities regardless of stylesheet order. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@source './';
+
+@custom-variant dark (&:where([data-dg-mode="dark"], [data-dg-mode="dark"] *));
+
+@theme inline {
+  --color-dg-bg: var(--dg-bg);
+  --color-dg-header: var(--dg-header-bg);
+  --color-dg-header-text: var(--dg-header-text);
+  --color-dg-border: var(--dg-border);
+  --color-dg-hover: var(--dg-row-hover);
+  --color-dg-selected: var(--dg-row-selected);
+  --color-dg-stripe: var(--dg-row-stripe);
+  --color-dg-range: var(--dg-range-bg);
+  --color-dg-range-border: var(--dg-range-border);
+  --color-dg-text: var(--dg-text);
+  --color-dg-muted: var(--dg-text-muted);
+  --color-dg-accent: var(--dg-accent);
+  --color-dg-accent-text: var(--dg-accent-text);
+  --color-dg-danger: var(--dg-danger);
+  --color-dg-focus: var(--dg-focus-ring);
+  --color-dg-menu: var(--dg-menu-bg);
+  --color-dg-input: var(--dg-input-bg);
+  --color-dg-input-border: var(--dg-input-border);
+  --color-dg-overlay: var(--dg-overlay-bg);
+  --color-dg-skeleton: var(--dg-skeleton);
+  --radius-dg: var(--dg-radius);
+  --font-dg: var(--dg-font);
+  --shadow-dg-menu: var(--dg-menu-shadow);
+  --shadow-dg-pinned: var(--dg-pinned-shadow);
+}
+
+@layer components {
+  .dg-root {
+    font-family: var(--dg-font);
+    font-size: var(--dg-font-size);
+    color: var(--dg-text);
+    background: var(--dg-bg);
+    border-radius: var(--dg-radius);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Native controls (checkboxes, selects, date inputs) follow the grid's mode and accent. */
+  .dg-root {
+    color-scheme: light;
+    accent-color: var(--dg-accent);
+  }
+  .dg-root[data-dg-mode='dark'] {
+    color-scheme: dark;
+  }
+  .dg-root *,
+  .dg-root *::before,
+  .dg-root *::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--dg-border);
+  }
+  .dg-root button,
+  .dg-root input,
+  .dg-root select {
+    font: inherit;
+    color: inherit;
+    margin: 0;
+  }
+  .dg-root button {
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+  .dg-root :focus-visible {
+    outline: 2px solid var(--dg-focus-ring);
+    outline-offset: -2px;
+  }
+  .dg-cell {
+    padding-inline: var(--dg-cell-px);
+  }
+  /* Built-in columns (checkbox, expand) are narrow and fixed: no theme padding. */
+  .dg-cell[data-col-id^='__'] {
+    padding-inline: 0;
+  }
+  .dg-row[data-dragging='true'] { opacity: 0.5; }
+  .dg-row[data-drop='before']::before,
+  .dg-row[data-drop='after']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    height: 2px;
+    z-index: 40;
+    background-color: var(--dg-range-border);
+    pointer-events: none;
+  }
+  .dg-row[data-drop='before']::before { top: -1px; }
+  .dg-row[data-drop='after']::after { bottom: -1px; }
+  .dg-row[data-drop='inside'] { box-shadow: inset 0 0 0 2px var(--dg-range-border); z-index: 35; }
+  .dg-cell[data-fill='true'] {
+    background-color: var(--dg-range-bg);
+    outline: 1px dashed var(--dg-range-border);
+    outline-offset: -2px;
+  }
+  .dg-cell[data-range='true'] {
+    background-color: var(--dg-range-bg);
+  }
+  .dg-cell[data-edge-top='true'] { box-shadow: inset 0 2px 0 0 var(--dg-range-border); }
+  .dg-cell[data-edge-bottom='true'] { box-shadow: inset 0 -2px 0 0 var(--dg-range-border); }
+  .dg-cell[data-edge-top='true'][data-edge-bottom='true'] {
+    box-shadow: inset 0 2px 0 0 var(--dg-range-border), inset 0 -2px 0 0 var(--dg-range-border);
+  }
+  .dg-cell[data-edge-start='true'] { border-inline-start: 2px solid var(--dg-range-border); }
+  .dg-cell[data-edge-end='true'] { border-inline-end: 2px solid var(--dg-range-border); }
+  .dg-cell[data-focused='true'] {
+    outline: 2px solid var(--dg-focus-ring);
+    outline-offset: -2px;
+  }
+  .dg-cell[data-editing='true'] { position: relative; padding: 0; overflow: visible; }
+  .dg-editor-wrap, .dg-editor { width: 100%; height: 100%; }
+  .dg-editor { padding-inline: var(--dg-cell-px); background: var(--dg-bg); border: 2px solid var(--dg-focus-ring); outline: 0; }
+  .dg-editor[aria-invalid='true'], .dg-edit-msg { border-color: var(--dg-danger); }
+  .dg-edit-msg { position: absolute; inset-inline-start: 0; top: 100%; z-index: 30; max-width: 16rem; padding: 2px 6px; border: 1px solid; background: var(--dg-bg); color: var(--dg-danger); font-size: 12px; }
+  .dg-cell[data-edit-status='saving'] { box-shadow: inset 0 -2px 0 0 var(--dg-accent); }
+  .dg-cell[data-edit-error='true'] { outline: 2px solid var(--dg-danger); outline-offset: -2px; }
+  .dg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dg-row:hover > div > .dg-cell,
+  .dg-row:hover > div {
+    background-color: var(--dg-row-hover);
+  }
+  .dg-row[aria-selected='true'] > div,
+  .dg-row[aria-selected='true'] > div > .dg-cell {
+    background-color: var(--dg-row-selected);
+  }
+  .dg-pinned-start {
+    box-shadow: var(--dg-pinned-shadow);
+  }
+  .dg-pinned-end {
+    box-shadow: var(--dg-pinned-shadow);
+  }
+  .dg-skeleton {
+    background: linear-gradient(90deg, var(--dg-skeleton) 25%, transparent 50%, var(--dg-skeleton) 75%);
+    background-size: 200% 100%;
+    animation: dg-shimmer 1.4s ease-in-out infinite;
+  }
+  @keyframes dg-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dg-skeleton { animation: none; }
+  }
+}

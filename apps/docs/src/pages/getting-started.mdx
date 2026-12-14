@@ -1,0 +1,51 @@
+# Getting Started
+
+<Callout type="warning">
+  `@gridwise/vue` is pre-release and not on npm yet. The commands below are what you will run once 0.1.0 is published.
+</Callout>
+
+## Install
+
+<InstallTabs />
+
+Vue 3.5 or newer is required.
+
+## Import the styles
+
+The grid ships one stylesheet. It contains only the classes the grid uses and no global reset, so it won't change the rest of your app:
+
+```ts
+import '@gridwise/vue/styles.css';
+```
+
+If your app uses Tailwind v4 and you want to restyle the grid with utility classes, you can let your build scan the package as well:
+
+```css
+@import 'tailwindcss';
+@source '../node_modules/@gridwise/vue/dist';
+```
+
+## Register the component
+
+Import `DataGrid` where you use it, or install the plugin once to register `<DataGrid>` globally (with types for templates):
+
+```ts
+import { createApp } from 'vue';
+import GridWise from '@gridwise/vue';
+import App from './App.vue';
+
+createApp(App).use(GridWise).mount('#app');
+```
+
+## Your first grid
+
+<Example name="BasicGrid" />
+
+Every row needs a stable id: pass `getRowId`. The grid uses it for selection, persistence and virtualization.
+
+## Entry points
+
+| Import | What it gives you |
+| --- | --- |
+| `@gridwise/vue` | `DataGrid` and the `GridWise` plugin (default export) |
+| `@gridwise/vue/styles.css` | The stylesheet |

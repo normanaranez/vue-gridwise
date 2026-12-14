@@ -1,0 +1,39 @@
+export interface NavPage {
+  slug: string;
+  title: string;
+  /** Extra words for the nav search. */
+  keywords?: string;
+  advanced?: boolean;
+  /** `full`: no sidebar or table of contents (landing page, playground). */
+  layout?: 'full';
+}
+
+export interface NavSection {
+  title: string;
+  pages: NavPage[];
+}
+
+// Same sections, titles and keywords as React's nav. A page is listed once it exists:
+// feature pages arrive with their feature slices, the rest in Phase 6.
+export const nav: NavSection[] = [
+  {
+    title: 'Getting Started',
+    pages: [
+      { slug: '', title: 'Overview', keywords: 'features kitchen sink demo', layout: 'full' },
+      { slug: 'getting-started', title: 'Getting Started', keywords: 'install tailwind css vite nuxt setup' },
+    ],
+  },
+  {
+    title: 'Guides',
+    pages: [
+      { slug: 'contributing', title: 'Contributing & Support', keywords: 'bugs issues reproduction' },
+    ],
+  },
+];
+
+export const allPages = nav.flatMap((s) => s.pages);
+
+const slugs = new Set(allPages.map((p) => p.slug));
+
+/** True when `to` (an internal path like `/getting-started`) is a page that exists yet. */
+export const hasPage = (to: string) => slugs.has(to.replace(/^\/|\/$/g, ''));

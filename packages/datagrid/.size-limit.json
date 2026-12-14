@@ -1,0 +1,4 @@
+[
+  { "name": "DataGrid (all features)", "path": "dist/index.js", "import": "{ DataGrid }", "ignore": ["vue"], "limit": "125 kB" },
+  { "name": "Styles", "path": "dist/styles.css", "rolldown": false, "limit": "4 kB" }
+]

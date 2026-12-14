@@ -1,0 +1,58 @@
+# Decisions
+
+Every dependency choice and every intentional difference from `@gridwise/react`, with the reason. The design is
+[`superpowers/specs/2026-12-14-vue-port-design.md`](superpowers/specs/2026-12-14-vue-port-design.md); this file records
+what was decided or found while building it.
+
+## Dependencies
+
+| React | Vue | Why |
+| --- | --- | --- |
+| `@tanstack/react-table` | `@tanstack/vue-table` | Official Vue adapter, same 9.x line |
+| `@tanstack/react-virtual` | `@tanstack/vue-virtual` | Official Vue adapter |
+| `@tanstack/react-hotkeys` | `@tanstack/vue-hotkeys` | Official Vue adapter |
+| `@tanstack/react-pacer` | `@tanstack/vue-pacer` | Official Vue adapter (no `use*Callback` helpers; `useDebouncer`/`useThrottler` instead) |
+| `@tanstack/react-query` (optional peer) | `@tanstack/vue-query` (optional peer) | Official Vue adapter |
+| `@dnd-kit/core`, `sortable`, `modifiers`, `utilities` | `@dnd-kit/vue` (+ `@dnd-kit/abstract/modifiers`), exact pin | Official Vue package (the newer dnd-kit API); pre-1.0, so pinned |
+| `write-excel-file` | same | Framework-free |
+| Testing Library React | `@testing-library/vue` + `@vue/test-utils` | Official counterparts; same queries keep assertions identical |
+| MDX + React | MDX + `@mdx-js/vue` | MDX's official Vue support; same pipeline as React's docs |
+
+## Tooling
+
+- **G1 — TypeScript for `vue-tsc` (2026-12-14).** `vue-tsc` 3.4.1 fails on TypeScript 7.0.2
+  (`ERR_PACKAGE_PATH_NOT_EXPORTED: ./lib/tsc`), and `@volar/typescript` declares `typescript <7`. Every package that
+  runs `vue-tsc` pins `typescript ~5.9.3`; the root keeps TS 7. React's docs do the same with a `typescript5` alias.
+  Revisit when Volar supports TS 7.
+- **Playwright pinned exactly to 1.65.2 (2026-12-14).** `^1.65.2` resolved to 1.66.0, whose browser build is not in
+  the `mcr.microsoft.com/playwright:v1.65.2-noble` image. Bump the image tag and the pin together.
+
+- **Unpublishable until 0.1.0.** `packages/datagrid/package.json` has `"private": true` (pinned by `tests/unit/packageManifest.test.ts`) because `release.yml` runs `changeset publish` on every push to `master`, which would publish the scaffold as `0.1.0` and burn that version. Remove the flag in the change that releases 0.1.0, when the user asks. React's package has no such flag; this is temporary.
+- **CI builds before testing**, so `tests/unit/buildOutput.test.ts` checks a fresh `dist/` (it fails in CI without one). `typecheck:dist` then checks `tests/types/*.vue` against the built `.d.ts` so a lost `TData` generic fails CI.
+
+## Docs site (2026-12-14)
+
+- **Shell ported in Phase 1** (spec: "the docs-site shell, so examples have a home from the start"): header, footer, sidebar, drawer, table of contents, theme toggle, install tabs and live examples match React's markup and classes. Settings use `provide`/`inject` (`provideDocsSettings`) instead of a React context.
+- **Only real pages are linked.** React's header and footer link Playground, API, Theming, Recipes and Changelog; the Vue site shows each link once its page exists (`hasPage` in `nav.ts`), so nothing leads to "Page not found".
+- **Landing hero, pre-release.** The badge says "Pre-release" instead of announcing a feature, there is no Playground button, and the frame shows the basic grid instead of the live market until the Phase 6 landing page.
+- **Axe scans of whole pages run with reduced motion**, as React's landing scans do: pages fade in (`gw-page-in`) and a mid-fade scan fails colour contrast.
+
+## Phase 1 spike (2026-12-14)
+
+| Gate | Result | Evidence |
+| --- | --- | --- |
+| **G1** TypeScript for `vue-tsc` | **GO with TS 5.9** | See *Tooling* above. `vue-tsc` runs on `typescript ~5.9.3`. |
+| **G2** `@tanstack/vue-hotkeys` 0.37 (core `@tanstack/hotkeys` 0.50) | **GO** | `tests/contracts/hotkeys.test.ts`, 16/16 (incl. a runtime `Shift+/` test): element-target scoping, exact modifiers (Ctrl+Meta+Z doesn't fire Mod+Z), `event.target` visible to the handler, `ignoreInputs`, cleanup on unmount, and `formatForDisplay` strings identical to `@tanstack/hotkeys` 0.47 under `react-hotkeys`. A mutation (`ignoreInputs: false`) fails the matching test. The help shortcut `Shift+/` fires at runtime, but `@tanstack/hotkeys` 0.50 dropped it from the typed hotkey union, so bindings are cast to the hotkey type as React already does (`hotkey as UseHotkeyDefinition['hotkey']`). |
+| **G3** `@tanstack/vue-pacer` 0.2 | **GO with bridge** | `tests/contracts/pacer.test.ts`, 4/4. The adapter has no `useDebouncedCallback`/`useThrottledCallback`. The bridge is `useDebouncer(fn, { wait }).maybeExecute(...)` and `useThrottler(fn, { wait, leading: true, trailing: true }).maybeExecute(...)`. The timeline matches React's pacer core exactly (throttle 16 ms: `a` then `c`; debounce 300 ms: `b`), and pending calls are cancelled when the component unmounts. A mutation (`trailing: false`) fails. |
+| **G4** `@dnd-kit/vue` 0.5.4 | **GO** | A throwaway e2e page (deleted), 4/4 in Docker: no drag until the pointer moves 6 px (`PointerSensor.configure({ activationConstraints: [new PointerActivationConstraints.Distance({ value: 6 })] })`, from `@dnd-kit/dom`), pointer reorder, keyboard reorder (Space, arrows, Space; the default `SortableKeyboardPlugin`), and the drag locked to the horizontal axis (`RestrictToHorizontalAxis` from `@dnd-kit/abstract/modifiers`, passed to `useSortable`). Mutations (a 2 px threshold; no axis modifier) each fail their test. Notes for Phase 4: reorder from `event.operation.source` (`isSortable(source)`, `initialIndex` → `index`). dnd-kit renders a feedback clone of the dragged element and its own `role="status"` live region, so e2e locators must not rely on "the only status" or "exactly one dragging element". `@dnd-kit/dom` must become a direct dependency for `PointerActivationConstraints`. |
+| **G5** Bundle size | **GO, budget raised** | Measured with size-limit (same preset as React) on the runtime imports each grid makes: React's dependencies 57.35 kB, Vue's 73.62 kB (+16.27 kB). Per dependency (brotli): table −2.1, virtual 0, hotkeys +0.2, pacer −0.6, **dnd +17.4** (`@dnd-kit/vue` + `dom` + `abstract` vs legacy `@dnd-kit/core`/`sortable`/`modifiers`/`utilities`). React itself is at 124.69/125 kB (all features) and 44.82/45 kB (headless). |
+
+### Budgets
+
+React's rule: raise only by the measured amount, rounded up to the next whole kB, plus 1 kB.
+
+- **DataGrid (all features): 125 → 143 kB** (+16.27 → 17 + 1 = 18). The reason is `@dnd-kit/vue`, the only official Vue dnd-kit package.
+- **Headless (useDataGrid): stays 45 kB.** Its dependencies (table, pacer) are smaller in Vue.
+- **Styles: stays 4 kB.** Same CSS.
+
+`.size-limit.json` changes when Phase 4 brings the dnd code in. Phase 1 keeps 125 kB because the scaffold is far below it.

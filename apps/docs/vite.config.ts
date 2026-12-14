@@ -1,0 +1,47 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import mdx from '@mdx-js/rollup'
+import rehypeShiki from '@shikijs/rehype'
+import tailwindcss from '@tailwindcss/vite'
+import vue from '@vitejs/plugin-vue'
+import vueJsx from '@vitejs/plugin-vue-jsx'
+import rehypeSlug from 'rehype-slug'
+import remarkGfm from 'remark-gfm'
+import { defineConfig } from 'vite'
+
+const lib = (p: string) => fileURLToPath(new URL(`../../packages/datagrid/src/${p}`, import.meta.url))
+
+const libVersion: string = JSON.parse(
+  readFileSync(new URL('../../packages/datagrid/package.json', import.meta.url), 'utf8'),
+).version
+
+// The docs consume the library's source directly so edits hot-reload.
+export default defineConfig({
+  base: process.env.DOCS_BASE ?? '/',
+  // Shown in the docs header; always matches the library's package.json.
+  define: { __LIB_VERSION__: JSON.stringify(libVersion) },
+  plugins: [
+    {
+      enforce: 'pre',
+      ...mdx({
+        // MDX's official Vue support: JSX compiled for Vue, components from @mdx-js/vue's provider.
+        jsxImportSource: 'vue',
+        providerImportSource: '@mdx-js/vue',
+        remarkPlugins: [remarkGfm],
+        rehypePlugins: [
+          rehypeSlug,
+          [rehypeShiki, { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: 'light' }],
+        ],
+      }),
+    },
+    vue(),
+    vueJsx({ include: /\.(mdx|[jt]sx)$/ }),
+    tailwindcss(),
+  ],
+  resolve: {
+    alias: [
+      { find: /^@gridwise\/vue\/styles\.css$/, replacement: lib('styles.css') },
+      { find: /^@gridwise\/vue$/, replacement: lib('index.ts') },
+    ],
+  },
+})

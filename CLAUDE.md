@@ -1,0 +1,178 @@
+# CLAUDE.md
+
+How to work in this repo. Read it at the start of every session. `CONTRIBUTING.md` is the human guide; this file adds the rules and lessons an agent needs. When they disagree, this file wins (and fix the other one).
+
+## The project
+
+`@gridwise/vue`: the Vue 3 port of `@gridwise/react` (AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4), with full feature parity. pnpm monorepo, built and run the way `../react-gridwise` is.
+
+| Path | What |
+| --- | --- |
+| `packages/datagrid/` | The published library |
+| `packages/datagrid/src/types.ts` | Public props and types. **Any change here is a public API change** |
+| `packages/datagrid/src/core/useDataGrid.ts` | All grid logic without markup (also the headless entry) |
+| `packages/datagrid/src/DataGrid.vue` | The styled component: layout, keyboard navigation, export, exposed API |
+| `packages/datagrid/src/features/<area>/` | One folder per feature, mirroring React's folders |
+| `packages/datagrid/tests/{unit,components,contracts,ssr}` | Vitest + Testing Library Vue (jsdom); `contracts/` pins the official Vue libraries' behaviour |
+| `apps/docs/` | Docs site (Vite + Vue Router + MDX via `@mdx-js/vue`) |
+| `apps/docs/src/examples/*.vue` | Live examples, used in MDX as `<Example name="File" />` |
+| `e2e/` | Playwright specs (+ axe scans and visual snapshots) |
+| `docs/FEATURE_PARITY.md` | Row-by-row parity inventory with React; keep statuses true |
+| `docs/DECISIONS.md` | Every dependency choice and every intentional difference from React |
+| `docs/superpowers/{specs,plans}/` | Design specs and implementation plans |
+| `../react-gridwise` | The React source this ports. **Read-only** |
+
+Naming: the product is **GridWise**; the npm package is `@gridwise/vue`; the component is `<DataGrid>`.
+
+Default branch: `master` (not `main`). Releases come from Changesets via `.github/workflows/release.yml`.
+
+## Rules (always)
+
+1. **Ask before changing the public API.** That is anything exported from the package: `types.ts`, `DataGridRef` methods, column `meta`, `GridConfig` (a stored-shape change bumps `SCHEMA.version` in `features/persistence/config.ts` and adds a `SCHEMA.migrations` entry; `CONFIG_VERSION`/`configVersion` belong to the app), locale keys, CSS variables, `classNames` slots and default hotkeys. Show the TypeScript signature and a usage example, and wait for a yes. Widening a type so valid code compiles (for example `BivariantFn`) is still worth a mention.
+2. **After each step, run the app and the tests before moving on.** "Tests pass" means the commands below were run in this session and their output was read.
+3. **Never add Claude attribution** (`Co-Authored-By: Claude`, "Generated with Claude Code") to commits or PRs.
+4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`), never directly on `master`.
+5. **Never paste, store or use secrets** (npm tokens and the like). If one shows up in chat, tell the user to revoke it.
+6. **Write tests first.** Write the test, watch it fail for the right reason, then implement. Every bug fix ships with a test that fails without the fix.
+7. **Record what you learn.** When something surprising costs you time, add a dated line to [Lessons learned](#lessons-learned) in the same change (see [Self-learning](#self-learning)).
+8. **Run the full test suites for any feature a change touches.** Not just the new or nearby tests: `pnpm test` and the whole `pnpm test:e2e:docker` run, and read the output, before calling a step done.
+9. **Never modify anything in `../react-gridwise`.** Read it and copy from it; nothing else.
+10. **Official Vue libraries only.** Use each dependency's official Vue package; bridge a gap with a thin wrapper on top of it, never by swapping it for the core package or a hand-written copy. If it can't match React's behaviour even with a wrapper, stop and report.
+11. **Vite for everything** (library, docs, repro template). No VitePress or Nuxt.
+12. **Parity is the product.** Every change keeps `docs/FEATURE_PARITY.md` true. A behaviour React doesn't have, or a deliberate difference, needs a `docs/DECISIONS.md` entry.
+
+## Commands
+
+Run from the repo root unless noted.
+
+| Command | When |
+| --- | --- |
+| `pnpm dev` | Docs site with the live library at http://localhost:5173 |
+| `pnpm --filter @gridwise/vue exec vitest run [file]` | Library tests; pass a file while iterating |
+| `pnpm --filter @gridwise/vue test:watch` | Watch mode |
+| `pnpm typecheck` | `vue-tsc` in every package (TypeScript 5.9 there: `vue-tsc` can't run on TS 7, see DECISIONS G1) |
+| `pnpm lint` | oxlint |
+| `pnpm test` | All workspace tests |
+| `pnpm build` | Library, then docs |
+| `pnpm --filter @gridwise/vue size` | Bundle budgets in `packages/datagrid/.size-limit.json` |
+| `pnpm test:e2e:docker` [spec…] | Playwright in the same Docker image CI uses. Use this, not `pnpm test:e2e` |
+| `pnpm changeset` | Add a changeset for any user-visible change |
+
+The definition of done for a change: `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @gridwise/vue size` all green, plus `pnpm test:e2e:docker` when UI, keyboard, focus, layout or ARIA changed.
+
+## Testing standards
+
+- **Test behaviour through the public surface.** Render `<DataGrid>` with `@testing-library/vue`, act like a user, and assert on what's on screen (roles, names, text, ARIA attributes) and on emitted event payloads (`selection-change`, `config-change`) and callback-prop arguments (`onCellEdit`). Unit-test pure modules (`serverGroups.ts`, `filterFns`, `export`) directly.
+- **Name tests by behaviour**, for example `'blank values form one "(Blank)" group'`.
+- **Where tests go:** `tests/components/<Feature>.test.ts` for UI behaviour, `tests/unit/<module>.test.ts` for pure logic, `e2e/<feature>.spec.ts` for what jsdom can't do (drag and drop, scrolling and virtualization, real focus, layout), and add new pages with grids to the `pages` list in `e2e/a11y.spec.ts`.
+- **Server data in tests:** fake `fetchPage`/`fetchGroups` with `vi.fn`. For ordering bugs, hold promises open and resolve them out of order.
+- **jsdom gotchas** (all hit for real):
+  - `fireEvent.click` does not focus a cell. Focus it like `tests/components/TreeData.test.ts` does: `fireEvent.mouseDown(cell); fireEvent.mouseUp(cell);`, then send keys to the grid element (`screen.getByRole('grid' | 'treegrid')`).
+  - Focus moves in `requestAnimationFrame`, so assert focus inside `waitFor`.
+  - An active filter highlights matches, which splits cell text, so `getByText('Ada')` fails. Find the row by `textContent` instead.
+  - A grid is `role="treegrid"` while grouped or with tree data and `role="grid"` otherwise. Locators in e2e must allow both when grouping changes.
+- **Playwright:** a locator like `[aria-expanded="false"]` re-resolves after the state changes. Pin rows by `data-row-id` before acting on them.
+- **Flaky means broken.** Re-run a new async test three times before calling it green.
+- **Every React test has a Vue twin** with the same file name and test name. When porting a test, keep its assertions; change only how it renders and fires events.
+
+## Code conventions
+
+- TypeScript strict, `<script setup lang="ts">` SFCs, Composition API only; composables in place of React hooks (`useX`, same names).
+- Same file in the same folder as React (`Foo.tsx` → `Foo.vue`, `useFoo.ts` stays `useFoo.ts`), same Tailwind class strings, same `data-dg-*` attributes, same CSS variables.
+- Pure modules copied from React stay byte-identical where possible (`scripts/check-core-drift.mjs` diffs them).
+- **Events vs props:** notification callbacks are emits with React's exact arguments; `onCellEdit`, `onCellsEdit` and `onCellContextMenu` stay declared function props (awaited / presence-checked), still bindable as `@cell-edit`. Functions that return values stay props.
+- **Slots and props:** every React render prop has a slot *and* keeps its render-function prop; a slot wins.
+- **Booleans:** every optional boolean prop has an explicit default; tri-state ones (`checkboxSelection`, `manualSorting`, `manualFiltering`) default to `undefined`.
+- **Data:** `data`/`columns`/pinned rows are watched one level deep (`deep: 1`); rows are `markRaw` in a `shallowRef`. No deep watchers on row data.
+- **Effects:** DOM access only in `onMounted`/post-flush watchers; clean up every listener in `onBeforeUnmount`. Portals are `<Teleport to="body">`.
+- Every UI string goes in the locale (`GridLocale` + `en`), never hard-coded. Accessible names use the locale too.
+- New behaviour is opt-in, and disabled features render nothing extra.
+- Built-in columns use ids starting with `__` or `dg-tree`. Skip them with `isSystemColumn`.
+- Comments explain *why*, not *what*. Keep JSDoc on everything in `types.ts` (the docs tables are generated from it).
+- Commits: Conventional Commits, `type(scope): imperative lower-case summary`.
+- Changesets: `minor` for features, `patch` for fixes. Write them for users.
+
+## How features get built
+
+For anything bigger than a small fix:
+
+1. **Design:** a spec in `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, approved by the user, including the exact public API.
+2. **Plan:** `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`: tasks with files, interfaces, failing tests first, a commit per task, Global Constraints and a Review Focus list.
+3. **Build** task by task with TDD. Progress and every judgment call (`Ruling: <what> — <why> — <cost if wrong>`) go in the git-ignored ledger `.superpowers/sdd/<plan>/progress.md`.
+4. **Review** the whole branch with a fresh reviewer, fix the Critical/Important findings with a test each, then report the rulings and the deferred minor findings to the user.
+
+## Architecture notes worth knowing
+
+- **Data modes** in `useDataGrid`: client `data`; server `fetchPage` (infinite, `useInfiniteRows`); `dataSource` (React Query adapter); tree data (`useTreeModel`, fed to TanStack via `data` + `getSubRows`); server grouping (`useServerGroups`, also via `data` + `getSubRows`, with `manualGrouping`). Server nodes (`{ __dgServer: 'group' | 'more' }`) are detected with `isServerNode`.
+- **A group row** is either TanStack's (`row.getIsGrouped()`) or a server node. Always test with `grid.isGroupRow(row)`, never `getIsGrouped()` alone.
+- **Expansion state** is shared by grouping, tree data and master-detail. `autoResetExpanded` is off so new data never collapses what the user opened.
+- **Selection** is kept by row id (`useRowSelection`). Group rows stand for their leaf rows (`getRowIdsAt`, `groupLeafIds`).
+- **Keyboard** navigation lives in `DataGrid.vue` (`navigate`); configurable shortcuts are in `features/hotkeys/useGridHotkeys.ts`.
+
+## Self-learning
+
+This file is the project's memory. Keep it true:
+
+- **When to add a lesson:** a test failed for a reason you didn't expect, a tool behaved surprisingly, CI broke, or the user corrected you. Add one dated line under Lessons learned: the trap and what to do instead. Do it in the same change as the fix.
+- **When the user states a preference or rule** ("always…", "never…", "from now on…"), add it to Rules.
+- **Keep it short.** Merge duplicates, delete lessons that no longer apply (for example after a dependency upgrade), and keep each entry to one or two lines. Facts the code or git history already shows don't belong here.
+- **Before starting work, skim Lessons learned** for anything that touches the area you're changing.
+
+## Lessons learned
+
+### This repo
+
+- 2026-12-14: `vue-tsc` 3.4 can't run on TypeScript 7 (it needs `typescript/lib/tsc`; Volar wants TS < 7). Packages that run `vue-tsc` pin `typescript ~5.9.3`; don't "upgrade" them to 7.
+- 2026-12-14: `h()` can't infer a generic SFC's type parameter from props. In tests use an instantiation expression: `h(DataGrid<Row>, { … })`.
+- 2026-12-14: `@playwright/test` must match the Docker image tag exactly (`1.65.2`); a caret range drifts to a version whose browser isn't in the image.
+- 2026-12-14: Playwright's `getByRole(…, { name })` matches substrings. Use `exact: true` when the name is the thing under test, or a wrong name still passes.
+- 2026-12-14: A filesystem test (reading `dist/`) needs `// @vitest-environment node`: under jsdom `import.meta.url` isn't a `file:` URL.
+- 2026-12-14: dnd-kit (`@dnd-kit/vue`) renders a feedback clone of the dragged element and its own `role="status"` live region. Count dragged elements with `not.toHaveCount(0)` and don't locate a grid status by bare role.
+- 2026-12-14: `Shift+/` isn't in the `DisplayHotkey` type of `@tanstack/hotkeys` 0.50 (the core under `@tanstack/vue-hotkeys` 0.37) though it works at runtime. Cast it, as React does; don't drop the shortcut.
+- 2026-12-14: Measure bundle size with `size-limit` itself, not a hand-rolled Vite bundle (lazy chunks and unreplaced `NODE_ENV` overstate it).
+- 2026-12-14: `changeset publish` runs on every push to `master` and publishes any non-private package not yet on npm. `@gridwise/vue` stays `"private": true` until the user asks for the 0.1.0 release (pinned by `packageManifest.test.ts`).
+- 2026-12-14: `tests/unit/buildOutput.test.ts` skips locally without `dist/` but fails in CI, so CI builds before `pnpm test`. Built types are checked by `typecheck:dist` (`tests/types`, excluded from `tsconfig.json`).
+- 2026-12-14: A `watch(…, { immediate: true, flush: 'post' })` still runs its *first* callback during setup, before the DOM exists. For DOM reads on mount use `onMounted`, then watch for changes.
+- 2026-12-14: Docs pages fade in (`gw-page-in`); an axe scan mid-fade reports colour-contrast failures. Scan with `page.emulateMedia({ reducedMotion: 'reduce' })`.
+- 2026-12-14: `vue-demi` (pulled in by `@tanstack/vue-pacer`) is denied in `allowBuilds`; its shipped build is already Vue 3. Don't allow its postinstall.
+
+### Inherited from react-gridwise (each one is a parity trap)
+
+- 2026-12-10: TanStack keys groups by `` `${value}` ``, so `null` becomes the text `"null"`. Normalise in `getGroupingValue` (blanks → `''`), not in the label.
+- 2026-12-10: TanStack's `autoResetExpanded` collapses every row when `data` changes, which closed server groups as soon as their rows loaded. It's now `false` grid-wide.
+- 2026-12-10: Server group nodes aren't `getIsGrouped()`. Keyboard handling silently ignored them until it switched to `grid.isGroupRow`.
+- 2026-12-10: Export used only visible rows, so collapsed groups exported nothing. When grouped, export a collapsed group's leaf rows.
+- 2026-12-10: Typing a prop as `FetchGroups` (`unknown` cursor) rejects a `FetchGroups<number>`. Function props users write with typed cursors need `BivariantFn` (`fetchGroups` and `fetchPage` both use it now).
+- 2026-12-10: In Python edit scripts, `open(p,'w').write(open(p).read())` truncates the file before reading it, and wiped `useDataGrid.ts` once. Read first, then write.
+- 2026-12-10: Server group path keys are `JSON.stringify(path)`, because joining with a separator made a blank key `''` collide with the top level. Row ids therefore contain quotes: build CSS selectors with `CSS.escape` in code and `JSON.stringify(id)` in Playwright.
+- 2026-12-10: Server loading is render-driven: a group's placeholder row (`GroupStatusRow`) fetches when it mounts. Never fetch every opened node in an effect, or "Expand all" downloads the whole server.
+- 2026-12-10: Per-row hot paths (checkbox `checkState` runs for every visible row on every render) must be O(1). Use id maps, not `rows.find`.
+- 2026-12-10: Export and copy must use "data rows in display order" (`dataRowsInOrder` in `DataGrid.tsx`), never the rendered rows: collapsed groups hide selected rows.
+- 2026-12-10: The headless bundle was at 34.56 / 35 kB before server grouping. Check `size` early when adding to `useDataGrid`.
+- 2026-12-10: Renamed `@normanaranez/react-datagrid` to `@normanaranez/react-gridwise` (repo `normanaranez/react-gridwise`). The old npm package stops at 0.2.0. `package.json` `repository` must match the GitHub repo, or the provenance check fails when publishing. The docs base path comes from the repo name (`DOCS_BASE` in `docs.yml`).
+- 2026-12-11: `pnpm test:e2e:docker` relinks `node_modules` to the container's store (`/work/...`), so a later host `pnpm add` fails with `ERR_PNPM_UNEXPECTED_STORE`. Run `pnpm install --frozen-lockfile` on the host first.
+- 2026-12-11: Undo and redo test keys must press Ctrl *or* Meta, not both: TanStack hotkeys match modifiers exactly, so `{ ctrlKey: true, metaKey: true }` fires nothing.
+- 2026-12-11: Tree data aggregates read leaf rows through their own reader, so wrapping a column's accessor (the edit overlay) didn't reach parent totals. A wrapper that changes values must hand the tree accessor a leaf reader (`SET_LEAF_READER`).
+- 2026-12-11: `ref.expandAll()` opened only tree data until 0.6; it now opens row groups too.
+- 2026-12-11: In jsdom, keys and paste fired on the grid have the grid as target; in a real browser the target can be an element inside the cell. Filter grid key/paste listeners by "not an editor or control", never by exact target, and keep an e2e for real paste.
+- 2026-12-11: Column filter values are objects (`{ kind: 'text', op: 'equals', value }`); a bare string filters nothing.
+- 2026-12-11: `vite preview` answers unknown paths with `index.html` and a 200, so an e2e check that a static file exists must also assert the content type isn't `text/html`.
+- 2026-12-11: `@tanstack/react-hotkeys` registers with `afterDelegatedHandlers: true`, so grid shortcuts listen on the **document**. A React `stopPropagation` anywhere above a grid (a detail panel) silences that grid's shortcuts. Ignore keys by checking the target (`run` in `useGridHotkeys`, `isGridTarget`), never by stopping them.
+- 2026-12-11: ARIA allows `aria-expanded` on a row only in a `treegrid`, and a row may only contain cells. Detail panels put `aria-expanded` on the expand button and sit in a spanning `gridcell`; axe catches both.
+- 2026-12-11: Tests silence `console.log`. For a throwaway probe, write to `process.stderr`.
+- 2026-12-11: `sanitizeConfig` stamps `schemaVersion`, so anything comparing configs (`configsEqual`, views' "modified") must ignore it, and a stored config (view, import, storage) must go through `upgradeSchema` *before* it is merged with the current one, or it inherits the current version and skips its migrations.
+- 2026-12-11: `closest('[data-dg-detail]')` also finds an *outer* grid's panel around a nested grid. Bound such checks to this grid or row (`rowEl.contains(panel)`).
+- 2026-12-11: With `expanded === true` ("Expand all") TanStack's `row.toggleExpanded()` treats every row as open, so it can't open a last-level server group. Toggle group rows with `toggleGroupRow` (`features/grouping/toggleGroup.ts`); server grouping overrides `getIsRowExpanded`.
+- 2026-12-11: Undo must decide "row is gone" from the data source, not the row model: rows in closed groups or hidden by a tree filter aren't in the model but still exist (`getSourceRow`).
+- 2026-12-11: Every way a config comes in (storage, views, import, `initialConfig`, `setConfig`) runs `upgradeSchema` first, so library migrations must be no-ops on configs already current (pinned in `config.test.ts`).
+- 2026-12-11: A `null` cell never matches a number filter that has a value, whatever the op. Test filter behaviour with a row the filter should remove, not a blank one.
+- 2026-12-11: TanStack's `row.toggleExpanded` ignores `getIsRowExpanded`. To change a row method, add a feature after `rowExpandingFeature` that wraps the prototype (`serverGroupExpandingFeature`); spread it in after `tableFeatures()`, which rejects unknown keys.
+- 2026-12-11: Compare server cursors by value (`sameCursor`), never `Object.is`: servers rebuild object cursors on every response. A test of a would-be infinite request loop must cap its mock's calls and throw, or the worker dies out of memory instead of failing.
+- 2026-12-14: Row virtualizer offsets start *below* the in-flow sticky top stack (header + pinned top rows), so `scrollToIndex` aligning to the end needs `scrollPaddingEnd` = top stack + bottom stack, measured (`useStickyStacks`), not row-height multiples (borders). Host Playwright lacks system libs here; only `pnpm test:e2e:docker` runs.
+- 2026-12-14: The live region (`Announcer`) renders only when something announces (editable columns, `rowDrag`). A new feature that announces must make sure it's rendered, or its messages vanish silently.
+- 2026-12-14: A control inside a cell that handles its own keys (the row-drag grip) must be skipped in `useGridHotkeys`' `run` by target (`[data-dg-drag-handle]`), or Space and the arrows also select rows and move focus.
+- 2026-12-14: `page.mouse` works in viewport coordinates: for an example below the fold, `scrollIntoViewIfNeeded` the grid *and* the row before dragging, or the mouse lands on nothing and the test fails with no drag at all.
+- 2026-12-14: Moved `@normanaranez/react-gridwise` to `@gridwise/react` (npm org `gridwise`) so `@gridwise/vue` and `@gridwise/svelte` can follow. The old package stops at 1.3.0 (deprecate it with `npm deprecate`). The GitHub repo and docs URL did not change: replace only the package name, never `normanaranez/react-gridwise` in URLs.
+- Earlier: CI e2e runs in `mcr.microsoft.com/playwright:v1.65.2-noble`; the image has no corepack, so the script installs pnpm with `npm i -g --prefix /tmp/pnpm`. Re-record visual baselines only inside that image.
+- Earlier: changesets/action v2 renamed its inputs; npm publish from CI needs a token that can bypass 2FA; GitHub Pages must use "GitHub Actions" as its source (the Jekyll build fails).
+- Earlier: `pkill` patterns can match and kill the shell running them. Stop processes by PID.
