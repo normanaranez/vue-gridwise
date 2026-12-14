@@ -7,11 +7,12 @@
  * - `result.current` is the value the composable returned; composables return getters, so
  *   it reads live state the way React's re-rendered value does.
  * - Mounted hooks are unmounted after each test, like RTL's automatic cleanup.
+ * - `global` (plugins, provide) stands in for RTL's `wrapper`, e.g. Vue Query's plugin for a `QueryClientProvider`.
  * - `rerender` returns a promise that settles after Vue's next tick: RTL flushes effects inside
  *   `act` synchronously, Vue runs watchers on the next tick. Await it before asserting on what
  *   a watcher does (a fetch, an abort); reads of computed state are live without it.
  */
-import { mount } from '@vue/test-utils';
+import { mount, type MountingOptions } from '@vue/test-utils';
 import { defineComponent, nextTick, shallowReactive } from 'vue';
 
 export { waitFor } from '@testing-library/vue';
@@ -27,7 +28,10 @@ export interface RenderHookResult<P, R> {
   unmount: () => void;
 }
 
-export function renderHook<P extends object, R>(cb: (props: P) => R, options: { initialProps?: P } = {}): RenderHookResult<P, R> {
+export function renderHook<P extends object, R>(
+  cb: (props: P) => R,
+  options: { initialProps?: P; global?: MountingOptions<unknown>['global'] } = {},
+): RenderHookResult<P, R> {
   const props = shallowReactive({ ...options.initialProps }) as P;
   let value: R | undefined;
   const Host = defineComponent({
@@ -36,7 +40,7 @@ export function renderHook<P extends object, R>(cb: (props: P) => R, options: { 
       return () => null;
     },
   });
-  const wrapper = mount(Host);
+  const wrapper = mount(Host, { global: options.global });
   const unmount = () => {
     if (!mounted.delete(unmount)) return;
     wrapper.unmount();

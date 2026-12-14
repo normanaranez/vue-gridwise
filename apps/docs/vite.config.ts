@@ -42,6 +42,7 @@ export default defineConfig({
     alias: [
       { find: /^@gridwise\/vue\/styles\.css$/, replacement: lib('styles.css') },
       { find: /^@gridwise\/vue\/headless$/, replacement: lib('headless.ts') },
+      { find: /^@gridwise\/vue\/vue-query$/, replacement: lib('vueQuery.ts') },
       { find: /^@gridwise\/vue$/, replacement: lib('index.ts') },
     ],
   },

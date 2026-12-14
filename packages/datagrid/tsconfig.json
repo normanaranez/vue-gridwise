@@ -11,6 +11,9 @@
       "@gridwise/vue/headless": [
         "./src/headless.ts"
       ],
+      "@gridwise/vue/vue-query": [
+        "./src/vueQuery.ts"
+      ],
       "@gridwise/vue": [
         "./src/index.ts"
       ]

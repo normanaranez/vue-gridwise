@@ -67,7 +67,7 @@ All decisions are final in the design doc: [`superpowers/specs/2026-12-14-vue-po
 | `matchFilter` | function | same | ☑ done |
 | `TREE_COLUMN_ID` | constant (`'dg-tree'`) | same | ☑ done |
 | All of `types.ts`: `Align Density ColorMode PinSide FilterType SelectionMode SidebarTab BivariantFn ExportCellValue AggregationKind EditMove CellEditorProps GridColumnMeta GridColumnDef GridColumn GridRow GridCell GridHeader SortItem FilterItem AlignmentConfig GridConfig GridConfigInput ConfigChangeMeta StorageAdapter GridView ViewsState FetchPageParams FetchPageResult FetchPage GroupResult FetchGroupsParams FetchGroupsResult FetchGroups FetchAllParams ExternalDataSource SelectionState CellEventParams ContextMenuItem ContextMenuParams ExportFormat ExportScope ExportOptions RowDropEvent CellEditParams HotkeysOptions GridHotkeyAction SidebarOptions ClassNameSlot PaginationState GridPaginationApi DataGridProps TreeDataCommonOptions TreeDataOptions GridHistory DataGridRef GridEditingApi GridFeatures GridLocale ShortcutLabel GridTheme ThemeInput` | types | same names and shapes. Only `ReactNode`→`VNodeChild`, `ComponentType`→`Component`, `React.MouseEvent`→`MouseEvent` change (D11, D16) | ☑ done |
-| *(new, Vue-only)* default export plugin `{ install }` + `GlobalComponents` augmentation | plugin | registers `DataGrid`, `DataGridThemeProvider` | ◐ partial (registers `DataGrid` + augmentation; `DataGridThemeProvider` lands in Phase 4 (theming)) |
+| *(new, Vue-only)* default export plugin `{ install }` + `GlobalComponents` augmentation | plugin | registers `DataGrid`, `DataGridThemeProvider` | ☑ done (registers `DataGrid` and `DataGridThemeProvider`; plugin.test) |
 
 ### 1.2 Headless entry `./headless`
 
@@ -84,15 +84,15 @@ All decisions are final in the design doc: [`superpowers/specs/2026-12-14-vue-po
 
 | Export | Vue equivalent | Status |
 | --- | --- | --- |
-| `useGridInfiniteQuery(options)` → `{ dataSource, gridProps, query }` | same name, `@tanstack/vue-query`, refs/computed return | ☐ todo |
-| `UseGridInfiniteQueryOptions` (`queryKey`, `fetchPage`, `pageSize`=100, `staleTime`), `GridInfiniteQuery` | same | ☐ todo |
-| Behaviour: query key = `[...queryKey, query]`; cursor→page map; `fetchNextPage` guarded by `hasNextPage && !isFetchingNextPage`; `retry` = refetch; `totalCount` from the last page | same | ☐ todo |
+| `useGridInfiniteQuery(options)` → `{ dataSource, gridProps, query }` | same name, `@tanstack/vue-query`, refs/computed return | ☑ done (Phase 5: `src/vueQuery.ts`, ReactQueryAdapter twin + 3 Vue-only tests, e2e) |
+| `UseGridInfiniteQueryOptions` (`queryKey`, `fetchPage`, `pageSize`=100, `staleTime`), `GridInfiniteQuery` | same | ☑ done (Phase 5: `src/vueQuery.ts`, ReactQueryAdapter twin + 3 Vue-only tests, e2e) |
+| Behaviour: query key = `[...queryKey, query]`; cursor→page map; `fetchNextPage` guarded by `hasNextPage && !isFetchingNextPage`; `retry` = refetch; `totalCount` from the last page | same | ☑ done (Phase 5: `src/vueQuery.ts`, ReactQueryAdapter twin + 3 Vue-only tests, e2e) |
 
 ### 1.4 CSS
 
 | Export | Vue equivalent | Status |
 | --- | --- | --- |
-| `@gridwise/react/styles.css` | `@gridwise/vue/styles.css` (+ alias `style.css`) (D4, D8) | ◐ partial (export ships and is tested; `style.css` alias pending) |
+| `@gridwise/react/styles.css` | `@gridwise/vue/styles.css` (+ alias `style.css`) (D4, D8) | ☑ done (`styles.css` and the `style.css` alias; packageManifest.test) |
 
 ---
 
@@ -267,93 +267,93 @@ Vue: composable `useDataGrid(options)` returns a `shallowReactive` object with t
 
 | Member | Type | Description | Status |
 | --- | --- | --- | --- |
-| `table` | `ReactTable<GridFeatures, TData>` | The underlying TanStack Table instance. | ◐ ported, Phase 4 twins pending |
-| `rows` | `GridRow<TData>[]` | The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With `pagination`, only the current page's rows. | ◐ ported, Phase 4 twins pending |
+| `table` | `ReactTable<GridFeatures, TData>` | The underlying TanStack Table instance. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `rows` | `GridRow<TData>[]` | The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With `pagination`, only the current page's rows. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 | `pagination` | `GridPaginationApi \| null` | Pagination state and actions, or null without `pagination` (or with `fetchGroups` / `dataSource`). | ☑ done (Phase 4.14; `Pagination` twins) |
-| `config` | `GridConfig` | The current layout. | ◐ ported, Phase 4 twins pending |
-| `configApi` | `GridConfigApi` | Layout state and actions. Undo and redo are in `history`. | ◐ ported, Phase 4 twins pending |
-| `history` | `GridHistory` | Undo and redo for edits and layout changes, on one timeline. | ◐ ported, Phase 4 twins pending |
-| `columnTree` | `ColumnNode[]` | Column hierarchy in the current display order. | ◐ ported, Phase 4 twins pending |
-| `columnIndex` | `Map<string, ColumnNode>` | Every column and column group by id, as nodes of `columnTree`. | ◐ ported, Phase 4 twins pending |
-| `getColumnInfo` | `(id: string) => ColumnInfo \| undefined` | A column's definition details (label, meta, parent group), or undefined for an unknown id. | ◐ ported, Phase 4 twins pending |
-| `getLabel` | `(id: string) => string` | A column's plain-text label: `meta.label`, else a string `header`, else the id. | ◐ ported, Phase 4 twins pending |
-| `data` | `DataState` | Loading state and actions for the rows. | ◐ ported, Phase 4 twins pending |
-| `selection` | `RowSelectionApi & { /** How many rows are selected; undefined when every row is selected and the server total is unknown. */ count: number \| undefined; /** The selected rows' data (on the server, only the loaded rows). */ selectedRows: () => TData[]; /** Checkbox state; with tree data a parent is `mixed` when some of its rows are selected. */ checkState: (id: string) => 'checked' \| 'mixed' \| 'unchecked'; }` | Row selection state and actions. | ◐ ported, Phase 4 twins pending |
-| `tree` | `(TreeState<TData> & { expandAll: () => void; collapseAll: () => void }) \| null` | Tree data state, or null when `treeData` isn't set. | ◐ ported, Phase 4 twins pending |
-| `allRowIds` | `string[]` | Every selectable data row id: all tree nodes, all filtered rows when grouped (collapsed ones too), else the rows. | ◐ ported, Phase 4 twins pending |
-| `isGroupRow` | `(row: GridRow<TData>) => boolean` | True for a group header row. | ◐ ported, Phase 4 twins pending |
-| `serverGroups` | `Omit<ServerGroupsApi<TData>, 'tree'> \| null` | Server grouping state (`fetchGroups` + `fetchPage` while grouped), else null. | ◐ ported, Phase 4 twins pending |
-| `groupingEnabled` | `boolean` | Row grouping is available (off with `treeData` or `renderDetail`). | ◐ ported, Phase 4 twins pending |
-| `grouped` | `boolean` | Rows are currently grouped. | ◐ ported, Phase 4 twins pending |
-| `actions` | `GridActions` | Layout actions: move, pin, align, hide, filter, sort, group and reset columns. | ◐ ported, Phase 4 twins pending |
-| `views` | `ViewsApi` | Saved views: the list, the active one, and actions to apply, save, rename or delete them. | ◐ ported, Phase 4 twins pending |
-| `locale` | `GridLocale` | The UI text in use: English merged with the `locale` option. | ◐ ported, Phase 4 twins pending |
-| `options` | `UseDataGridOptions<TData>` | The options `useDataGrid` was called with. | ◐ ported, Phase 4 twins pending |
-| `editing` | `GridEditingApi<TData>` | Cell editing state and actions. | ◐ ported, Phase 4 twins pending |
+| `config` | `GridConfig` | The current layout. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `configApi` | `GridConfigApi` | Layout state and actions. Undo and redo are in `history`. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `history` | `GridHistory` | Undo and redo for edits and layout changes, on one timeline. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `columnTree` | `ColumnNode[]` | Column hierarchy in the current display order. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `columnIndex` | `Map<string, ColumnNode>` | Every column and column group by id, as nodes of `columnTree`. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `getColumnInfo` | `(id: string) => ColumnInfo \| undefined` | A column's definition details (label, meta, parent group), or undefined for an unknown id. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `getLabel` | `(id: string) => string` | A column's plain-text label: `meta.label`, else a string `header`, else the id. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `data` | `DataState` | Loading state and actions for the rows. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `selection` | `RowSelectionApi & { /** How many rows are selected; undefined when every row is selected and the server total is unknown. */ count: number \| undefined; /** The selected rows' data (on the server, only the loaded rows). */ selectedRows: () => TData[]; /** Checkbox state; with tree data a parent is `mixed` when some of its rows are selected. */ checkState: (id: string) => 'checked' \| 'mixed' \| 'unchecked'; }` | Row selection state and actions. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `tree` | `(TreeState<TData> & { expandAll: () => void; collapseAll: () => void }) \| null` | Tree data state, or null when `treeData` isn't set. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `allRowIds` | `string[]` | Every selectable data row id: all tree nodes, all filtered rows when grouped (collapsed ones too), else the rows. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `isGroupRow` | `(row: GridRow<TData>) => boolean` | True for a group header row. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `serverGroups` | `Omit<ServerGroupsApi<TData>, 'tree'> \| null` | Server grouping state (`fetchGroups` + `fetchPage` while grouped), else null. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `groupingEnabled` | `boolean` | Row grouping is available (off with `treeData` or `renderDetail`). | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `grouped` | `boolean` | Rows are currently grouped. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `actions` | `GridActions` | Layout actions: move, pin, align, hide, filter, sort, group and reset columns. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `views` | `ViewsApi` | Saved views: the list, the active one, and actions to apply, save, rename or delete them. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `locale` | `GridLocale` | The UI text in use: English merged with the `locale` option. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `options` | `UseDataGridOptions<TData>` | The options `useDataGrid` was called with. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `editing` | `GridEditingApi<TData>` | Cell editing state and actions. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 
 ### `GridActions` (`grid.actions`)
 
 | Member | Type | Description | Status |
 | --- | --- | --- | --- |
-| `moveColumn` | `(activeId: string, overId: string) => boolean` | Moves a column (or column group) to where `overId` is. Returns `false` when the move isn't allowed (a locked or unmovable column, or a different parent group). | ◐ ported, Phase 4 twins pending |
+| `moveColumn` | `(activeId: string, overId: string) => boolean` | Moves a column (or column group) to where `overId` is. Returns `false` when the move isn't allowed (a locked or unmovable column, or a different parent group). | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 | `canMoveColumn` | `(id: string) => boolean` | Whether the user may drag this column (`movable` isn't `false` and it isn't `lockPosition`). | ☑ done (header drag) |
-| `pinColumn` | `(id: string, side: PinSide \| false) => void` | Pins a column (or group) to a side, or unpins it with `false`. | ◐ ported, Phase 4 twins pending |
-| `cyclePin` | `(id: string) => void` | Steps a column's pinning: unpinned → left → right → unpinned. | ◐ ported, Phase 4 twins pending |
-| `getPinSide` | `(id: string) => PinSide \| false` | The side a column is pinned to, or `false`. | ◐ ported, Phase 4 twins pending |
-| `setAlign` | `(id: string, target: 'cell' \| 'header', align: Align) => void` | Sets a column's cell or header alignment. | ◐ ported, Phase 4 twins pending |
+| `pinColumn` | `(id: string, side: PinSide \| false) => void` | Pins a column (or group) to a side, or unpins it with `false`. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `cyclePin` | `(id: string) => void` | Steps a column's pinning: unpinned → left → right → unpinned. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `getPinSide` | `(id: string) => PinSide \| false` | The side a column is pinned to, or `false`. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `setAlign` | `(id: string, target: 'cell' \| 'header', align: Align) => void` | Sets a column's cell or header alignment. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 | `getAlign` | `(id: string) => Required<AlignmentConfig>` | A column's current cell and header alignment, including defaults. | ☑ done (twins `alignment independence`) |
-| `setVisibility` | `(ids: string[], visible: boolean) => void` | Shows or hides columns. Groups apply to their leaf columns; columns with `hideable: false` aren't hidden. | ◐ ported, Phase 4 twins pending |
-| `setColumnFilter` | `(id: string, value: ColumnFilterValue \| undefined) => void` | Sets a column's filter; `undefined` clears it. | ◐ ported, Phase 4 twins pending |
-| `clearFilters` | `() => void` | Clears every column filter and the quick search. | ◐ ported, Phase 4 twins pending |
-| `setGlobalFilter` | `(value: string) => void` | Sets the quick search text. | ◐ ported, Phase 4 twins pending |
-| `setSorting` | `(sorting: SortingState) => void` | Replaces the sorting. | ◐ ported, Phase 4 twins pending |
-| `toggleSidebar` | `(open?: boolean) => void` | Opens or closes the sidebar; toggles it when `open` is omitted. Not recorded for undo. | ◐ ported, Phase 4 twins pending |
-| `setDensity` | `(density: Density) => void` | Sets the row density. | ◐ ported, Phase 4 twins pending |
-| `setGrouping` | `(grouping: string[]) => void` | Sets the grouped column ids, outermost first; `[]` ungroups. | ◐ ported, Phase 4 twins pending |
-| `setColumnSizes` | `(sizes: Record<string, number>) => void` | Sets the width of the given columns, in pixels. Other columns keep theirs. | ◐ ported, Phase 4 twins pending |
-| `resetColumn` | `(id: string) => void` | Resets a column's (or group's) width, visibility, alignment and pinning to the defaults. | ◐ ported, Phase 4 twins pending |
-| `resetColumns` | `() => void` | Resets the whole layout, like `ref.resetConfig()`. | ◐ ported, Phase 4 twins pending |
+| `setVisibility` | `(ids: string[], visible: boolean) => void` | Shows or hides columns. Groups apply to their leaf columns; columns with `hideable: false` aren't hidden. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `setColumnFilter` | `(id: string, value: ColumnFilterValue \| undefined) => void` | Sets a column's filter; `undefined` clears it. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `clearFilters` | `() => void` | Clears every column filter and the quick search. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `setGlobalFilter` | `(value: string) => void` | Sets the quick search text. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `setSorting` | `(sorting: SortingState) => void` | Replaces the sorting. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `toggleSidebar` | `(open?: boolean) => void` | Opens or closes the sidebar; toggles it when `open` is omitted. Not recorded for undo. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `setDensity` | `(density: Density) => void` | Sets the row density. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `setGrouping` | `(grouping: string[]) => void` | Sets the grouped column ids, outermost first; `[]` ungroups. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `setColumnSizes` | `(sizes: Record<string, number>) => void` | Sets the width of the given columns, in pixels. Other columns keep theirs. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `resetColumn` | `(id: string) => void` | Resets a column's (or group's) width, visibility, alignment and pinning to the defaults. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `resetColumns` | `() => void` | Resets the whole layout, like `ref.resetConfig()`. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 
 ### `DataState` (`grid.data`)
 
 | Member | Type | Description | Status |
 | --- | --- | --- | --- |
-| `status` | `InfiniteStatus` | `'loading'` for the first page, `'loadingMore'` for later ones, `'error'` after a failure. Client data is always `'success'`. | ◐ ported, Phase 4 twins pending |
-| `error` | `unknown` | The last loading error, or a falsy value. | ◐ ported, Phase 4 twins pending |
-| `hasNextPage` | `boolean` | Whether more rows can be loaded. Always `false` for client data. | ◐ ported, Phase 4 twins pending |
-| `isFetching` | `boolean` | A request is in flight. | ◐ ported, Phase 4 twins pending |
-| `totalCount` | `number \| undefined` | Total rows if known: the data length on the client, the server's `totalCount` otherwise. | ◐ ported, Phase 4 twins pending |
-| `isServer` | `boolean` | The rows come from `fetchPage` or `dataSource`. | ◐ ported, Phase 4 twins pending |
-| `fetchNextPage` | `() => void` | Loads the next page. Does nothing for client data. | ◐ ported, Phase 4 twins pending |
-| `retry` | `() => void` | Loads again after an error. | ◐ ported, Phase 4 twins pending |
-| `refresh` | `() => void` | Reloads the server rows from the first page. Does nothing for client data. | ◐ ported, Phase 4 twins pending |
+| `status` | `InfiniteStatus` | `'loading'` for the first page, `'loadingMore'` for later ones, `'error'` after a failure. Client data is always `'success'`. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `error` | `unknown` | The last loading error, or a falsy value. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `hasNextPage` | `boolean` | Whether more rows can be loaded. Always `false` for client data. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `isFetching` | `boolean` | A request is in flight. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `totalCount` | `number \| undefined` | Total rows if known: the data length on the client, the server's `totalCount` otherwise. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `isServer` | `boolean` | The rows come from `fetchPage` or `dataSource`. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `fetchNextPage` | `() => void` | Loads the next page. Does nothing for client data. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `retry` | `() => void` | Loads again after an error. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `refresh` | `() => void` | Reloads the server rows from the first page. Does nothing for client data. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 
 ### `GridEditingApi` (`grid.editing`)
 
 | Member | Type | Description | Status |
 | --- | --- | --- | --- |
-| `mode` | `'cell' \| 'row'` | The `editMode` in use. | ◐ ported, Phase 4 twins pending |
-| `active` | `{ rowId: string; columnId: string } \| null` | The cell whose editor has focus, or null. | ◐ ported, Phase 4 twins pending |
-| `activeRowId` | `string \| null` | Row mode: the row being edited, or null. | ◐ ported, Phase 4 twins pending |
-| `isEditable` | `(row: GridRow<TData>, columnId: string) => boolean` | Whether the user may edit this cell (`meta.editable`; never group or filler rows). | ◐ ported, Phase 4 twins pending |
-| `start` | `(rowId: string, columnId: string, initialText?: string) => void` | Opens the editor on a cell (or its row in row mode). `initialText` starts the draft with typed text. | ◐ ported, Phase 4 twins pending |
-| `stop` | `(options?: { cancel?: boolean }) => void` | Closes the editor: commits by default, or discards with `{ cancel: true }`. | ◐ ported, Phase 4 twins pending |
-| `commit` | `(move?: EditMove) => void` | Commits the draft, then moves focus as Enter or Tab would (`move`). | ◐ ported, Phase 4 twins pending |
-| `getDraft` | `(rowId: string, columnId: string) => unknown` | The draft value of a cell being edited. | ◐ ported, Phase 4 twins pending |
-| `setDraft` | `(rowId: string, columnId: string, value: unknown) => void` | Updates the draft value of a cell being edited. | ◐ ported, Phase 4 twins pending |
-| `getError` | `(rowId: string, columnId: string) => string \| undefined` | Validation or save error for a cell, if any. | ◐ ported, Phase 4 twins pending |
-| `getStatus` | `(rowId: string, columnId: string) => 'saving' \| 'saved' \| undefined` | Save state of a cell while `onCellEdit` runs (`'saving'`) and just after it succeeds (`'saved'`). | ◐ ported, Phase 4 twins pending |
-| `paste` | `(text: string) => void` | Pastes TSV text at the range or focused cell, as the paste event does. | ◐ ported, Phase 4 twins pending |
-| `clear` | `() => void` | Clears the range or focused cell, as Delete does. | ◐ ported, Phase 4 twins pending |
+| `mode` | `'cell' \| 'row'` | The `editMode` in use. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `active` | `{ rowId: string; columnId: string } \| null` | The cell whose editor has focus, or null. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `activeRowId` | `string \| null` | Row mode: the row being edited, or null. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `isEditable` | `(row: GridRow<TData>, columnId: string) => boolean` | Whether the user may edit this cell (`meta.editable`; never group or filler rows). | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `start` | `(rowId: string, columnId: string, initialText?: string) => void` | Opens the editor on a cell (or its row in row mode). `initialText` starts the draft with typed text. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `stop` | `(options?: { cancel?: boolean }) => void` | Closes the editor: commits by default, or discards with `{ cancel: true }`. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `commit` | `(move?: EditMove) => void` | Commits the draft, then moves focus as Enter or Tab would (`move`). | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `getDraft` | `(rowId: string, columnId: string) => unknown` | The draft value of a cell being edited. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `setDraft` | `(rowId: string, columnId: string, value: unknown) => void` | Updates the draft value of a cell being edited. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `getError` | `(rowId: string, columnId: string) => string \| undefined` | Validation or save error for a cell, if any. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `getStatus` | `(rowId: string, columnId: string) => 'saving' \| 'saved' \| undefined` | Save state of a cell while `onCellEdit` runs (`'saving'`) and just after it succeeds (`'saved'`). | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `paste` | `(text: string) => void` | Pastes TSV text at the range or focused cell, as the paste event does. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `clear` | `() => void` | Clears the range or focused cell, as Delete does. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 
 ### `GridPaginationApi` (`grid.pagination`)
 
 | Member | Type | Description | Status |
 | --- | --- | --- | --- |
-| `pageCount` | `number \| undefined` | Number of pages, when known (client data, or `fetchPage` returned `totalCount`). | ◐ ported, Phase 4 twins pending |
-| `rowCount` | `number \| undefined` | Rows across all pages, when known. | ◐ ported, Phase 4 twins pending |
-| `canPreviousPage` | `boolean` | Whether there is a page before this one. | ◐ ported, Phase 4 twins pending |
-| `canNextPage` | `boolean` | Whether there is a page after this one. | ◐ ported, Phase 4 twins pending |
+| `pageCount` | `number \| undefined` | Number of pages, when known (client data, or `fetchPage` returned `totalCount`). | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `rowCount` | `number \| undefined` | Rows across all pages, when known. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `canPreviousPage` | `boolean` | Whether there is a page before this one. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `canNextPage` | `boolean` | Whether there is a page after this one. | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 | `setPagination` | `(next: Partial<PaginationState>) => void` | Goes to a page and/or changes the page size. | ☑ done (Phase 4.14; `Pagination` twins) |
 
 ### `HotkeysOptions`
@@ -399,15 +399,15 @@ Public hooks are `useDataGrid` and `useGridInfiniteQuery`, specified above. The 
 
 | React hook (file) | Responsibility | Vue composable | Status |
 | --- | --- | --- | --- |
-| `useDataGrid` (`core/useDataGrid.ts`) | Column model, config, data modes, sort/filter, selection, grouping, tree, views, editing, history | `useDataGrid` | ◐ ported (Vue `useDataGrid.test.ts`, twins `HeadlessHistory`, `selectionPerf`); `<DataGrid>` twins in Phase 4 |
+| `useDataGrid` (`core/useDataGrid.ts`) | Column model, config, data modes, sort/filter, selection, grouping, tree, views, editing, history | `useDataGrid` | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 | `useGridConfig` (`features/persistence/useGridConfig.ts`) | Controlled/uncontrolled config, undo/redo stack, storage load/save (debounced), `onConfigChange` meta, schema upgrade | `useGridConfig` | ☑ done (twin `useGridConfig.test.ts`) |
 | `useViews` (`features/persistence/views.ts`) | Saved views: apply/save/rename/delete/default, built-in read-only views, "modified" detection | `useViews` | ☑ done (twin `views.test.ts`) |
 | `useInfiniteRows` (`features/infinite/useInfiniteRows.ts`) | `fetchPage` paging, cursor compare by value (`sameCursor`), abort on query change, out-of-order responses, refresh/retry, pagination mode | `useInfiniteRows` | ☑ done (twin `useInfiniteRows.test.ts`) |
 | `useRowSelection` (`features/selection/useRowSelection.ts`) | Id-keyed selection, `mode:'all'` + `excludedIds`, O(1) check state, tree descendants, group leaves | `useRowSelection` | ☑ done (twin `selection.test.ts`) |
-| `useTreeData` / `useTreeModel` / `useTreeColumns` (`features/tree/*`) | Tree from `getDataPath`/`getChildren`/`getParentId`, filler parents, parent aggregates, tree filtering, `SET_LEAF_READER` | same names | ◐ ported (Vue `useTreeData.test.ts`, `treeColumns.test.ts`); `TreeData` twins in Phase 4 |
+| `useTreeData` / `useTreeModel` / `useTreeColumns` (`features/tree/*`) | Tree from `getDataPath`/`getChildren`/`getParentId`, filler parents, parent aggregates, tree filtering, `SET_LEAF_READER` | same names | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 | `useRowGrouping` (`features/grouping/useRowGrouping.ts`) | Client grouping, `groupDefaultExpanded`, blanks → "(Blank)", aggregates | `useRowGrouping` | ☑ done (copied byte-for-byte) |
-| `useServerGroups` (`features/grouping/useServerGroups.ts`) | Lazy paged server groups, render-driven loading, `JSON.stringify(path)` keys, `serverGroupExpandingFeature` | `useServerGroups` | ◐ ported (Vue `useServerGroups.test.ts`); `ServerGrouping` twins in Phase 4 |
-| `useCellEditing` (`features/editing/useCellEditing.ts`, 768 lines) | Cell/row edit modes, drafts, validate, parse, async save states, paste/clear, edit overlay, undo integration | `useCellEditing` | ◐ ported (Vue `useCellEditing.test.ts`); editing twins in Phase 4 |
+| `useServerGroups` (`features/grouping/useServerGroups.ts`) | Lazy paged server groups, render-driven loading, `JSON.stringify(path)` keys, `serverGroupExpandingFeature` | `useServerGroups` | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
+| `useCellEditing` (`features/editing/useCellEditing.ts`, 768 lines) | Cell/row edit modes, drafts, validate, parse, async save states, paste/clear, edit overlay, undo integration | `useCellEditing` | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 | `useCellRange` (`features/range/useCellRange.ts`) | Click-drag / Shift+click / Shift+arrow ranges, copy | `useCellRange` | ☑ done (pure helpers, twin `clipboard.test.ts`) |
 | `useFillHandle` (`features/fill/useFillHandle.ts`) | Drag fill, Mod+D fill down, one undo step, `source:'fill'` | `useFillHandle` | ☑ done (Phase 4.8; composable, drift-exempt) |
 | `useRowDrag` (`features/rowDrag/useRowDrag.ts`) | Pointer + keyboard row drag, auto-scroll, drop slots, tree "inside", `canDropRow`, announcements | `useRowDrag` | ☑ done (Phase 4.12) |
@@ -415,7 +415,7 @@ Public hooks are `useDataGrid` and `useGridInfiniteQuery`, specified above. The 
 | `useGridVirtualizer` (`features/virtual/useGridVirtualizer.ts`) | Row + column virtualization, dynamic row height, overscan, `scrollPaddingEnd` from sticky stacks | `useGridVirtualizer` (`@tanstack/vue-virtual`) | ☑ done (PropCoverage, e2e) |
 | `useStickyStacks` (`features/pinnedRows/useStickyStacks.ts`) | Measures header + pinned top/bottom stacks | `useStickyStacks` (ResizeObserver, SSR-guarded) | ☑ done (pinned-rows e2e) |
 | `useGridHotkeys` (`features/hotkeys/useGridHotkeys.ts`) | Configurable shortcuts on the document with target filtering (`isGridTarget`, `[data-dg-drag-handle]`), arrow/Home/End/PageUp/PageDown/Enter/Escape/F2 navigation keys | `useGridHotkeys` (`@tanstack/vue-hotkeys`) | ☑ done (Phase 4.17; ApiRenames hotkey twin, Hotkeys page, cleanup test) |
-| `useWarnOnce` (`core/warnOnce.ts`) | Dev-only warnings | `useWarnOnce` | ◐ ported (`core/warnOnce.ts`, a watcher); covered once a warning's component test lands |
+| `useWarnOnce` (`core/warnOnce.ts`) | Dev-only warnings | `useWarnOnce` | ☑ done (Pagination and ServerGrouping "warns once" twins) |
 | `useLocale` / `useThemeContext` / grid UI context | Context readers | `inject` helpers (§4) | ☑ done (inject helpers) |
 
 ---
@@ -426,7 +426,7 @@ Public hooks are `useDataGrid` and `useGridInfiniteQuery`, specified above. The 
 | --- | --- | --- | --- | --- |
 | `ThemeContext` (`theme/ThemeProvider.tsx`) | `{ theme?, colorMode?, density? }` | `DataGrid` (merged under its own props) | `DataGridThemeKey: InjectionKey<ThemeContextValue>`, default `{}` | ☑ done (Phase 4.15) |
 | `LocaleContext` (`features/i18n/LocaleProvider.tsx`) | merged `GridLocale` (default `en`) | every component with UI text | `LocaleKey` | ☑ done (provideLocale/useLocale) |
-| `GridUiContext` (`components/GridContext.tsx`) | grid instance, UI props, virtualizer, refs, focus/range/editing/drag state shared across header, body, menus and sidebar | all internal components | `GridUiKey`, with `useGridUi()` throwing outside a grid | ◐ `GridUiKey`/`provideGridUi`/`useGridUi` with `grid` (Phase 3); the UI members in Phase 4 |
+| `GridUiContext` (`components/GridContext.tsx`) | grid instance, UI props, virtualizer, refs, focus/range/editing/drag state shared across header, body, menus and sidebar | all internal components | `GridUiKey`, with `useGridUi()` throwing outside a grid | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 
 ---
 
@@ -438,7 +438,7 @@ Each row is ported from the named React source and verified by the ported tests 
 | --- | --- | --- | --- |
 | **Data modes** | Client `data`; server `fetchPage` (infinite); external `dataSource`; tree data; server grouping. `manualSorting`/`manualFiltering` default to true for server data. `loadMoreThreshold` (10); `onScrollEnd` fires once at the end | `core/useDataGrid.ts`, `features/infinite` | ☑ done (component tests) |
 | **Pagination** | `pagination` with pager, `pageSizeOptions`, `pageSize` 25 by default with pagination, page index sent to `fetchPage`, dev warning and ignored with `fetchGroups`/`dataSource` | `features/pagination` | ☑ done (Phase 4.14; `Pagination` twins, `pagination.spec`) |
-| **Virtualization** | Rows + columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight`, `scrollToRow`, sticky header and pinned stacks | `features/virtual`, `components/Body/VirtualBody.tsx` | ◐ rows, columns, overscan, `scrollToRow`, sticky header (Phase 4.1); pinned stacks with pinned rows (4.13) |
+| **Virtualization** | Rows + columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight`, `scrollToRow`, sticky header and pinned stacks | `features/virtual`, `components/Body/VirtualBody.tsx` | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 | **Sorting** | Multi-sort (priority order), `sortable:false`, `onSortChange`, sort indicator | `features/sort` | ☑ ported (`DataGridBehaviour` sorting twins, e2e `grid.spec` sorting) |
 | **Filtering** | Text/number/date/set filters (object values `{kind, op, value}`), floating filter row (debounced), global quick filter (debounced), filter chips, highlight matches, `getFilterOptions` with abort and other columns' filters, set options derived on the client, `null` never matches a number filter | `features/filter` | ☑ done (editors, floating row, chips, server options 4.3; global search 4.5). "Highlight matches" has no code in React at 47b1c58, so nothing to port |
 | **Columns** | Header groups (nested `columns`), drag reorder with `movable`/`lockPosition`/same-parent rule, resize + debounced `onColumnSizingChange`, autosize, pin left/right (`pinnable`) + cycle, show/hide (`hideable`), per-column cell and header alignment, `defaultColumn`, system columns (`__` ids, `dg-tree`) | `core/columnTree.ts`, `core/columns.ts`, `features/dnd`, `features/resize` | ☑ done (Phase 4.2; show/hide in the sidebar 4.5) |
@@ -446,7 +446,7 @@ Each row is ported from the named React source and verified by the ported tests 
 | **Cell menu** | `cellContextMenu`: right-click, ContextMenu key or Shift+F10; `getContextMenuItems` (`kind:'cell'`) | `features/menu/CellMenu.tsx` | ☑ done (Phase 4.5) |
 | **Sidebar** | Columns tab (tree with reorder, visibility, pin), filters tab, views tab, row-groups section; `position`, `tabs`, `defaultTab`, `enabled`; open state in config | `components/Sidebar` | ☑ done (Phase 4.5: columns tree with reorder, visibility and pin; filters; views; row-groups section) |
 | **Toolbar** | Search, views, undo/redo, density, export, sidebar toggle; `showToolbar`; `toolbar(default)` override | `components/Toolbar` | ☑ done (Phase 4.5) |
-| **Selection** | none/single/multiple, checkbox column rules (`checkboxSelection` unset vs true), `isRowSelectable`, select all across pages (`mode:'all'`), tri-state for tree/groups, `onSelectionChange(state, rows)` | `features/selection`, `features/grouping/groupSelection.ts` | ◐ modes, checkbox column, `isRowSelectable`, across pages, emit done (Phase 4.4); tri-state for tree/groups twins with slices 9–10 |
+| **Selection** | none/single/multiple, checkbox column rules (`checkboxSelection` unset vs true), `isRowSelectable`, select all across pages (`mode:'all'`), tri-state for tree/groups, `onSelectionChange(state, rows)` | `features/selection`, `features/grouping/groupSelection.ts` | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 | **Cell range & clipboard** | Range by drag, Shift+click, Shift+arrows; copy as TSV (range → selected rows → focused cell); `copyHeaders`; data rows in display order (collapsed groups included) | `features/range` | ☑ done (e2e `copies a cell range as TSV`) |
 | **Editing** | Built-in editors text/number/select/date/checkbox + custom component; `editable` (bool/fn), `validate`, `valueParser` (locale-aware numbers), typing starts edit with `initialText`, F2/Enter, Enter/Shift+Enter/Tab/Shift+Tab moves, Escape cancels, async save with saving/saved/error states and revert on reject, `editSaveFailed`, row mode with batch save, `startEditing`/`stopEditing` | `features/editing` | ☑ done (Phase 4.8) |
 | **Paste / clear** | Paste TSV from Excel/Sheets at range or focus (validated per value), Delete clears the range, batches through `onCellsEdit` or per-cell `onCellEdit` | `features/editing/pastePlan.ts`, `useCellEditing.ts` | ☑ done (`PasteClear` twins, e2e paste) |
@@ -458,15 +458,15 @@ Each row is ported from the named React source and verified by the ported tests 
 | **Master-detail** | Expand column, `hasDetail`, `detailHeight` auto/fixed, `detailExpandMode`, `onDetailExpandedChange`, `setDetailExpanded`, keyboard into and out of the panel, nested grids (bounded `[data-dg-detail]` checks), `aria-expanded` on the button, panel in a spanning `gridcell` | `features/detail` | ☑ done (Phase 4.11; `MasterDetail` twins, `master-detail.spec`) |
 | **Row drag** | Grip per row (`[data-dg-drag-handle]`), pointer and keyboard (Space + arrows), drop before/after/inside (tree), `canDropRow`, no drop into own descendants, disabled while sorted or grouped, drag preview, announcements | `features/rowDrag` | ☑ done (Phase 4.12; `RowDrag` twins, `row-drag.spec`) |
 | **Pinned rows** | `pinnedTopRows`/`pinnedBottomRows`: sticky, rendered with column renderers, excluded from sort/filter/paging/selection/editing/export | `features/pinnedRows` | ☑ done (Phase 4.13; `PinnedRows` twins, `pinned-rows.spec`) |
-| **Export** | CSV and XLSX (`write-excel-file`), scope selected/loaded/all, `fetchAllForExport` with progress and cancel, `exportable`, `exportValue`, `valueFormatter`, collapsed groups export their leaves, export menu, `onExport` with resolved scope | `features/export` | ◐ CSV/XLSX, scopes, `fetchAllForExport` with progress and cancel, export menu, `export` emit done (4.6); collapsed groups exporting their leaves is tested with row grouping (slice 9) |
+| **Export** | CSV and XLSX (`write-excel-file`), scope selected/loaded/all, `fetchAllForExport` with progress and cancel, `exportable`, `exportValue`, `valueFormatter`, collapsed groups export their leaves, export menu, `onExport` with resolved scope | `features/export` | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 | **Persistence & views** | `storage` adapters (sync/async), `storageKey` (`<key>:config`, `<key>:views`), `configVersion` + `migrate`, internal `SCHEMA` migrations, `upgradeSchema` before merge, `exportConfig`/`importConfig` (invalid JSON ignored), built-in read-only views, default view, `configsEqual` ignoring `schemaVersion`, SSR never touches storage | `features/persistence` | ☑ done (Phase 4.7: storage, `v-model:config`, views tab; Vue-only `ConfigModel.test.ts`) |
 | **Keyboard & a11y** | `role=grid`/`treegrid`, `aria-rowindex`/`colindex`/`selected`/`expanded`/`level`/`busy`/`colspan`, roving focus (moves in rAF), arrows (mirrored in RTL), Home/End, PageUp/PageDown, Enter, Escape, F2, configurable hotkeys + `hotkeys.enabled`, shortcuts dialog (Shift+/) with platform-formatted keys, live-region `Announcer` (rendered only when something announces), `aria-label` from locale | `DataGrid.tsx`, `features/hotkeys`, `components/Announcer.tsx`, `components/Overlay/ShortcutsDialog.tsx` | ☑ done (Phase 4; a11y.spec covers every page with a grid) |
-| **Overlays / states** | Loading skeleton, `loadingState`, empty state, error state with retry, saving/busy flags | `components/Overlay` | ◐ ported with slots `#empty`/`#loading`/`#error` and the props (4.1; `ErrorHandling`, `EmptyLoading` examples); slot tests with 4.17 |
+| **Overlays / states** | Loading skeleton, `loadingState`, empty state, error state with retry, saving/busy flags | `components/Overlay` | ☑ done (all 743 React tests at 47b1c58 have passing Vue twins, same names) |
 | **Render errors** | Per-cell error boundary, error mark, `onRenderError(error, {rowId, columnId})` | `components/Body/CellErrorBoundary.tsx` | ☑ ported (`CellErrorBoundary` twins; `render-error` event) |
 | **i18n / RTL** | `locale` merge over `en` (154 keys), `dir='rtl'` mirrors layout and arrow keys | `features/i18n` | ☑ done (Phase 4.16; `LocaleProp` tests, `grid.spec` RTL pin) |
 | **Theming** | `theme` (full or overrides with `base`), presets, `colorMode`, densities (compact 28/32/8, standard 36/40/12, comfortable 48/52/16), `rowHeight` override, `--dg-*` CSS vars on root, `data-dg-theme`/`data-dg-mode`/`data-dg-density` | `theme/*` | ☑ done (Phase 4.15; `ThemeProvider` tests, `visual.spec`) |
 | **SSR** | No DOM globals at module scope; renders client, server (no fetch) and grouped/RTL/themed grids; no storage on the server; isomorphic layout effect | `tests/ssr/ssr.test.tsx` | ☑ done (Phase 4.17; `ssr.test`, first loads and storage reads skipped on the server) |
-| **Performance** | Throttled scroll/pointer handlers, debounced config save, filter and sizing callbacks, O(1) per-row checks, perf bench | `bench/run.ts` | ☐ todo |
+| **Performance** | Throttled scroll/pointer handlers, debounced config save, filter and sizing callbacks, O(1) per-row checks, perf bench | `bench/run.ts` | ◐ throttling, debouncing and O(1) row checks ported, React's speed twins pass; `bench/run.ts` (a dev tool, not shipped) not ported yet |
 | **Touch / pointer** | Pointer events for resize, range, fill and row drag; dnd-kit pointer sensor with a 6 px activation distance | various | ☑ done (dnd-kit pointer sensor 6 px, resize, range, fill, row drag) |
 
 ---
@@ -475,7 +475,7 @@ Each row is ported from the named React source and verified by the ported tests 
 
 | Item | React | Vue | Status |
 | --- | --- | --- | --- |
-| Stylesheet | `src/styles.css` → Tailwind v4 (theme + utilities, no preflight, `@layer theme, base, components, utilities`) → `dist/styles.css`, 4 kB budget | Same source; `@source` scans `.vue`; same output rules (D8) | ◐ partial (build + `.dg-*`/`border-dg-border` in `dist/styles.css` tested; `style.css` alias pending) |
+| Stylesheet | `src/styles.css` → Tailwind v4 (theme + utilities, no preflight, `@layer theme, base, components, utilities`) → `dist/styles.css`, 4 kB budget | Same source; `@source` scans `.vue`; same output rules (D8) | ☑ done (build output tested; `styles.css` + `style.css` exports) |
 | Utility classes | Inline in markup (`bg-dg-header`, `text-dg-muted`, `border-dg-border`, `rounded-dg`, …) | Identical strings in templates | ☑ done (visual e2e) |
 | Component classes | `.dg-root`, `.dg-cell`, `.dg-cell-content`, `.dg-row`, `.dg-pinned-start`, `.dg-pinned-end`, `.dg-sticky`, `.dg-sr`, `.dg-skeleton`, `.dg-detail`, `.dg-editor`, `.dg-editor-wrap`, `.dg-edit-msg`, `.dg-fill-handle`, `.dg-drag-handle`, `.dg-drag-preview`, `.dg-range`, `.dg-overlay`, `.dg-selected`, `.dg-tab-*`, `.dg-panel-*`, `.dg-shortcuts-title`, `.dg-export-scope`, `.dg-export-format` | Same | ☑ done (visual e2e) |
 | CSS variables (26 tokens + 3 density) | `--dg-bg --dg-header-bg --dg-header-text --dg-border --dg-row-hover --dg-row-selected --dg-row-stripe --dg-range-bg --dg-range-border --dg-text --dg-text-muted --dg-accent --dg-accent-text --dg-danger --dg-radius --dg-font --dg-font-size --dg-header-font-weight --dg-pinned-shadow --dg-focus-ring --dg-menu-bg --dg-menu-shadow --dg-input-bg --dg-input-border --dg-overlay-bg --dg-skeleton`, `--dg-row-height --dg-header-height --dg-cell-px` | Same names, same `themeToCssVars` | ☑ done (ThemeProvider.test, visual e2e) |
@@ -534,7 +534,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 | components/Pagination | 25 | tests/components/Pagination | ☑ done (25) |
 | components/PasteClear | 8 | tests/components/PasteClear | ☑ ported |
 | components/PinnedRows | 7 | tests/components/PinnedRows | ☑ done (7) |
-| components/ReactQueryAdapter | 1 | tests/components/ReactQueryAdapter | ☐ todo |
+| components/ReactQueryAdapter | 1 | tests/components/ReactQueryAdapter | ☑ done (Phase 5) |
 | components/RowDrag | 22 | tests/components/RowDrag | ☑ done (22) |
 | components/RowEditing | 11 | tests/components/RowEditing | ☑ ported |
 | components/RowGrouping | 21 | tests/components/RowGrouping | ☑ ported |
@@ -585,5 +585,5 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 | `PropsTable`, `generate-api.ts`, `AdvancedBadge`, `Kbd` | — | ☐ todo (Phase 6, with the API pages) |
 | Landing page (`Overview`: hero, bento, perf showcase, code-to-result, styled showcase, comparison, community, sponsors) | Every section, with the live market grid in the hero. Differences: a pre-release badge, no playground button (Phase 6), bundle sizes are Vue's, comparison caption says "other data grids" | ☑ done (`landing.spec` twin + live-prices test) |
 | Pages: Getting Started, Contributing | Ported for Vue (install, styles, plugin, entry points) | ◐ partial (Getting Started grows with the API: SSR, server data) |
-| Other 40 pages | Arrive with their feature slices (Phase 4) and Phase 6; nav, header and footer list a page only once it exists | ☐ todo |
+| Other 40 pages | Arrive with their feature slices (Phase 4) and Phase 6; nav, header and footer list a page only once it exists | ◐ 34 of 43 pages; API reference (props, events, ref, column-def), headless, performance, playground, changelog and versioning in Phase 6 |
 

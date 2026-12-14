@@ -1,9 +1,5 @@
 # Getting Started
 
-<Callout type="warning">
-  `@gridwise/vue` is pre-release and not on npm yet. The commands below are what you will run once 0.1.0 is published.
-</Callout>
-
 ## Install
 
 <InstallTabs />
@@ -48,4 +44,6 @@ Every row needs a stable id: pass `getRowId`. The grid uses it for selection, pe
 | Import | What it gives you |
 | --- | --- |
 | `@gridwise/vue` | `DataGrid` and the `GridWise` plugin (default export) |
-| `@gridwise/vue/styles.css` | The stylesheet |
+| `@gridwise/vue/styles.css` | The stylesheet (also as `@gridwise/vue/style.css`) |
+| `@gridwise/vue/headless` | `useDataGrid` and the filter, selection, clipboard, export and storage helpers, without markup |
+| `@gridwise/vue/vue-query` | `useGridInfiniteQuery`, for infinite loading cached by [Vue Query](/features/infinite-scroll#vue-query) (optional peer `@tanstack/vue-query`) |

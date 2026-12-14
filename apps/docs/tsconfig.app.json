@@ -22,6 +22,9 @@
       "@gridwise/vue/headless": [
         "../../packages/datagrid/src/headless.ts"
       ],
+      "@gridwise/vue/vue-query": [
+        "../../packages/datagrid/src/vueQuery.ts"
+      ],
       "@gridwise/vue": [
         "../../packages/datagrid/src/index.ts"
       ]

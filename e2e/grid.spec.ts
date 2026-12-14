@@ -141,6 +141,15 @@ test('infinite scroll loads more rows', async ({ page }) => {
   await expect(section.getByText(/200 of 100,000 rows/)).toBeVisible({ timeout: 5000 });
 });
 
+// Vue only (React's InfiniteReactQuery example has no e2e): the Vue Query adapter feeds the grid and loads more.
+test('the Vue Query example loads more rows on scroll', async ({ page }) => {
+  const grid = await openExample(page, '/features/infinite-scroll', 'InfiniteVueQuery');
+  const section = exampleSection(page, 'InfiniteVueQuery');
+  await expect(section.getByText(/100 of 100,000 rows/)).toBeVisible();
+  await grid.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await expect(section.getByText(/200 of 100,000 rows/)).toBeVisible({ timeout: 5000 });
+});
+
 test('sidebar hides a column', async ({ page }) => {
   const grid = await openExample(page, '/features/sidebar', 'Sidebar');
   const section = exampleSection(page, 'Sidebar');
@@ -148,7 +157,7 @@ test('sidebar hides a column', async ({ page }) => {
   await expect(header(grid, 'email')).toHaveCount(0);
 });
 
-// Vue-only until the landing page (Phase 6): the hero renders the basic grid.
+// Vue only: the home page's grids (the code-to-result grid is the unlabelled "Data grid") pass axe, not just its hero.
 
 test('the home page renders a grid', async ({ page }) => {
   await page.goto('/');

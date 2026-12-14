@@ -19,6 +19,12 @@ The grid:
 - starts again from the first page when sorting or filters change,
 - shows a retry button when a page fails.
 
+## Vue Query
+
+`useGridInfiniteQuery` (from `@gridwise/vue/vue-query`) stores the pages in Vue Query's cache, so they are shared and cached like any other query. Install `@tanstack/vue-query` and `app.use(VueQueryPlugin)`; it's an optional peer, so apps without it never load it.
+
+<Example name="InfiniteVueQuery" />
+
 ## Bring your own
 
 For any other data layer, pass `dataSource` instead: an object with `rows`, `hasNextPage`, `isFetching`, `isLoading`, `error`, `fetchNextPage` and `retry`.

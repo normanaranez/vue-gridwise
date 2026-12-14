@@ -1,5 +1,6 @@
 import { createApp, defineAsyncComponent, h, type Component } from 'vue'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { VueQueryPlugin } from '@tanstack/vue-query'
 import '@fontsource-variable/plus-jakarta-sans'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
@@ -33,4 +34,6 @@ createApp(App)
       scrollBehavior: (to, from) =>
         to.path === from.path && to.hash === from.hash && from.matched.length > 0 ? false : to.hash ? { el: to.hash } : { top: 0 },
     }))
+  // The Vue Query example's cache (React's docs wrap the app in a QueryClientProvider).
+  .use(VueQueryPlugin)
   .mount('#app')

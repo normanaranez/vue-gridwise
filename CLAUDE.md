@@ -40,7 +40,7 @@ Default branch: `master` (not `main`). Releases come from Changesets via `.githu
 10. **Official Vue libraries only.** Use each dependency's official Vue package; bridge a gap with a thin wrapper on top of it, never by swapping it for the core package or a hand-written copy. If it can't match React's behaviour even with a wrapper, stop and report.
 11. **Vite for everything** (library, docs, repro template). No VitePress or Nuxt.
 12. **Parity is the product.** Every change keeps `docs/FEATURE_PARITY.md` true. A behaviour React doesn't have, or a deliberate difference, needs a `docs/DECISIONS.md` entry.
-13. **Release every finished phase as a GitHub pre-release** (user, 2026-12-14): when a phase passes its definition of done and review, commit it, push `master`, tag `v0.1.0-alpha.<n>` and `gh release create --prerelease` with user-facing notes. **Nothing goes to npm** (the package stays `"private": true`) until the user asks for the real release.
+13. **Releases** (user, 2026-12-14): `@gridwise/vue` 0.1.0 is public on npm (parity with React 1.3.1). Every push to `master` publishes a version not yet on npm, so a user-visible change needs a changeset (`pnpm changeset`) and ships through the "Version Packages" PR, not by editing `version`. Before pushing a release, run CI's steps in a fresh clone and check `gh run list`. Until 1.0, breaking changes are minor bumps; React's 2.0/3.0 features (toolbarControls, sidebar tabs) are next, as 0.2.0.
 
 ## Commands
 
@@ -132,7 +132,7 @@ This file is the project's memory. Keep it true:
 - 2026-12-14: dnd-kit (`@dnd-kit/vue`) renders a feedback clone of the dragged element and its own `role="status"` live region. Count dragged elements with `not.toHaveCount(0)` and don't locate a grid status by bare role.
 - 2026-12-14: `Shift+/` isn't in the `DisplayHotkey` type of `@tanstack/hotkeys` 0.50 (the core under `@tanstack/vue-hotkeys` 0.37) though it works at runtime. Cast it, as React does; don't drop the shortcut.
 - 2026-12-14: Measure bundle size with `size-limit` itself, not a hand-rolled Vite bundle (lazy chunks and unreplaced `NODE_ENV` overstate it).
-- 2026-12-14: `changeset publish` runs on every push to `master` and publishes any non-private package not yet on npm. `@gridwise/vue` stays `"private": true` until the user asks for the 0.1.0 release (pinned by `packageManifest.test.ts`).
+- 2026-12-14: `changeset publish` runs on every push to `master` and publishes any non-private package not yet on npm. `@gridwise/vue` went public with 0.1.0 (pinned by `packageManifest.test.ts`); `docs` and `repro-template` must stay `"private": true`.
 - 2026-12-14: `tests/unit/buildOutput.test.ts` skips locally without `dist/` but fails in CI, so CI builds before `pnpm test`. Built types are checked by `typecheck:dist` (`tests/types`, excluded from `tsconfig.json`).
 - 2026-12-14: A `watch(…, { immediate: true, flush: 'post' })` still runs its *first* callback during setup, before the DOM exists. For DOM reads on mount use `onMounted`, then watch for changes.
 - 2026-12-14: Docs pages fade in (`gw-page-in`); an axe scan mid-fade reports colour-contrast failures. Scan with `page.emulateMedia({ reducedMotion: 'reduce' })`.

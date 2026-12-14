@@ -17,7 +17,7 @@ const FEATURES: { title: string; items: { to: string; name: string; text: string
     title: 'Data',
     items: [
       { to: '/features/virtualization', name: 'Virtualization', text: 'Only visible rows and columns are rendered.' },
-      { to: '/features/infinite-scroll', name: 'Infinite scroll', text: 'Load pages from any API.' },
+      { to: '/features/infinite-scroll', name: 'Infinite scroll', text: 'Load pages from any API, with Vue Query support.' },
       { to: '/features/pagination', name: 'Pagination', text: 'Page buttons and page sizes, for client or server data.' },
       { to: '/features/tree-data', name: 'Tree data', text: 'Folders, org charts and other nested rows.' },
       { to: '/features/export', name: 'Export', text: 'CSV and Excel, with grouped headers.' },
@@ -53,7 +53,7 @@ const FEATURES: { title: string; items: { to: string; name: string; text: string
 ];
 </script>
 
-<!-- React's landing page (`Overview.tsx` at the pinned commit). "Infinite scroll" drops "with React Query support" until Phase 5's vue-query entry. -->
+<!-- React's landing page (`Overview.tsx` at the pinned commit), with Vue Query where React says React Query. -->
 <template>
   <div class="ov">
     <Hero />

@@ -20,6 +20,13 @@ describe.skipIf(!existsSync(dist) && !process.env.CI)('build output', () => {
     expect(existsSync(`${dist}types/headless.d.ts`)).toBe(true);
   });
 
+  test('the vue-query entry is built on its own, with Vue Query left to the app', () => {
+    const js = readFileSync(`${dist}vue-query.js`, 'utf8');
+    expect(js).toContain('@tanstack/vue-query');
+    expect(js).not.toContain('DataGrid.vue');
+    expect(existsSync(`${dist}types/vueQuery.d.ts`)).toBe(true);
+  });
+
   test('types keep the generic component', () => {
     expect(readFileSync(`${dist}types/DataGrid.vue.d.ts`, 'utf8')).toContain('TData');
   });

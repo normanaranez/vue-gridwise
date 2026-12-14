@@ -6,16 +6,13 @@ import { ArrowRightIcon } from '../site/Icons';
 const version = __LIB_VERSION__;
 </script>
 
-<!--
-  React's hero. Until the port reaches parity, the badge says "pre-release" instead of
-  announcing a feature, and there is no playground button (the playground is Phase 6).
--->
+<!-- React's hero. No playground button until the playground page exists (Phase 6). -->
 <template>
   <section class="ov-hero" aria-labelledby="hero-title">
     <div class="ov-container flex flex-col items-center text-center">
       <p class="ov-pill-badge">
-        <span class="ov-new">Pre-release</span>
-        v{{ version }}: the Vue port is in progress
+        <span class="ov-new">New</span>
+        v{{ version }}: the first release on npm
       </p>
       <h1 id="hero-title" class="ov-title mt-6 max-w-4xl">The fast, flexible <span class="gw-gradient-text">Vue data grid</span></h1>
       <p class="ov-lead mt-5 max-w-2xl">

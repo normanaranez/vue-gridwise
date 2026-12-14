@@ -1,7 +1,6 @@
 {
   "name": "@gridwise/vue",
   "version": "0.1.0",
-  "private": true,
   "description": "AG Grid-style data grid for Vue built on TanStack Table, Virtual and Tailwind CSS",
   "keywords": [
     "vue",
@@ -60,7 +59,12 @@
       "types": "./dist/types/headless.d.ts",
       "import": "./dist/headless.js"
     },
+    "./vue-query": {
+      "types": "./dist/types/vueQuery.d.ts",
+      "import": "./dist/vue-query.js"
+    },
     "./styles.css": "./dist/styles.css",
+    "./style.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -73,7 +77,13 @@
     "prepack": "cp ../../LICENSE ../../README.md ."
   },
   "peerDependencies": {
+    "@tanstack/vue-query": ">=5.0.0",
     "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/vue-query": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@dnd-kit/abstract": "0.5.4",
@@ -89,6 +99,7 @@
   "devDependencies": {
     "@size-limit/preset-small-lib": "^14.3.0",
     "@tailwindcss/cli": "^4.3.5",
+    "@tanstack/vue-query": "^5.108.7",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/user-event": "^14.6.14",
     "@testing-library/vue": "^8.1.0",
