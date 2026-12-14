@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
@@ -9,7 +10,7 @@ export default defineConfig({
   plugins: [vue(), vueJsx()],
   build: {
     lib: {
-      entry: { index: 'src/index.ts' },
+      entry: { index: 'src/index.ts', headless: 'src/headless.ts' },
       formats: ['es'],
     },
     rollupOptions: {
@@ -18,6 +19,10 @@ export default defineConfig({
     },
     sourcemap: true,
     emptyOutDir: true,
+  },
+  resolve: {
+    // Docs examples import the package by name; tests that render them (HeadlessExample) resolve it to the source.
+    alias: [{ find: /^@gridwise\/vue\/headless$/, replacement: fileURLToPath(new URL('./src/headless.ts', import.meta.url)) }],
   },
   test: {
     environment: 'jsdom',

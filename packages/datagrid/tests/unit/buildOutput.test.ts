@@ -13,6 +13,13 @@ describe.skipIf(!existsSync(dist) && !process.env.CI)('build output', () => {
     expect(css).toContain('.dg-root');
   });
 
+  test('the headless entry is built without the styled grid', () => {
+    const js = readFileSync(`${dist}headless.js`, 'utf8');
+    expect(js).toContain('useDataGrid');
+    expect(js).not.toContain('DataGrid.vue');
+    expect(existsSync(`${dist}types/headless.d.ts`)).toBe(true);
+  });
+
   test('types keep the generic component', () => {
     expect(readFileSync(`${dist}types/DataGrid.vue.d.ts`, 'utf8')).toContain('TData');
   });

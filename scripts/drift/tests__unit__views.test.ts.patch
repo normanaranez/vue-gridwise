@@ -1,0 +1,15 @@
+@@ -1,4 +1,4 @@
+-import { act, renderHook, waitFor } from '@testing-library/react';
++import { act, renderHook, waitFor } from '../renderHook';
+ import {
+   addView,
+   createViewId,
+@@ -233,7 +233,7 @@ describe('useViews', () => {
+     const applyConfig = vi.fn<(c: GridConfigInput) => void>();
+     const hook = renderHook(
+       (props: { config: GridConfig }) =>
+-        useViews({ builtIn: [{ id: 'b', name: 'B', config: compact }], storage, storageKey: 'grid', config: props.config, applyConfig, copySuffix: 'copy' }),
++        useViews(() => ({ builtIn: [{ id: 'b', name: 'B', config: compact }], storage, storageKey: 'grid', config: props.config, applyConfig, copySuffix: 'copy' })),
+       { initialProps: { config } },
+     );
+     return { ...hook, storage, applyConfig };

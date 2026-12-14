@@ -240,7 +240,7 @@ function useDataGrid<TData extends RowData>(
 
 - `data`, `columns`, `pinnedTopRows` and `pinnedBottomRows` are watched **one level deep** (`watch(source, …, { deep: 1 })`, Vue 3.5). Replacing the array **and** changing it in place (`push`, `splice`, `rows[i] = row`, `length = 0`) both update the grid.
 - Changing a field *inside* a row object (`row.price = 5`) is **not** picked up, as in React. Replace the row or the array. This keeps the cost at O(rows) per change, without walking every row's fields, so the 10k-row live demo stays at React's speed.
-- Internally the grid copies the user's array into a `shallowRef` (`markRaw` rows) before TanStack sees it, so TanStack never walks Vue proxies.
+- Internally the grid copies the user's array into a `shallowRef` (raw rows via `toRaw`; amended in Phase 3: not `markRaw`, which changes the app's own objects) before TanStack sees it, so TanStack never walks Vue proxies.
 - `MIGRATING_FROM_REACT.md` and the data docs state this contract. Tests cover: a push updates the rows; a field change does not; a 10k-row replace stays within the bench budget.
 
 ### `<DataGridThemeProvider>` / `provideDataGridTheme`

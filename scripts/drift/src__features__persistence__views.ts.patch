@@ -1,0 +1,153 @@
+@@ -1,5 +1,4 @@
+-'use client';
+-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
+ import type { GridConfig, GridConfigInput, GridView, StorageAdapter, ViewsState } from '../../types';
+ import { configsEqual, parseConfig, upgradeSchema } from './config';
+ 
+@@ -98,7 +97,7 @@ export interface ViewsApi {
+   clearActive: () => void;
+ }
+ 
+-export function useViews(options: {
++export interface UseViewsOptions {
+   builtIn?: GridView[];
+   storage?: StorageAdapter;
+   storageKey?: string;
+@@ -107,73 +106,80 @@ export function useViews(options: {
+   copySuffix: string;
+   /** What applying a config does to it beyond merging (sanitizing against the current columns). */
+   normalize?: (config: GridConfig) => GridConfig;
+-}): ViewsApi {
+-  const { builtIn, storage, storageKey, config, applyConfig, copySuffix, normalize } = options;
+-  const key = storageKey ? `${storageKey}:${VIEWS_KEY}` : VIEWS_KEY;
+-  const builtInViews = useMemo(() => (builtIn ?? []).map((v) => ({ ...v, readOnly: true })), [builtIn]);
+-  const [userState, setUserState] = useState<ViewsState>({ views: [], activeViewId: null, defaultViewId: null });
+-  const loaded = useRef(!storage);
+-  const applyRef = useRef(applyConfig);
+-  applyRef.current = applyConfig;
+-
+-  const state: ViewsState = useMemo(
+-    () => ({ ...userState, views: [...builtInViews, ...userState.views.filter((v) => !v.readOnly)] }),
+-    [builtInViews, userState],
+-  );
++}
+ 
+-  useEffect(() => {
+-    if (!storage) return;
+-    let cancelled = false;
+-    const apply = (json: string | null) => {
+-      if (cancelled) return;
+-      const parsed = parseViews(json);
+-      setUserState((s) => ({ ...s, ...parsed, views: parsed.views ?? s.views }));
+-      loaded.current = true;
+-    };
+-    const result = storage.get(key);
+-    if (result instanceof Promise) result.then(apply, () => apply(null));
+-    else apply(result);
+-    return () => {
+-      cancelled = true;
+-    };
+-  }, [storage, key]);
+-
+-  const change = useCallback(
+-    (fn: (s: ViewsState) => ViewsState) => {
+-      setUserState((prev) => {
+-        const next = fn({ ...prev, views: [...builtInViews, ...prev.views] });
+-        if (storage && loaded.current) void storage.set(key, serializeViews(next));
+-        return { ...next, views: next.views.filter((v) => !v.readOnly) };
++export function useViews(options: MaybeRefOrGetter<UseViewsOptions>): ViewsApi {
++  // Options are read when used, so a new config or adapter is always current.
++  const opts = () => toValue(options);
++  const key = () => {
++    const { storageKey } = opts();
++    return storageKey ? `${storageKey}:${VIEWS_KEY}` : VIEWS_KEY;
++  };
++  const builtInViews = computed(() => (opts().builtIn ?? []).map((v) => ({ ...v, readOnly: true })));
++  const userState = shallowRef<ViewsState>({ views: [], activeViewId: null, defaultViewId: null });
++  let loaded = !opts().storage;
++
++  const state = computed<ViewsState>(() => ({
++    ...userState.value,
++    views: [...builtInViews.value, ...userState.value.views.filter((v) => !v.readOnly)],
++  }));
++
++  watch(
++    () => [opts().storage, key()] as const,
++    ([storage, storageKey], _old, onCleanup) => {
++      if (!storage) return;
++      let cancelled = false;
++      onCleanup(() => {
++        cancelled = true;
+       });
++      const apply = (json: string | null) => {
++        if (cancelled) return;
++        const parsed = parseViews(json);
++        userState.value = { ...userState.value, ...parsed, views: parsed.views ?? userState.value.views };
++        loaded = true;
++      };
++      const result = storage.get(storageKey);
++      if (result instanceof Promise) result.then(apply, () => apply(null));
++      else apply(result);
+     },
+-    [builtInViews, storage, key],
++    { immediate: true },
+   );
+ 
+-  const apply = useCallback(
+-    (id: string) => {
+-      const view = state.views.find((v) => v.id === id);
+-      if (!view) return;
+-      applyRef.current(view.config);
+-      change((s) => ({ ...s, activeViewId: id }));
+-    },
+-    [state.views, change],
+-  );
++  const change = (fn: (s: ViewsState) => ViewsState) => {
++    const prev = userState.value;
++    const next = fn({ ...prev, views: [...builtInViews.value, ...prev.views] });
++    const { storage } = opts();
++    if (storage && loaded) void storage.set(key(), serializeViews(next));
++    userState.value = { ...next, views: next.views.filter((v) => !v.readOnly) };
++  };
++
++  const apply = (id: string) => {
++    const view = state.value.views.find((v) => v.id === id);
++    if (!view) return;
++    opts().applyConfig(view.config);
++    change((s) => ({ ...s, activeViewId: id }));
++  };
++
++  // Sanitizing and comparing configs isn't free: only when the views or the config change.
++  const modified = computed(() => isViewModified(state.value, opts().config, opts().normalize));
+ 
+-  // Sanitizing and comparing configs isn't free: only when the views or the config change, not on every render.
+-  const normalizeRef = useRef(normalize);
+-  normalizeRef.current = normalize;
+-  const modified = useMemo(() => isViewModified(state, config, normalizeRef.current), [state, config]);
+   return {
+-    state,
+-    activeView: state.views.find((v) => v.id === state.activeViewId),
+-    modified,
++    get state() {
++      return state.value;
++    },
++    get activeView() {
++      return state.value.views.find((v) => v.id === state.value.activeViewId);
++    },
++    get modified() {
++      return modified.value;
++    },
+     apply,
+-    saveAsNew: (name) => change((s) => addView(s, name, config)),
++    saveAsNew: (name) => change((s) => addView(s, name, opts().config)),
+     saveActive: () => {
+-      if (state.activeViewId) change((s) => saveView(s, s.activeViewId as string, config));
++      if (state.value.activeViewId) change((s) => saveView(s, s.activeViewId as string, opts().config));
+     },
+     rename: (id, name) => change((s) => renameView(s, id, name)),
+-    duplicate: (id) => change((s) => duplicateView(s, id, copySuffix)),
++    duplicate: (id) => change((s) => duplicateView(s, id, opts().copySuffix)),
+     remove: (id) => change((s) => deleteView(s, id)),
+     setDefault: (id) => change((s) => setDefaultView(s, id)),
+     clearActive: () => change((s) => ({ ...s, activeViewId: null })),

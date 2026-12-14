@@ -66,3 +66,15 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **Styles: stays 4 kB.** Same CSS.
 
 `.size-limit.json` changes when Phase 4 brings the dnd code in. Phase 1 keeps 125 kB because the scaffold is far below it.
+
+## Phase 3: composables and the headless entry (2026-12-14)
+
+- **`useDataGrid` takes `MaybeRefOrGetter` options** and returns an object of getters with stable methods (`shallowReactive`), so `grid.rows` stays live without `.value`. React returns a fresh object every render; Vue code reads the same object, so destructuring a value (not a method) freezes it.
+- **Table options are pushed with a sync watcher** (`table.setOptions` on `flush: 'sync'`), the counterpart of React passing options on every render. Pinned in `tests/contracts/table.test.ts`.
+- **Rows are copied raw into a `shallowRef`** (`toRaw`, not `markRaw`) by a `deep: 1` watcher that reads `data` through its own computed, so only a new array or an in-place change re-copies. Rows reach TanStack and callbacks as the user's own objects, not proxies, and row data is never deep-watched. `markRaw` was dropped after review: it marks the app's own objects, so the app's computeds stopped seeing changes to its rows.
+- **`dataSource.rows` is read by identity**, not one level deep: the Vue Query adapter replaces the array, and the in-place push contract covers `data` only.
+- **`useLocale()` returns a `Ref<GridLocale>`**, and `useServerGroups` / `useTreeModel` return computed refs, because a composable's result must stay reactive after setup. Vue has no re-render to re-read a plain value.
+- **Warnings say `[vue-gridwise]`** instead of `[react-gridwise]`, so users can tell which package warned.
+- **Composable tests `await rerender(...)`**: the `renderHook` helper returns `nextTick()`, because Vue watchers run on the next tick where React effects run inside `act`.
+- **`tests/components/HeadlessExample.test.ts` renders the docs example from the library's suite** (React has no such test), through the `@gridwise/vue/headless` alias, so the example can't silently break.
+- **`HeadlessHistory.test.ts` ports only the headless block** for now; its `DataGrid` ref block needs `DataGrid.vue` and comes with Phase 4.

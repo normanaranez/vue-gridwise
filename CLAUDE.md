@@ -40,6 +40,7 @@ Default branch: `master` (not `main`). Releases come from Changesets via `.githu
 10. **Official Vue libraries only.** Use each dependency's official Vue package; bridge a gap with a thin wrapper on top of it, never by swapping it for the core package or a hand-written copy. If it can't match React's behaviour even with a wrapper, stop and report.
 11. **Vite for everything** (library, docs, repro template). No VitePress or Nuxt.
 12. **Parity is the product.** Every change keeps `docs/FEATURE_PARITY.md` true. A behaviour React doesn't have, or a deliberate difference, needs a `docs/DECISIONS.md` entry.
+13. **Release every finished phase as a GitHub pre-release** (user, 2026-12-14): when a phase passes its definition of done and review, commit it, push `master`, tag `v0.1.0-alpha.<n>` and `gh release create --prerelease` with user-facing notes. **Nothing goes to npm** (the package stays `"private": true`) until the user asks for the real release.
 
 ## Commands
 
@@ -84,7 +85,7 @@ The definition of done for a change: `pnpm lint && pnpm typecheck && pnpm test &
 - **Events vs props:** notification callbacks are emits with React's exact arguments; `onCellEdit`, `onCellsEdit` and `onCellContextMenu` stay declared function props (awaited / presence-checked), still bindable as `@cell-edit`. Functions that return values stay props.
 - **Slots and props:** every React render prop has a slot *and* keeps its render-function prop; a slot wins.
 - **Booleans:** every optional boolean prop has an explicit default; tri-state ones (`checkboxSelection`, `manualSorting`, `manualFiltering`) default to `undefined`.
-- **Data:** `data`/`columns`/pinned rows are watched one level deep (`deep: 1`); rows are `markRaw` in a `shallowRef`. No deep watchers on row data.
+- **Data:** `data`/`columns`/pinned rows are watched one level deep (`deep: 1`); rows are copied raw (`toRaw`) into a `shallowRef`, never `markRaw` (that changes the app's own objects). No deep watchers on row data.
 - **Effects:** DOM access only in `onMounted`/post-flush watchers; clean up every listener in `onBeforeUnmount`. Portals are `<Teleport to="body">`.
 - Every UI string goes in the locale (`GridLocale` + `en`), never hard-coded. Accessible names use the locale too.
 - New behaviour is opt-in, and disabled features render nothing extra.
@@ -135,6 +136,8 @@ This file is the project's memory. Keep it true:
 - 2026-12-14: `tests/unit/buildOutput.test.ts` skips locally without `dist/` but fails in CI, so CI builds before `pnpm test`. Built types are checked by `typecheck:dist` (`tests/types`, excluded from `tsconfig.json`).
 - 2026-12-14: A `watch(…, { immediate: true, flush: 'post' })` still runs its *first* callback during setup, before the DOM exists. For DOM reads on mount use `onMounted`, then watch for changes.
 - 2026-12-14: Docs pages fade in (`gw-page-in`); an axe scan mid-fade reports colour-contrast failures. Scan with `page.emulateMedia({ reducedMotion: 'reduce' })`.
+- 2026-12-14: React's `rerender` runs effects synchronously inside `act`; Vue watchers run on the next tick. In composable tests, `await rerender(...)` (it returns `nextTick()`) before asserting on what a watcher does, or the assertion sees the old state.
+- 2026-12-14: A `deep` watcher calls back every time its getter re-runs, even with the same value. Read the option through its own `computed` (`watch(dataOption, …, { deep: 1 })`), or any options change re-copies every row.
 - 2026-12-14: `vue-demi` (pulled in by `@tanstack/vue-pacer`) is denied in `allowBuilds`; its shipped build is already Vue 3. Don't allow its postinstall.
 
 ### Inherited from react-gridwise (each one is a parity trap)

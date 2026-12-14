@@ -1,0 +1,360 @@
+@@ -1,7 +1,7 @@
+-'use client';
+-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+-import { useDebouncedCallback } from '@tanstack/react-pacer';
++import { useDebouncer } from '@tanstack/vue-pacer';
++import { computed, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
+ import type { ConfigChangeMeta, GridConfig, GridConfigInput, StorageAdapter } from '../../types';
++import { latest } from '../../core/latest';
+ import {
+   createDefaultConfig,
+   migrateConfig,
+@@ -70,185 +70,198 @@ export interface GridConfigInternal extends GridConfigApi {
+ const CONFIG_KEY = 'config';
+ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+ 
+-export function useGridConfig(options: UseGridConfigOptions): GridConfigInternal {
+-  const { defaults, initialConfig, config: controlled, onConfigChange, storage, storageKey, migrate } = options;
+-  const historyLimit = options.historyLimit ?? 50;
+-  const key = storageKey ? `${storageKey}:${CONFIG_KEY}` : CONFIG_KEY;
+-
+-  // Re-derive defaults only when the column structure itself changes.
+-  const treeSignature = stableStringify(defaults.tree);
+-  const defaultsRef = useRef(defaults);
+-  defaultsRef.current = defaults;
+-  // eslint-disable-next-line react-hooks/exhaustive-deps
+-  const defaultConfig = useMemo(() => createDefaultConfig(defaults, initialConfig), [treeSignature]);
+-
+-  const [internal, setInternal] = useState<GridConfig>(defaultConfig);
+-  const [hydrated, setHydrated] = useState(!storage);
+-  const current = useMemo(
+-    () => sanitizeConfig(controlled ?? internal, defaultsRef.current),
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+-    [controlled, internal, treeSignature],
+-  );
+-  const currentRef = useRef(current);
+-  currentRef.current = current;
++export function useGridConfig(options: MaybeRefOrGetter<UseGridConfigOptions>): GridConfigInternal {
++  // Options are read when used, so a controlled config or a new storage adapter is always current.
++  const opts = () => toValue(options);
++  const historyLimit = () => opts().historyLimit ?? 50;
++  const key = () => {
++    const { storageKey } = opts();
++    return storageKey ? `${storageKey}:${CONFIG_KEY}` : CONFIG_KEY;
++  };
++
++  // Re-derive defaults only when the column structure itself changes (same identity otherwise).
++  const treeSignature = computed(() => stableStringify(opts().defaults.tree));
++  let defaultsFor: string | undefined;
++  let defaultsMemo: GridConfig | undefined;
++  const defaultConfig = computed(() => {
++    const signature = treeSignature.value;
++    if (signature !== defaultsFor || !defaultsMemo) {
++      defaultsFor = signature;
++      defaultsMemo = createDefaultConfig(opts().defaults, opts().initialConfig);
++    }
++    return defaultsMemo;
++  });
++
++  const internal = shallowRef<GridConfig>(defaultConfig.value);
++  const hydrated = ref(!opts().storage);
++  // As React's memo: only the controlled config, the internal one and the tree signature count; defaults are read
++  // as they are now. Reading the whole options would give a new config on any option change.
++  const controlled = computed(() => opts().config);
++  const defaultsNow = latest(() => opts().defaults);
++  const current = computed(() => {
++    void treeSignature.value;
++    return sanitizeConfig(controlled.value ?? internal.value, defaultsNow.current);
++  });
++  // The latest config, including one committed in this tick that a controlled parent hasn't passed back yet.
++  let currentRef = current.value;
++  watch(current, (value) => (currentRef = value), { flush: 'sync' });
+ 
+-  const past = useRef<GridConfig[]>([]);
+-  const future = useRef<GridConfig[]>([]);
++  let past: GridConfig[] = [];
++  let future: GridConfig[] = [];
+   // Timeline positions, parallel to past/future.
+-  const pastSeq = useRef<number[]>([]);
+-  const futureSeq = useRef<number[]>([]);
+-  const localSeq = useRef(0);
+-  const nextSeqRef = useRef(options.nextSeq);
+-  nextSeqRef.current = options.nextSeq;
+-  const onPushRef = useRef(options.onPush);
+-  onPushRef.current = options.onPush;
+-  const seq = () => nextSeqRef.current?.() ?? ++localSeq.current;
+-  const lastCoalesce = useRef<{ key: string; at: number } | null>(null);
+-  const [, forceHistoryRender] = useState(0);
+-
+-  const onChangeRef = useRef(onConfigChange);
+-  onChangeRef.current = onConfigChange;
+-
+-  const persist = useDebouncedCallback(
++  let pastSeq: number[] = [];
++  let futureSeq: number[] = [];
++  let localSeq = 0;
++  const seq = () => opts().nextSeq?.() ?? ++localSeq;
++  let lastCoalesce: { key: string; at: number } | null = null;
++  // past/future are plain arrays; this makes canUndo/canRedo reactive.
++  const historyVersion = ref(0);
++
++  const persister = useDebouncer(
+     (next: GridConfig) => {
++      const { storage } = opts();
+       if (!storage) return;
+-      void storage.set(key, JSON.stringify(next));
++      void storage.set(key(), JSON.stringify(next));
+     },
+-    { wait: options.persistWait ?? 300 },
++    { wait: opts().persistWait ?? 300 },
+   );
+ 
+-  const commit = useCallback(
+-    (next: GridConfig, change: ConfigChangeMeta) => {
+-      if (controlled === undefined) setInternal(next);
+-      currentRef.current = next;
+-      persist(next);
+-      onChangeRef.current?.(next, change);
+-    },
+-    [controlled, persist],
+-  );
++  const commit = (next: GridConfig, change: ConfigChangeMeta) => {
++    if (opts().config === undefined) internal.value = next;
++    currentRef = next;
++    persister.maybeExecute(next);
++    opts().onConfigChange?.(next, change);
++  };
+ 
+-  const pushHistory = useCallback(
+-    (prev: GridConfig, options?: UpdateOptions) => {
+-      if (options?.history === false) return;
+-      const now = Date.now();
+-      const last = lastCoalesce.current;
+-      if (options?.coalesceKey && last && last.key === options.coalesceKey && now - last.at < 1000) {
+-        lastCoalesce.current = { key: options.coalesceKey, at: now };
+-        return;
+-      }
+-      lastCoalesce.current = options?.coalesceKey ? { key: options.coalesceKey, at: now } : null;
+-      past.current = [...past.current, prev].slice(-historyLimit);
+-      pastSeq.current = [...pastSeq.current, seq()].slice(-historyLimit);
+-      future.current = [];
+-      futureSeq.current = [];
+-      onPushRef.current?.();
+-      forceHistoryRender((n) => n + 1);
+-    },
+-    [historyLimit],
+-  );
++  const pushHistory = (prev: GridConfig, updateOptions?: UpdateOptions) => {
++    if (updateOptions?.history === false) return;
++    const now = Date.now();
++    const last = lastCoalesce;
++    if (updateOptions?.coalesceKey && last && last.key === updateOptions.coalesceKey && now - last.at < 1000) {
++      lastCoalesce = { key: updateOptions.coalesceKey, at: now };
++      return;
++    }
++    lastCoalesce = updateOptions?.coalesceKey ? { key: updateOptions.coalesceKey, at: now } : null;
++    past = [...past, prev].slice(-historyLimit());
++    pastSeq = [...pastSeq, seq()].slice(-historyLimit());
++    future = [];
++    futureSeq = [];
++    opts().onPush?.();
++    historyVersion.value++;
++  };
+ 
+-  const update = useCallback<GridConfigApi['update']>(
+-    (updater, change, updateOptions) => {
+-      const prev = currentRef.current;
+-      const next = updater(prev);
+-      if (next === prev) return;
+-      pushHistory(prev, updateOptions);
+-      commit(next, change);
+-    },
+-    [commit, pushHistory],
+-  );
++  const update: GridConfigApi['update'] = (updater, change, updateOptions) => {
++    const prev = currentRef;
++    const next = updater(prev);
++    if (next === prev) return;
++    pushHistory(prev, updateOptions);
++    commit(next, change);
++  };
+ 
+-  const setConfig = useCallback<GridConfigApi['setConfig']>(
+-    (partial, source = 'api') => {
+-      const prev = currentRef.current;
+-      // Any config may be in an older grid format (a view, an import, or one an app saved and passes back through
+-      // ref.setConfig): upgrade it before merging, or it would take the current schemaVersion and skip its migrations.
+-      // Migrations are no-ops on configs already in the current format.
+-      const input = upgradeSchema(partial as Record<string, unknown>);
+-      const next = sanitizeConfig({ ...prev, ...input }, defaultsRef.current);
+-      if (source !== 'storage') pushHistory(prev);
+-      commit(next, { type: 'set', source });
+-    },
+-    [commit, pushHistory],
+-  );
++  const setConfig: GridConfigApi['setConfig'] = (partial, source = 'api') => {
++    const prev = currentRef;
++    // Any config may be in an older grid format (a view, an import, or one an app saved and passes back through
++    // ref.setConfig): upgrade it before merging, or it would take the current schemaVersion and skip its migrations.
++    // Migrations are no-ops on configs already in the current format.
++    const input = upgradeSchema(partial as Record<string, unknown>);
++    const next = sanitizeConfig({ ...prev, ...input }, opts().defaults);
++    if (source !== 'storage') pushHistory(prev);
++    commit(next, { type: 'set', source });
++  };
+ 
+-  const reset = useCallback(() => {
+-    const prev = currentRef.current;
++  const reset = () => {
++    const prev = currentRef;
+     pushHistory(prev);
+-    commit({ ...defaultConfig, sidebarOpen: prev.sidebarOpen }, { type: 'reset' });
+-  }, [commit, defaultConfig, pushHistory]);
++    commit({ ...defaultConfig.value, sidebarOpen: prev.sidebarOpen }, { type: 'reset' });
++  };
+ 
+-  const undo = useCallback(() => {
+-    const prev = past.current.at(-1);
++  const undo = () => {
++    const prev = past.at(-1);
+     if (!prev) return;
+-    past.current = past.current.slice(0, -1);
+-    pastSeq.current = pastSeq.current.slice(0, -1);
+-    future.current = [currentRef.current, ...future.current];
+-    futureSeq.current = [seq(), ...futureSeq.current];
+-    lastCoalesce.current = null;
+-    forceHistoryRender((n) => n + 1);
++    past = past.slice(0, -1);
++    pastSeq = pastSeq.slice(0, -1);
++    future = [currentRef, ...future];
++    futureSeq = [seq(), ...futureSeq];
++    lastCoalesce = null;
++    historyVersion.value++;
+     commit(prev, { type: 'set', source: 'undo' });
+-  }, [commit]);
++  };
+ 
+-  const redo = useCallback(() => {
+-    const next = future.current[0];
++  const redo = () => {
++    const next = future[0];
+     if (!next) return;
+-    future.current = future.current.slice(1);
+-    futureSeq.current = futureSeq.current.slice(1);
+-    past.current = [...past.current, currentRef.current].slice(-historyLimit);
+-    pastSeq.current = [...pastSeq.current, seq()].slice(-historyLimit);
+-    lastCoalesce.current = null;
+-    forceHistoryRender((n) => n + 1);
++    future = future.slice(1);
++    futureSeq = futureSeq.slice(1);
++    past = [...past, currentRef].slice(-historyLimit());
++    pastSeq = [...pastSeq, seq()].slice(-historyLimit());
++    lastCoalesce = null;
++    historyVersion.value++;
+     commit(next, { type: 'set', source: 'redo' });
+-  }, [commit, historyLimit]);
+-
+-  // Load the stored config once (sync or async adapter).
+-  useEffect(() => {
+-    if (!storage) return;
+-    let cancelled = false;
+-    const apply = (json: string | null) => {
+-      if (cancelled) return;
+-      if (json) {
+-        // The grid's format first, so the app's `migrate` only ever sees the current format.
+-        const parsed = parseConfig(json);
+-        const raw = migrateConfig(isRecord(parsed) ? upgradeSchema(parsed) : parsed, defaultsRef.current.version, migrate);
+-        if (raw) {
+-          const next = sanitizeConfig(raw, defaultsRef.current);
+-          if (controlled === undefined) setInternal(next);
+-          currentRef.current = next;
+-          onChangeRef.current?.(next, { type: 'set', source: 'storage' });
++  };
++
++  // Load the stored config (sync or async adapter), again whenever the adapter or key changes.
++  watch(
++    () => [opts().storage, key()] as const,
++    ([storage, storageKey], _old, onCleanup) => {
++      if (!storage) return;
++      let cancelled = false;
++      onCleanup(() => {
++        cancelled = true;
++      });
++      const apply = (json: string | null) => {
++        if (cancelled) return;
++        if (json) {
++          // The grid's format first, so the app's `migrate` only ever sees the current format.
++          const parsed = parseConfig(json);
++          const raw = migrateConfig(isRecord(parsed) ? upgradeSchema(parsed) : parsed, opts().defaults.version, opts().migrate);
++          if (raw) {
++            const next = sanitizeConfig(raw, opts().defaults);
++            if (opts().config === undefined) internal.value = next;
++            currentRef = next;
++            opts().onConfigChange?.(next, { type: 'set', source: 'storage' });
++          }
+         }
+-      }
+-      setHydrated(true);
+-    };
+-    const result = storage.get(key);
+-    if (result instanceof Promise) result.then(apply, () => apply(null));
+-    else apply(result);
+-    return () => {
+-      cancelled = true;
+-    };
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, [storage, key]);
++        hydrated.value = true;
++      };
++      const result = storage.get(storageKey);
++      if (result instanceof Promise) result.then(apply, () => apply(null));
++      else apply(result);
++    },
++    { immediate: true },
++  );
+ 
+   return {
+-    config: current,
+-    defaultConfig,
++    get config() {
++      return current.value;
++    },
++    get defaultConfig() {
++      return defaultConfig.value;
++    },
+     update,
+     setConfig,
+     reset,
+     undo,
+     redo,
+-    canUndo: past.current.length > 0,
+-    canRedo: future.current.length > 0,
+-    hydrated,
+-    peekUndoSeq: () => pastSeq.current.at(-1),
+-    peekRedoSeq: () => futureSeq.current[0],
++    get canUndo() {
++      void historyVersion.value;
++      return past.length > 0;
++    },
++    get canRedo() {
++      void historyVersion.value;
++      return future.length > 0;
++    },
++    get hydrated() {
++      return hydrated.value;
++    },
++    peekUndoSeq: () => pastSeq.at(-1),
++    peekRedoSeq: () => futureSeq[0],
+     // Called when an edit lands on the shared timeline. It also ends a coalescing run: a resize after the edit merged
+     // into one before it would keep the older position, and undo would skip past the edit.
+     clearRedo: () => {
+-      future.current = [];
+-      futureSeq.current = [];
+-      lastCoalesce.current = null;
++      future = [];
++      futureSeq = [];
++      lastCoalesce = null;
++      historyVersion.value++;
+     },
+   };
+ }

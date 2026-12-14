@@ -1,0 +1,402 @@
+@@ -1,5 +1,4 @@
+-'use client';
+-import { useCallback, useEffect, useMemo, useReducer, useRef, type Dispatch, type SetStateAction } from 'react';
++import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue';
+ import type { ExpandedState } from '@tanstack/vue-table';
+ import type { FetchGroups, FetchPage, GroupResult } from '../../types';
+ import type { DataQuery, InfiniteStatus } from '../infinite/useInfiniteRows';
+@@ -38,6 +37,20 @@ export interface ServerGroupsApi<TData> {
+   retry: (node?: ServerNode) => void;
+ }
+ 
++export interface UseServerGroupsOptions<TData> {
++  enabled: boolean;
++  fetchGroups: FetchGroups | undefined;
++  fetchPage: FetchPage<TData> | undefined;
++  grouping: string[];
++  query: DataQuery;
++  pageSize: number;
++  defaultExpanded: number;
++  expanded: ExpandedState;
++  setExpanded: (updater: ExpandedState | ((prev: ExpandedState) => ExpandedState)) => void;
++  /** The error text when an empty page's `nextCursor` doesn't move (`locale.serverCursorStuck`). */
++  stuckCursorMessage: string;
++}
++
+ interface Request {
+   target: 'groups' | 'rows';
+   path: string[];
+@@ -55,56 +68,53 @@ const requestKey = (r: Pick<Request, 'target' | 'path'>) => `${r.target}:${group
+  * Lazy server-side grouping: one level of groups per request (`fetchGroups`), and the rows of a
+  * last-level group through `fetchPage` with its `groupKeys`. Requests are queued (6 at most in
+  * flight, one per level); a query or grouping change aborts them all and ignores late responses.
++ *
++ * Returns a ref: null while disabled (React returns null from the hook then).
+  */
+-export function useServerGroups<TData>(options: {
+-  enabled: boolean;
+-  fetchGroups: FetchGroups | undefined;
+-  fetchPage: FetchPage<TData> | undefined;
+-  grouping: string[];
+-  query: DataQuery;
+-  pageSize: number;
+-  defaultExpanded: number;
+-  expanded: ExpandedState;
+-  setExpanded: Dispatch<SetStateAction<ExpandedState>>;
+-  /** The error text when an empty page's `nextCursor` doesn't move (`locale.serverCursorStuck`). */
+-  stuckCursorMessage: string;
+-}): ServerGroupsApi<TData> | null {
+-  const { enabled, grouping, query, defaultExpanded, expanded, setExpanded } = options;
+-  const queryKey = stableStringify(query);
+-  const [version, bump] = useReducer((n: number) => n + 1, 0);
++export function useServerGroups<TData>(
++  options: MaybeRefOrGetter<UseServerGroupsOptions<TData>>,
++): Readonly<Ref<ServerGroupsApi<TData> | null>> {
++  const opts = () => toValue(options);
++  const enabled = computed(() => opts().enabled);
++  const grouping = computed(() => opts().grouping);
++  // Compared by value: an equal query with a new identity must not reload.
++  const queryKey = computed(() => stableStringify(opts().query));
++  // The cache lives outside Vue's reactivity (it's mutated in place); `version` says when it changed.
++  const version = shallowRef(0);
++  const bump = () => {
++    version.value++;
++  };
+ 
+-  const cacheRef = useRef<{ key: string; cache: ServerGroupCache<TData> }>({ key: '', cache: emptyCache() });
+-  const generation = useRef(0);
+-  const controllers = useRef(new Map<string, AbortController>());
+-  const queue = useRef<Request[]>([]);
+-  const latest = useRef({ ...options, queryKey });
+-  latest.current = { ...options, queryKey };
++  let cacheRef: { key: string; cache: ServerGroupCache<TData> } = { key: '', cache: emptyCache() };
++  let generation = 0;
++  const controllers = new Map<string, AbortController>();
++  let queue: Request[] = [];
+ 
+   const stateOf = (r: Pick<Request, 'target' | 'path'>): PageState<unknown> | undefined => {
+-    const { cache } = cacheRef.current;
++    const { cache } = cacheRef;
+     const k = groupPathKey(r.path);
+     return (r.target === 'groups' ? cache.levels.get(k) : cache.leaves.get(k)) as PageState<unknown> | undefined;
+   };
+   const setStateOf = (r: Pick<Request, 'target' | 'path'>, next: PageState<unknown>) => {
+-    const { cache } = cacheRef.current;
++    const { cache } = cacheRef;
+     const k = groupPathKey(r.path);
+     if (r.target === 'groups') cache.levels.set(k, next as PageState<GroupResult>);
+     else cache.leaves.set(k, next as PageState<TData>);
+   };
+ 
+-  const run = useCallback((req: Request) => {
++  const run = (req: Request) => {
+     const key = requestKey(req);
+-    if (controllers.current.has(key)) return;
+-    if (controllers.current.size >= MAX_IN_FLIGHT) {
+-      if (!queue.current.some((q) => requestKey(q) === key)) queue.current.push(req);
++    if (controllers.has(key)) return;
++    if (controllers.size >= MAX_IN_FLIGHT) {
++      if (!queue.some((q) => requestKey(q) === key)) queue.push(req);
+       return;
+     }
+-    const { fetchGroups, fetchPage, query: q, pageSize: size } = latest.current;
++    const { fetchGroups, fetchPage, query: q, pageSize: size } = opts();
+     const prev = stateOf(req);
+     const pageParam = req.append ? prev?.nextCursor : undefined;
+     const controller = new AbortController();
+-    controllers.current.set(key, controller);
+-    const gen = generation.current;
++    controllers.set(key, controller);
++    const gen = generation;
+     setStateOf(req, {
+       items: req.append ? (prev?.items ?? []) : [],
+       nextCursor: prev?.nextCursor,
+@@ -136,11 +146,11 @@ export function useServerGroups<TData>(options: {
+     promise
+       .then(
+         (res) => {
+-          if (gen !== generation.current) return;
++          if (gen !== generation) return;
+           const before = stateOf(req);
+           // An empty page that points back at itself would be requested forever: show it as a failed load.
+           if (req.append && !res.items.length && res.nextCursor != null && sameCursor(res.nextCursor, pageParam)) {
+-            const error = new Error(latest.current.stuckCursorMessage);
++            const error = new Error(opts().stuckCursorMessage);
+             setStateOf(req, { ...(before ?? { items: [], nextCursor: undefined, hasMore: false }), status: 'error', error });
+             return;
+           }
+@@ -156,153 +166,156 @@ export function useServerGroups<TData>(options: {
+           followUp = req.target === 'groups' && !req.path.length && !stateOf(req)!.items.length && stateOf(req)!.hasMore;
+         },
+         (error: unknown) => {
+-          if (gen !== generation.current || controller.signal.aborted) return;
++          if (gen !== generation || controller.signal.aborted) return;
+           const before = stateOf(req);
+           setStateOf(req, { ...(before ?? { items: [], nextCursor: undefined, hasMore: false }), status: 'error', error });
+         },
+       )
+       .finally(() => {
+-        if (gen !== generation.current) return;
+-        controllers.current.delete(key);
++        if (gen !== generation) return;
++        controllers.delete(key);
+         bump();
+         if (followUp) run({ ...req, append: true });
+-        const next = queue.current.shift();
++        const next = queue.shift();
+         if (next) run(next);
+       });
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, []);
++  };
+ 
+-  const reset = useCallback(() => {
+-    generation.current++;
+-    for (const c of controllers.current.values()) c.abort();
+-    controllers.current.clear();
+-    queue.current = [];
+-    cacheRef.current = { key: latest.current.queryKey, cache: emptyCache() };
++  const reset = () => {
++    generation++;
++    for (const c of controllers.values()) c.abort();
++    controllers.clear();
++    queue = [];
++    cacheRef = { key: queryKey.value, cache: emptyCache() };
+     bump();
+-  }, []);
++  };
+ 
+   // A query or grouping change: start over (open groups stay open and reload).
+-  useEffect(() => {
+-    // Turning grouping off stops its requests too, or queued ones would keep loading groups nobody sees.
+-    if (!enabled) {
+-      if (controllers.current.size || queue.current.length) reset();
+-      return;
+-    }
+-    reset();
+-    run({ target: 'groups', path: [], append: false });
+-  }, [enabled, queryKey, reset, run]);
+-
+-  useEffect(
+-    () => () => {
+-      generation.current++;
+-      for (const c of controllers.current.values()) c.abort();
++  watch(
++    [enabled, queryKey],
++    ([on]) => {
++      // Turning grouping off stops its requests too, or queued ones would keep loading groups nobody sees.
++      if (!on) {
++        if (controllers.size || queue.length) reset();
++        return;
++      }
++      reset();
++      run({ target: 'groups', path: [], append: false });
+     },
+-    [],
++    { immediate: true },
+   );
+ 
+-  const current = cacheRef.current.key === queryKey;
+-  const tree = useMemo(() => {
+-    const cache = current ? cacheRef.current.cache : emptyCache<TData>();
+-    const isExpanded = (id: string, path: string[]) => isServerGroupOpen(expanded, id, path, grouping.length);
+-    const built = buildServerTree(cache, grouping, isExpanded);
++  onScopeDispose(() => {
++    generation++;
++    for (const c of controllers.values()) c.abort();
++  });
++
++  const current = computed(() => {
++    void version.value;
++    return cacheRef.key === queryKey.value;
++  });
++  const tree = computed(() => {
++    void version.value;
++    const cache = current.value ? cacheRef.cache : emptyCache<TData>();
++    const expanded = opts().expanded;
++    const depth = grouping.value.length;
++    const isExpanded = (id: string, path: string[]) => isServerGroupOpen(expanded, id, path, depth);
++    const built = buildServerTree(cache, grouping.value, isExpanded);
+     // The top level shows the grid's own loading / error / empty states until it has groups.
+     if (!cache.levels.get(TOP_LEVEL_KEY)?.items?.length) built.roots = [];
+     return built;
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, [current, version, grouping, expanded]);
++  });
+ 
+   // Opened groups load when their placeholder row renders (GroupStatusRow), so only what is on screen is fetched.
+ 
+   // groupDefaultExpanded: open groups above that depth once per id; never a last-level group.
+-  const seen = useRef(new Set<string>());
+-  useEffect(() => {
+-    if (!enabled || !defaultExpanded) return;
+-    const limit = Math.min(defaultExpanded < 0 ? Infinity : defaultExpanded, grouping.length - 1);
+-    const open: Record<string, boolean> = {};
+-    let any = false;
+-    const visit = (nodes: Array<Node<TData>>) => {
+-      for (const n of nodes) {
+-        if (!isServerNode(n) || n.__dgServer !== 'group') continue;
+-        if (!seen.current.has(n.id)) {
+-          seen.current.add(n.id);
+-          if (n.depth < limit) {
+-            open[n.id] = true;
+-            any = true;
++  const seen = new Set<string>();
++  watch(
++    [enabled, () => opts().defaultExpanded, () => grouping.value.length, tree],
++    ([on, defaultExpanded, depth, t]) => {
++      if (!on || !defaultExpanded) return;
++      const limit = Math.min(defaultExpanded < 0 ? Infinity : defaultExpanded, depth - 1);
++      const open: Record<string, boolean> = {};
++      let any = false;
++      const visit = (nodes: Array<Node<TData>>) => {
++        for (const n of nodes) {
++          if (!isServerNode(n) || n.__dgServer !== 'group') continue;
++          if (!seen.has(n.id)) {
++            seen.add(n.id);
++            if (n.depth < limit) {
++              open[n.id] = true;
++              any = true;
++            }
+           }
++          const kids = t.children.get(n);
++          if (kids) visit(kids);
+         }
+-        const kids = tree.children.get(n);
+-        if (kids) visit(kids);
+-      }
+-    };
+-    visit(tree.roots);
+-    if (any) setExpanded((prev) => (prev === true ? prev : { ...prev, ...open }));
+-  }, [enabled, defaultExpanded, grouping.length, tree, setExpanded]);
+-
+-  const loadMore = useCallback(
+-    (node: ServerNode) => {
+-      if (node.__dgServer !== 'more') return;
+-      const state = stateOf(node);
+-      // A level with a next cursor appends, even after an empty first page (so a cursor that never moves is caught);
+-      // a failed load retries its page.
+-      const append = !!state && (state.hasMore || (state.status === 'error' && state.items.length > 0));
+-      run({ target: node.target, path: node.path, append });
++      };
++      visit(t.roots);
++      if (any) opts().setExpanded((prev) => (prev === true ? prev : { ...prev, ...open }));
+     },
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+-    [run],
++    { immediate: true },
+   );
+ 
+-  const retry = useCallback(
+-    (node?: ServerNode) => {
+-      if (node) loadMore(node);
+-      else {
+-        reset();
+-        run({ target: 'groups', path: [], append: false });
+-      }
+-    },
+-    [loadMore, reset, run],
+-  );
++  const loadMore = (node: ServerNode) => {
++    if (node.__dgServer !== 'more') return;
++    const state = stateOf(node);
++    // A level with a next cursor appends, even after an empty first page (so a cursor that never moves is caught);
++    // a failed load retries its page.
++    const append = !!state && (state.hasMore || (state.status === 'error' && state.items.length > 0));
++    run({ target: node.target, path: node.path, append });
++  };
+ 
+-  const loadedRows = useCallback(
+-    (path?: string[]) => {
+-      // Walk the groups in their display order: the cache's own order is load order.
+-      const { cache } = cacheRef.current;
+-      const depth = latest.current.grouping.length;
+-      const out: TData[] = [];
+-      const walk = (p: string[]) => {
+-        if (p.length >= depth) {
+-          const leaf = cache.leaves.get(groupPathKey(p));
+-          if (leaf) out.push(...leaf.items);
+-          return;
+-        }
+-        for (const g of cache.levels.get(groupPathKey(p))?.items ?? []) walk([...p, g.key]);
+-      };
+-      walk(path ?? []);
+-      return out;
+-    },
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+-    [version],
+-  );
++  const retry = (node?: ServerNode) => {
++    if (node) loadMore(node);
++    else {
++      reset();
++      run({ target: 'groups', path: [], append: false });
++    }
++  };
+ 
+-  if (!enabled) return null;
+-  const top = current ? cacheRef.current.cache.levels.get(TOP_LEVEL_KEY) : undefined;
+-  const topGroups = top?.items ?? [];
+-  const status: InfiniteStatus =
+-    !top || (top.status === 'loading' && !top.items.length)
+-      ? 'loading'
+-      : top.status === 'error' && !top.items.length
+-        ? 'error'
+-        : top.status === 'loading'
+-          ? 'loadingMore'
+-          : 'success';
+-  return {
+-    tree,
+-    status,
+-    error: top?.status === 'error' ? top.error : null,
+-    totalCount: top && top.status === 'success' && !top.hasMore ? topGroups.reduce((a, g) => a + g.count, 0) : undefined,
+-    isFetching: controllers.current.size > 0,
+-    topGroups,
+-    loadedRows,
+-    loadMore,
+-    retry,
++  const loadedRows = (path?: string[]) => {
++    // Tracked, so a computed over the loaded rows updates as pages arrive.
++    void version.value;
++    // Walk the groups in their display order: the cache's own order is load order.
++    const { cache } = cacheRef;
++    const depth = grouping.value.length;
++    const out: TData[] = [];
++    const walk = (p: string[]) => {
++      if (p.length >= depth) {
++        const leaf = cache.leaves.get(groupPathKey(p));
++        if (leaf) out.push(...leaf.items);
++        return;
++      }
++      for (const g of cache.levels.get(groupPathKey(p))?.items ?? []) walk([...p, g.key]);
++    };
++    walk(path ?? []);
++    return out;
+   };
++
++  return computed(() => {
++    if (!enabled.value) return null;
++    void version.value;
++    const top = current.value ? cacheRef.cache.levels.get(TOP_LEVEL_KEY) : undefined;
++    const topGroups = top?.items ?? [];
++    const status: InfiniteStatus =
++      !top || (top.status === 'loading' && !top.items.length)
++        ? 'loading'
++        : top.status === 'error' && !top.items.length
++          ? 'error'
++          : top.status === 'loading'
++            ? 'loadingMore'
++            : 'success';
++    return {
++      tree: tree.value,
++      status,
++      error: top?.status === 'error' ? top.error : null,
++      totalCount: top && top.status === 'success' && !top.hasMore ? topGroups.reduce((a, g) => a + g.count, 0) : undefined,
++      isFetching: controllers.size > 0,
++      topGroups,
++      loadedRows,
++      loadMore,
++      retry,
++    };
++  });
+ }

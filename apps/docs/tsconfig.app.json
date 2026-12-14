@@ -19,6 +19,9 @@
     "noEmit": true,
     "jsx": "preserve",
     "paths": {
+      "@gridwise/vue/headless": [
+        "../../packages/datagrid/src/headless.ts"
+      ],
       "@gridwise/vue": [
         "../../packages/datagrid/src/index.ts"
       ]

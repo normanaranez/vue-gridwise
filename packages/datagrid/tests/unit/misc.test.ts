@@ -1,6 +1,9 @@
 import { formatValue } from '../../src/core/format';
+import { mergeLocale } from '../../src/features/i18n/LocaleProvider';
+import { en } from '../../src/features/i18n/locales/en';
 import { defaultDensity, resolveTheme, themeToCssVars, tokenVar, type GridTheme } from '../../src/theme/tokens';
 import { defaultTheme, themes } from '../../src/theme/presets';
+import { defaultHotkeys, resolveHotkeys } from '../../src/features/hotkeys/useGridHotkeys';
 import { aggregate, aggregations } from '../../src/features/grouping/aggregations';
 import type { ColorMode, Density } from '../../src';
 
@@ -59,6 +62,33 @@ describe('formatValue', () => {
   // { a: 1 } displays "[object Object]" but copies as '{"a":1}'.
   it('formats plain objects like copy/export do (JSON), not "[object Object]"', () => {
     expect(formatValue({ a: 1 }, {}, undefined, 'en-US')).toBe('{"a":1}');
+  });
+});
+
+describe('mergeLocale', () => {
+  it('returns the base locale when there are no overrides', () => {
+    expect(mergeLocale()).toBe(en);
+    expect(mergeLocale(undefined, { ...en, code: 'fr-FR' }).code).toBe('fr-FR');
+  });
+
+  it('overrides only the given strings and functions', () => {
+    const fr = mergeLocale({ search: 'Rechercher', columnMenu: (c) => `Menu ${c}` });
+    expect(fr.search).toBe('Rechercher');
+    expect(fr.columnMenu('Âge')).toBe('Menu Âge');
+    expect(fr.retry).toBe(en.retry);
+    expect(fr.rowsCount(1, 2)).toBe(en.rowsCount(1, 2));
+  });
+
+  it('merges shortcutLabels key by key', () => {
+    const merged = mergeLocale({ shortcutLabels: { copy: 'Copier' } });
+    expect(merged.shortcutLabels.copy).toBe('Copier');
+    expect(merged.shortcutLabels.paste).toBe(en.shortcutLabels.paste);
+  });
+
+  it('does not mutate the base locale', () => {
+    mergeLocale({ search: 'X', shortcutLabels: { copy: 'Y' } });
+    expect(en.search).toBe('Search');
+    expect(en.shortcutLabels.copy).toBe('Copy');
   });
 });
 
@@ -126,6 +156,35 @@ describe('themeToCssVars', () => {
         }
       }
     }
+  });
+});
+
+describe('resolveHotkeys', () => {
+  it('returns every default binding with no options', () => {
+    expect(resolveHotkeys()).toEqual(defaultHotkeys);
+    expect(resolveHotkeys({})).toEqual(defaultHotkeys);
+  });
+
+  it('overrides individual bindings', () => {
+    const b = resolveHotkeys({ bindings: { copy: 'Mod+Shift+C', help: 'F1' } });
+    expect(b.copy).toBe('Mod+Shift+C');
+    expect(b.help).toBe('F1');
+    expect(b.paste).toBe(defaultHotkeys.paste);
+  });
+
+  it('null disables a binding; undefined keeps the default', () => {
+    const b = resolveHotkeys({ bindings: { export: null, undo: undefined } });
+    expect('export' in b).toBe(false);
+    expect(b.undo).toBe(defaultHotkeys.undo);
+  });
+
+  it('does not depend on `enabled` (that is applied at registration)', () => {
+    expect(resolveHotkeys({ enabled: false })).toEqual(defaultHotkeys);
+  });
+
+  it('has no two default actions sharing a shortcut', () => {
+    const values = Object.values(defaultHotkeys);
+    expect(new Set(values).size).toBe(values.length);
   });
 });
 

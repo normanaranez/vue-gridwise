@@ -1,0 +1,290 @@
+@@ -1,5 +1,4 @@
+-'use client';
+-import { useCallback, useEffect, useRef, useState } from 'react';
++import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
+ import type { FetchPage, FilterItem, SortItem } from '../../types';
+ import { sameCursor, stableStringify } from '../persistence/config';
+ 
+@@ -31,12 +30,7 @@ export interface InfiniteRowsApi<TData> extends InfiniteRowsState<TData> {
+   isFetching: boolean;
+ }
+ 
+-/**
+- * Loads pages from `fetchPage` on demand. Only one request is in flight at a
+- * time; when the query (sort/filter/search) changes the in-flight request is
+- * aborted and loading restarts from the first page.
+- */
+-export function useInfiniteRows<TData>(options: {
++export interface UseInfiniteRowsOptions<TData> {
+   fetchPage: FetchPage<TData> | undefined;
+   pageSize: number;
+   query: DataQuery;
+@@ -48,135 +42,157 @@ export function useInfiniteRows<TData>(options: {
+   stuckCursorMessage: string;
+   /** Pagination: load only this page, replacing the rows, instead of appending pages as the user scrolls. */
+   paged?: { pageIndex: number };
+-}): InfiniteRowsApi<TData> {
+-  const { pageSize, query, enabled = true, groupKeys = EMPTY_KEYS } = options;
+-  const fetchPage = enabled ? options.fetchPage : undefined;
+-  const queryKey = stableStringify(query);
+-  const [state, setState] = useState<InfiniteRowsState<TData>>({
++}
++
++/**
++ * Loads pages from `fetchPage` on demand. Only one request is in flight at a
++ * time; when the query (sort/filter/search) changes the in-flight request is
++ * aborted and loading restarts from the first page.
++ */
++export function useInfiniteRows<TData>(options: MaybeRefOrGetter<UseInfiniteRowsOptions<TData>>): InfiniteRowsApi<TData> {
++  const opts = () => toValue(options);
++  const fetchPage = () => {
++    const o = opts();
++    return o.enabled === false ? undefined : o.fetchPage;
++  };
++  // Compared by value: an equal query with a new identity must not refetch.
++  const queryKey = computed(() => stableStringify(opts().query));
++  const pageSize = () => opts().pageSize;
++  const pagedIndex = () => opts().paged?.pageIndex;
++
++  const state = shallowRef<InfiniteRowsState<TData>>({
+     rows: [],
+-    status: fetchPage ? 'loading' : 'idle',
++    status: fetchPage() ? 'loading' : 'idle',
+     error: null,
+-    hasNextPage: !!fetchPage,
++    hasNextPage: !!fetchPage(),
+     totalCount: undefined,
+     pageCount: 0,
+   });
++  const setState = (fn: (s: InfiniteRowsState<TData>) => InfiniteRowsState<TData>) => {
++    state.value = fn(state.value);
++  };
+ 
+-  const cursor = useRef<unknown>(undefined);
+-  const inFlight = useRef<AbortController | null>(null);
+-  const generation = useRef(0);
+-  const stateRef = useRef(state);
+-  stateRef.current = state;
+-  const queryRef = useRef(query);
+-  queryRef.current = query;
+-  const groupKeysRef = useRef(groupKeys);
+-  groupKeysRef.current = groupKeys;
+-  const fetchRef = useRef(fetchPage);
+-  fetchRef.current = fetchPage;
+-  const stuckRef = useRef(options.stuckCursorMessage);
+-  stuckRef.current = options.stuckCursorMessage;
+-  const pagedIndex = options.paged?.pageIndex;
+-  const pagedRef = useRef(pagedIndex);
+-  pagedRef.current = pagedIndex;
++  let cursor: unknown;
++  let inFlight: AbortController | null = null;
++  let generation = 0;
+   // Pagination: the cursor that leads to each page, learnt from the page before it.
+-  const cursors = useRef(new Map<number, unknown>());
++  const cursors = new Map<number, unknown>();
+ 
+-  const load = useCallback(
+-    (first: boolean) => {
+-      const fetcher = fetchRef.current;
+-      if (!fetcher) return;
+-      if (inFlight.current && !first) return; // prevent duplicate requests
+-      inFlight.current?.abort();
+-      const controller = new AbortController();
+-      inFlight.current = controller;
+-      const paged = pagedRef.current;
+-      const gen = first ? ++generation.current : generation.current;
+-      if (first) cursor.current = undefined;
+-      if (paged !== undefined) cursor.current = cursors.current.get(paged);
+-      setState((s) =>
+-        first
+-          ? // A new page keeps the known total, so the pager doesn't lose "of 3" and its Last button while it loads.
+-            { rows: [], status: 'loading', error: null, hasNextPage: true, totalCount: paged !== undefined ? s.totalCount : undefined, pageCount: 0 }
+-          : { ...s, status: 'loadingMore', error: null },
+-      );
+-      const q = queryRef.current;
+-      const asked = cursor.current;
+-      const index = paged ?? (first ? 0 : stateRef.current.pageCount);
+-      fetcher({
+-        pageParam: asked,
+-        pageIndex: index,
+-        pageSize,
+-        sorting: q.sorting,
+-        columnFilters: q.columnFilters,
+-        globalFilter: q.globalFilter,
+-        grouping: q.grouping,
+-        groupKeys: groupKeysRef.current,
+-        signal: controller.signal,
+-      }).then(
+-        (result) => {
+-          if (controller.signal.aborted || gen !== generation.current) return;
+-          inFlight.current = null;
+-          // An empty page that points back at itself would be requested forever: show it as a failed load.
+-          if (paged !== undefined && result.nextCursor != null) cursors.current.set(paged + 1, result.nextCursor);
+-          if (paged === undefined && !first && !result.rows.length && result.nextCursor != null && sameCursor(result.nextCursor, asked)) {
+-            setState((s) => ({ ...s, status: 'error', error: new Error(stuckRef.current) }));
+-            return;
+-          }
+-          cursor.current = result.nextCursor ?? undefined;
+-          const hasNextPage = result.nextCursor !== null && result.nextCursor !== undefined;
+-          setState((s) => ({
+-            rows: s.rows.concat(result.rows),
+-            status: 'success',
+-            error: null,
+-            hasNextPage,
+-            totalCount: result.totalCount ?? s.totalCount,
+-            pageCount: s.pageCount + 1,
+-          }));
+-        },
+-        (error: unknown) => {
+-          if (controller.signal.aborted || gen !== generation.current) return;
+-          inFlight.current = null;
+-          setState((s) => ({ ...s, status: 'error', error }));
+-        },
+-      );
+-    },
+-    [pageSize],
+-  );
++  const load = (first: boolean) => {
++    const fetcher = fetchPage();
++    if (!fetcher) return;
++    if (inFlight && !first) return; // prevent duplicate requests
++    inFlight?.abort();
++    const controller = new AbortController();
++    inFlight = controller;
++    const paged = pagedIndex();
++    const gen = first ? ++generation : generation;
++    if (first) cursor = undefined;
++    if (paged !== undefined) cursor = cursors.get(paged);
++    setState((s) =>
++      first
++        ? // A new page keeps the known total, so the pager doesn't lose "of 3" and its Last button while it loads.
++          { rows: [], status: 'loading', error: null, hasNextPage: true, totalCount: paged !== undefined ? s.totalCount : undefined, pageCount: 0 }
++        : { ...s, status: 'loadingMore', error: null },
++    );
++    const { query: q, groupKeys = EMPTY_KEYS } = opts();
++    const asked = cursor;
++    const index = paged ?? (first ? 0 : state.value.pageCount);
++    fetcher({
++      pageParam: asked,
++      pageIndex: index,
++      pageSize: pageSize(),
++      sorting: q.sorting,
++      columnFilters: q.columnFilters,
++      globalFilter: q.globalFilter,
++      grouping: q.grouping,
++      groupKeys,
++      signal: controller.signal,
++    }).then(
++      (result) => {
++        if (controller.signal.aborted || gen !== generation) return;
++        inFlight = null;
++        // An empty page that points back at itself would be requested forever: show it as a failed load.
++        if (paged !== undefined && result.nextCursor != null) cursors.set(paged + 1, result.nextCursor);
++        if (paged === undefined && !first && !result.rows.length && result.nextCursor != null && sameCursor(result.nextCursor, asked)) {
++          setState((s) => ({ ...s, status: 'error', error: new Error(opts().stuckCursorMessage) }));
++          return;
++        }
++        cursor = result.nextCursor ?? undefined;
++        const hasNextPage = result.nextCursor !== null && result.nextCursor !== undefined;
++        setState((s) => ({
++          rows: s.rows.concat(result.rows),
++          status: 'success',
++          error: null,
++          hasNextPage,
++          totalCount: result.totalCount ?? s.totalCount,
++          pageCount: s.pageCount + 1,
++        }));
++      },
++      (error: unknown) => {
++        if (controller.signal.aborted || gen !== generation) return;
++        inFlight = null;
++        setState((s) => ({ ...s, status: 'error', error }));
++      },
++    );
++  };
+ 
+-  // A new query starts over: the cursors learnt for the old one lead elsewhere.
+-  const lastQuery = useRef(`${queryKey}|${pageSize}`);
+   // Cursors belong to one query and one page size: with another page size they point into the wrong rows.
+-  if (lastQuery.current !== `${queryKey}|${pageSize}`) {
+-    lastQuery.current = `${queryKey}|${pageSize}`;
+-    cursors.current.clear();
+-  }
++  let lastQuery = `${queryKey.value}|${pageSize()}`;
+ 
+   // First page, and a fresh first page whenever the query changes (with pagination, the page shown).
+-  useEffect(() => {
+-    if (!fetchPage) return;
+-    load(true);
+-    return () => {
+-      inFlight.current?.abort();
+-      inFlight.current = null;
+-    };
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, [queryKey, fetchPage, load, pagedIndex]);
++  // One pre-flush watcher, not sync ones: a filter change that also resets the page index sends one request.
++  watch(
++    [queryKey, fetchPage, pageSize, pagedIndex],
++    ([key, fetcher, size], _old, onCleanup) => {
++      // A new query starts over: the cursors learnt for the old one lead elsewhere.
++      if (lastQuery !== `${key}|${size}`) {
++        lastQuery = `${key}|${size}`;
++        cursors.clear();
++      }
++      if (!fetcher) return;
++      load(true);
++      onCleanup(() => {
++        inFlight?.abort();
++        inFlight = null;
++      });
++    },
++    { immediate: true },
++  );
+ 
+-  const fetchNextPage = useCallback(() => {
+-    const s = stateRef.current;
++  const fetchNextPage = () => {
++    const s = state.value;
+     // Pages replace each other; the body's "near the end" check must not append the next one.
+-    if (pagedRef.current !== undefined || !s.hasNextPage || s.status === 'error' || inFlight.current) return;
++    if (pagedIndex() !== undefined || !s.hasNextPage || s.status === 'error' || inFlight) return;
+     load(false);
+-  }, [load]);
+-
+-  const retry = useCallback(() => load(stateRef.current.pageCount === 0), [load]);
+-  const refresh = useCallback(() => load(true), [load]);
++  };
+ 
++  // Getters, so a caller holding the returned object always reads the current state.
+   return {
+-    ...state,
++    get rows() {
++      return state.value.rows;
++    },
++    get status() {
++      return state.value.status;
++    },
++    get error() {
++      return state.value.error;
++    },
++    get hasNextPage() {
++      return state.value.hasNextPage;
++    },
++    get totalCount() {
++      return state.value.totalCount;
++    },
++    get pageCount() {
++      return state.value.pageCount;
++    },
++    get isFetching() {
++      return state.value.status === 'loading' || state.value.status === 'loadingMore';
++    },
+     fetchNextPage,
+-    retry,
+-    refresh,
+-    isFetching: state.status === 'loading' || state.status === 'loadingMore',
++    retry: () => load(state.value.pageCount === 0),
++    refresh: () => load(true),
+   };
+ }
+ 

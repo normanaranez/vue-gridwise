@@ -16,9 +16,21 @@ export { defaultDensity } from './theme/tokens';
 export type { GridTokens, DensityTokens, ThemeOverrides } from './theme/tokens';
 
 export { en } from './features/i18n/locales/en';
+export { mergeLocale } from './features/i18n/LocaleProvider';
 
+export { useDataGrid } from './core/useDataGrid';
+export type { DataGridInstance, GridActions, DataState, UseDataGridOptions } from './core/useDataGrid';
+export type * from './publicTypes';
+
+export {
+  localStorageAdapter,
+  sessionStorageAdapter,
+  noopStorageAdapter,
+  memoryStorageAdapter,
+} from './features/persistence/storageAdapters';
 export { CONFIG_VERSION, configsEqual } from './features/persistence/config';
 
+export { defaultHotkeys } from './features/hotkeys/useGridHotkeys';
 export type {
   TextFilterValue,
   NumberFilterValue,

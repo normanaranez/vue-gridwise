@@ -56,6 +56,10 @@
       "types": "./dist/types/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./headless": {
+      "types": "./dist/types/headless.d.ts",
+      "import": "./dist/headless.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },

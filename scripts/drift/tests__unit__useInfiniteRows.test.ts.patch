@@ -1,0 +1,85 @@
+@@ -1,4 +1,4 @@
+-import { act, renderHook } from '@testing-library/react';
++import { act, renderHook } from '../renderHook';
+ import { isNearEnd, useInfiniteRows, type DataQuery } from '../../src/features/infinite/useInfiniteRows';
+ import type { FetchPage, FetchPageParams, FetchPageResult } from '../../src';
+ 
+@@ -34,7 +34,7 @@ const query = (globalFilter = ''): DataQuery => ({ sorting: [], columnFilters: [
+ 
+ function setup(fetchPage: FetchPage<Item> | undefined, q: DataQuery = query()) {
+   return renderHook((props: { query: DataQuery; fetchPage: FetchPage<Item> | undefined }) =>
+-    useInfiniteRows<Item>({ fetchPage: props.fetchPage, pageSize: 3, query: props.query, stuckCursorMessage: 'stuck' }),
++    useInfiniteRows<Item>(() => ({ fetchPage: props.fetchPage, pageSize: 3, query: props.query, stuckCursorMessage: 'stuck' })),
+   { initialProps: { query: q, fetchPage } });
+ }
+ 
+@@ -139,7 +139,7 @@ describe('useInfiniteRows', () => {
+     const f = controllableFetch();
+     const { result, rerender } = setup(f.fetchPage);
+     const first = f.last();
+-    rerender({ query: query('new'), fetchPage: f.fetchPage });
++    await rerender({ query: query('new'), fetchPage: f.fetchPage });
+     expect(first.params.signal.aborted).toBe(true);
+     expect(f.fetchPage).toHaveBeenCalledTimes(2);
+     expect(f.last().params).toMatchObject({ pageParam: undefined, globalFilter: 'new' });
+@@ -157,7 +157,7 @@ describe('useInfiniteRows', () => {
+     const f = controllableFetch();
+     const { result, rerender } = setup(f.fetchPage);
+     const stale = f.last();
+-    rerender({ query: query('b'), fetchPage: f.fetchPage });
++    await rerender({ query: query('b'), fetchPage: f.fetchPage });
+     const fresh = f.last();
+     stale.resolve(page(0, 3, 1));
+     await settle();
+@@ -175,7 +175,7 @@ describe('useInfiniteRows', () => {
+     await settle();
+     act(() => result.current.fetchNextPage());
+     const more = f.last();
+-    rerender({ query: query('z'), fetchPage: f.fetchPage });
++    await rerender({ query: query('z'), fetchPage: f.fetchPage });
+     expect(more.params.signal.aborted).toBe(true);
+     expect(f.last().params.pageParam).toBeUndefined();
+     expect(result.current).toMatchObject({ rows: [], status: 'loading', pageCount: 0 });
+@@ -184,10 +184,10 @@ describe('useInfiniteRows', () => {
+     expect(result.current.rows).toEqual([]);
+   });
+ 
+-  it('does not refetch for an equal query with a new identity', () => {
++  it('does not refetch for an equal query with a new identity', async () => {
+     const f = controllableFetch();
+     const { rerender } = setup(f.fetchPage);
+-    rerender({ query: query(), fetchPage: f.fetchPage });
++    await rerender({ query: query(), fetchPage: f.fetchPage });
+     expect(f.fetchPage).toHaveBeenCalledTimes(1);
+   });
+ 
+@@ -238,7 +238,7 @@ describe('useInfiniteRows', () => {
+     const f = controllableFetch();
+     const { result, rerender } = setup(f.fetchPage);
+     const stale = f.last();
+-    rerender({ query: query('q'), fetchPage: f.fetchPage });
++    await rerender({ query: query('q'), fetchPage: f.fetchPage });
+     stale.reject(new DOMException('aborted', 'AbortError'));
+     await settle();
+     expect(result.current.status).toBe('loading');
+@@ -284,17 +284,17 @@ describe('useInfiniteRows: pageIndex', () => {
+     const { fetchPage, last } = controllableFetch();
+     const { result, rerender } = renderHook(
+       (props: { pageIndex: number }) =>
+-        useInfiniteRows<Item>({ fetchPage, pageSize: 3, query: query(), stuckCursorMessage: 'stuck', paged: { pageIndex: props.pageIndex } }),
++        useInfiniteRows<Item>(() => ({ fetchPage, pageSize: 3, query: query(), stuckCursorMessage: 'stuck', paged: { pageIndex: props.pageIndex } })),
+       { initialProps: { pageIndex: 0 } },
+     );
+     expect(last().params).toMatchObject({ pageIndex: 0, pageParam: undefined });
+     await act(async () => last().resolve(page(0, 3, 'c1', 9)));
+-    rerender({ pageIndex: 1 });
++    await rerender({ pageIndex: 1 });
+     expect(last().params).toMatchObject({ pageIndex: 1, pageParam: 'c1' });
+     await act(async () => last().resolve(page(3, 3, 'c2', 9)));
+     expect(result.current.rows.map((r) => r.id)).toEqual([3, 4, 5]);
+     // A page whose cursor isn't known yet gets only its number.
+-    rerender({ pageIndex: 3 });
++    await rerender({ pageIndex: 3 });
+     expect(last().params).toMatchObject({ pageIndex: 3, pageParam: undefined });
+     // fetchNextPage never appends in paged mode (the body asks for it near the end).
+     const calls = fetchPage.mock.calls.length;

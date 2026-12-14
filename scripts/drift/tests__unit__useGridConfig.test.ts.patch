@@ -1,0 +1,31 @@
+@@ -1,4 +1,5 @@
+-import { act, renderHook, waitFor } from '@testing-library/react';
++import { ref } from 'vue';
++import { act, renderHook, waitFor } from '../renderHook';
+ import { useGridConfig, type UseGridConfigOptions } from '../../src/features/persistence/useGridConfig';
+ import { SCHEMA, createDefaultConfig } from '../../src/features/persistence/config';
+ import { memoryStorageAdapter } from '../../src/features/persistence/storageAdapters';
+@@ -13,7 +14,7 @@ const resize: ConfigChangeMeta = { type: 'resize', columnIds: ['age'] };
+ 
+ function setup(options: Partial<UseGridConfigOptions> = {}) {
+   const onConfigChange = vi.fn<(c: GridConfig, change: ConfigChangeMeta) => void>();
+-  const hook = renderHook((props: Partial<UseGridConfigOptions>) => useGridConfig({ defaults, onConfigChange, ...props }), {
++  const hook = renderHook((props: Partial<UseGridConfigOptions>) => useGridConfig(() => ({ defaults, onConfigChange, ...props })), {
+     initialProps: options,
+   });
+   return { ...hook, onConfigChange };
+@@ -332,11 +333,11 @@ describe('useGridConfig (controlled)', () => {
+   });
+ 
+   it('supports undo when the parent applies every change', () => {
+-    let config = createDefaultConfig(defaults);
++    const config = ref(createDefaultConfig(defaults));
+     const onConfigChange = vi.fn((c: GridConfig) => {
+-      config = c;
++      config.value = c;
+     });
+-    const { result, rerender } = renderHook(() => useGridConfig({ defaults, config, onConfigChange }));
++    const { result, rerender } = renderHook(() => useGridConfig(() => ({ defaults, config: config.value, onConfigChange })));
+     act(() => result.current.update(setDensity('compact'), densityChange('compact')));
+     rerender();
+     expect(result.current.config.density).toBe('compact');
