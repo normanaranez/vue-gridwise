@@ -52,6 +52,8 @@ import type {
 } from './types';
 import { useDataGrid, type UseDataGridOptions } from './core/useDataGrid';
 import { isSystemColumn } from './core/columns';
+import { useFillHandle } from './features/fill/useFillHandle';
+import Pager from './features/pagination/Pager.vue';
 import { provideGridUi, type DataGridComponentProps, type GridUiContextValue } from './components/GridContext';
 import type { ColumnLayout } from './components/layout';
 import Header from './components/Header/Header.vue';
@@ -332,8 +334,16 @@ const nextEditable = (rowId: string, columnId: string, dir: 1 | -1, sameRow: boo
 // After a commit closes an editor: move focus as Enter (down/up) or Tab (next/previous editable cell) would.
 const announcerRef = ref<AnnouncerHandle | null>(null);
 editing.setAnnouncer((text) => announcerRef.value?.announce(text));
+// The rows as last rendered, like the `rows` React's handler closes over: a commit that filters or re-sorts the
+// edited row away has already changed `grid.rows` when the handler runs, and focus must go by where the row *was*.
+let renderedRows = grid.rows;
+watch(
+  () => grid.rows,
+  (r) => (renderedRows = r),
+  { flush: 'post' },
+);
 editing.setMoveHandler((move, from) => {
-  const rows = grid.rows;
+  const rows = renderedRows;
   if (move === 'none') {
     // Closed from code (stopEditing) while the editor had focus: keep the user's place. A blur to elsewhere
     // leaves focus where the user put it.
@@ -724,6 +734,19 @@ const alignFocused = (align: 'left' | 'center' | 'right') => {
   grid.actions.setAlign(id, isHeader && isGroup ? 'header' : 'cell', align);
 };
 
+const fill = useFillHandle(table, editing, () => !!props.fillHandle);
+const fillDown = () => {
+  const filled = editing.fillDown();
+  const c = filled && editing.getRangeContext();
+  const first = c && filled && c.rows[filled.minRowIndex];
+  const last = c && filled && c.rows[filled.maxRowIndex];
+  const firstColumn = c && filled && c.columnIds[filled.minColumnIndex];
+  const lastColumn = c && filled && c.columnIds[filled.maxColumnIndex];
+  if (first && last && firstColumn && lastColumn) {
+    table.selectCellRange({ anchorRowId: first.id, anchorColumnId: firstColumn, focusRowId: last.id, focusColumnId: lastColumn });
+  }
+};
+
 useGridHotkeys(
   rootRef,
   scrollRef,
@@ -734,6 +757,7 @@ useGridHotkeys(
     actions: {
       copy: () => void copySelection(),
       ...(editing.hasEditableColumns ? { clearCells: () => editing.clear() } : {}),
+      ...(editing.hasEditableColumns && props.fillHandle ? { fillDown } : {}),
       selectAll: () => table.selectAllCells(),
       toggleRowSelection: () => {
         const f = table.getFocusedCell();
@@ -888,6 +912,7 @@ const ctx: GridUiContextValue<TData> = {
   autosize,
   focusCell,
   moveRowEditor,
+  fill,
   copyRange: copySelection,
   exportData,
   get exportProgress() {
@@ -1030,6 +1055,7 @@ const onScrollFocus = (e: FocusEvent) => {
       <ColumnsSidebar v-if="showSidebar && !sidebarLeft" :options="props.sidebar ?? {}" />
     </div>
     </ColumnDndContext>
+    <Pager />
     <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
       <span>
         {{ grid.pagination ? locale.rowsCount(grid.pagination.rowCount ?? grid.rows.length, undefined) : footerCount(grid.tree, grid.rows.length, grid.data.totalCount, locale) }}

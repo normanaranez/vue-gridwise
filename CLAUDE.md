@@ -144,6 +144,9 @@ This file is the project's memory. Keep it true:
 - 2026-12-14: dnd-kit's `OptimisticSortingPlugin` (a sortable default) moves DOM nodes during a drag. Vue owns those nodes: keep it out of the plugins and reorder through state on drop.
 - 2026-12-14: Never `preventDefault` a checkbox click to keep it controlled: the browser undoes the cancelled toggle *after* Vue's re-render, and Playwright's `check`/`uncheck` fail. Emit, then re-sync `checked` on `nextTick` (`syncChecked`).
 - 2026-12-14: A Vue popover mounts a tick after the triggering event; focusing it only in `requestAnimationFrame` lets a key pressed straight away (Playwright's Escape after a right-click) land on the cell. Focus on mount, then again in the frame.
+- 2026-12-14: Chrome fires `focusout` on a focused input the virtualizer removes. React's root listener never sees it; a Vue listener on the element does. Ignore focusout during unmount (`onBeforeUnmount` flag), or scrolling commits the editor.
+- 2026-12-14: React's `fireEvent.blur` also dispatches `focusout` (React's `onBlur`); Vue's doesn't. A Vue twin of a blur test fires `focusOut`.
+- 2026-12-14: A React handler closes over the `rows` of the last render; reading `grid.rows` live in Vue sees a commit's result already. Snapshot what React's closure would hold (post-flush watcher), as the edit move handler does.
 - 2026-12-14: `vue-demi` (pulled in by `@tanstack/vue-pacer`) is denied in `allowBuilds`; its shipped build is already Vue 3. Don't allow its postinstall.
 
 ### Inherited from react-gridwise (each one is a parity trap)

@@ -119,7 +119,7 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `rowDrag` | `boolean` |  | false | Adds a grip to each row for dragging it to a new place (pointer, or Space and the arrow keys on the grip). The grid doesn't move the row: it calls `onRowDrop` and you update `data`. Disabled while sorted or grouped. | prop (same name) | ☐ todo |
 | `onRowDrop` | `(event: RowDropEvent<TData>) => void` |  |  | Called when a dragged row is dropped. Move the row in your data (with tree data, `'inside'` makes it a child). | emit `row-drop` (same args) → `@row-drop` | ☐ todo |
 | `canDropRow` | `BivariantFn<[event: RowDropEvent<TData>], boolean>` |  |  | Return `false` to refuse a drop position. A tree row can never be dropped on itself or its descendants. Default: every drop allowed. | prop (same name) | ☐ todo |
-| `fillHandle` | `boolean` |  | false | Shows a fill handle at the corner of the selected cells: drag it to copy their values into neighbouring cells, like a spreadsheet. `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`. | prop (same name) | ☐ todo |
+| `fillHandle` | `boolean` |  | false | Shows a fill handle at the corner of the selected cells: drag it to copy their values into neighbouring cells, like a spreadsheet. `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`. | prop (same name) | ☑ done (Phase 4.8; `FillHandle` twins, e2e) |
 | `loadMoreThreshold` | `number` |  | 10 | Infinite loading: how many rows before the end the next page is requested. | prop (same name) | ☐ todo |
 | `getRowId` | `(row: TData, index: number) => string` | ✔ |  | Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id. | prop (required) | ☐ todo |
 | `manualSorting` | `boolean` |  |  | Sorting runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | prop (same name) | ☐ todo |
@@ -171,9 +171,9 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `loadingState` | `ReactNode` |  |  | Shown instead of the built-in loading state while the first rows load. | slot `#loading` (prop also accepts `VNodeChild` / `Component`) | ☐ todo |
 | `errorState` | `(error: unknown, retry: () => void) => ReactNode` |  |  | Renders the error state when loading fails. `retry` loads again. | scoped slot `#error="{ error, retry }"` + render-fn prop `(error, retry) => VNodeChild` | ☐ todo |
 | `toolbar` | `(defaultToolbar: ReactNode) => ReactNode` |  |  | Renders the toolbar. Gets the built-in toolbar, so you can wrap it, add to it or replace it. | scoped slot `#toolbar="{ defaultToolbar }"` (`defaultToolbar` is a component: `<component :is="defaultToolbar" />`) + render-fn prop `(defaultToolbar: VNode) => VNodeChild` | ☑ done (Phase 4.5) |
-| `onCellEdit` | `(params: CellEditParams<TData>) => Promise<void> \| void` |  |  | Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and show an error (the Error's message, or the locale's `editSaveFailed`). | function prop `onCellEdit` (bind as `@cell-edit`): its returned Promise is awaited (saving/revert), and presence matters | ☐ todo |
-| `onCellsEdit` | `(edits: CellEditParams<TData>[]) => Promise<void> \| void` |  |  | Called once for a batch: a paste, a range clear, an undo/redo, or a saved row. When omitted, batches call `onCellEdit` once per cell. Rejecting fails the whole batch. | function prop `onCellsEdit` (bind as `@cells-edit`): Promise awaited; presence switches batch vs per-cell | ☐ todo |
-| `editMode` | `'cell' \| 'row'` |  | 'cell' | 'cell' edits one cell at a time; 'row' edits every editable cell of a row together and saves them as one batch. | prop (same name) | ☐ todo |
+| `onCellEdit` | `(params: CellEditParams<TData>) => Promise<void> \| void` |  |  | Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and show an error (the Error's message, or the locale's `editSaveFailed`). | function prop `onCellEdit` (bind as `@cell-edit`): its returned Promise is awaited (saving/revert), and presence matters | ☑ done (function prop, bindable as `@cell-edit`; editing twins) |
+| `onCellsEdit` | `(edits: CellEditParams<TData>[]) => Promise<void> \| void` |  |  | Called once for a batch: a paste, a range clear, an undo/redo, or a saved row. When omitted, batches call `onCellEdit` once per cell. Rejecting fails the whole batch. | function prop `onCellsEdit` (bind as `@cells-edit`): Promise awaited; presence switches batch vs per-cell | ☑ done (function prop, bindable as `@cells-edit`; editing twins) |
+| `editMode` | `'cell' \| 'row'` |  | 'cell' | 'cell' edits one cell at a time; 'row' edits every editable cell of a row together and saves them as one batch. | prop (same name) | ☑ done (`RowEditing` twins) |
 | `renderDetail` | `(row: GridRow<TData>) => ReactNode` |  |  | Renders a detail panel under a row when it's expanded (master-detail). Adds an expand column. Ignored with `treeData`, and turns row grouping off. | scoped slot `#detail="{ row }"` + render-fn prop `(row) => VNodeChild`. Either one turns on the expand column | ☐ todo |
 | `hasDetail` | `BivariantFn<[row: TData], boolean>` |  |  | Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. | prop (same name) | ☐ todo |
 | `detailHeight` | `'auto' \| number` |  | 'auto' | Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. | prop (same name) | ☐ todo |
@@ -215,8 +215,8 @@ React: `forwardRef` + `useImperativeHandle`. Vue: `defineExpose` with the same n
 | `expandAll` | `() => void` | Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only). | exposed, same | ☐ todo |
 | `collapseAll` | `() => void` | Closes every row group, tree parent, or detail panel. | exposed, same | ☐ todo |
 | `setDetailExpanded` | `(rowId: string, expanded: boolean) => void` | Master-detail: opens or closes a row's detail panel. Respects `hasDetail` and `detailExpandMode`. | exposed, same | ☐ todo |
-| `startEditing` | `(rowId: string, columnId: string) => void` | Opens the editor on a cell (cell mode) or on the cell's row (row mode). No-op when the cell isn't editable. | exposed, same | ☐ todo |
-| `stopEditing` | `(options?: { cancel?: boolean }) => void` | Closes the open editor: commits by default, or discards with `{ cancel: true }`. | exposed, same | ☐ todo |
+| `startEditing` | `(rowId: string, columnId: string) => void` | Opens the editor on a cell (cell mode) or on the cell's row (row mode). No-op when the cell isn't editable. | exposed, same | ☑ done (`CellEditing` twins) |
+| `stopEditing` | `(options?: { cancel?: boolean }) => void` | Closes the open editor: commits by default, or discards with `{ cancel: true }`. | exposed, same | ☑ done (`CellEditing` twins) |
 
 ### Column meta (`GridColumnMeta`, on `columnDef.meta`)
 
@@ -238,27 +238,27 @@ React: `forwardRef` + `useImperativeHandle`. Vue: `defineExpose` with the same n
 | `valueFormatter` | `BivariantFn<[value: unknown, row: unknown], string>` |  | Formats the value for display, copy and export. | same | ☐ todo |
 | `exportValue` | `BivariantFn<[value: unknown, row: unknown], ExportCellValue>` |  | Overrides the value written to CSV/Excel. | same | ☑ done (export unit twins; used by `exportData`) |
 | `dataType` | `'text' \| 'number' \| 'date' \| 'boolean'` |  | Marks the value as numeric for default alignment, filters and Excel output. | same | ☐ todo |
-| `editable` | `boolean \| BivariantFn<[row: unknown], boolean>` |  | Lets users edit this column's cells. A function decides per row (it gets the app's source row). Group rows, auto-created tree parents and server group rows are never editable. | same | ☐ todo |
-| `editor` | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| ComponentType<CellEditorProps>` |  | Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date', boolean → 'checkbox', otherwise 'text'). | `ComponentType<CellEditorProps>` → Vue `Component` receiving `CellEditorProps` as props (`onChange`/`onCommit`/`onCancel` can be declared as props **or** emits `change`/`commit`/`cancel`) | ☐ todo |
-| `editorOptions` | `ReadonlyArray<{ label: string; value: unknown }>` |  | Choices for the 'select' editor (also passed to custom editors as `options`). | same | ☐ todo |
-| `validate` | `BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. | same | ☐ todo |
-| `valueParser` | `BivariantFn<[text: string, row: unknown], unknown>` |  | Turns pasted or typed text into the column's value. Default: by editor type (numbers accept `1234.5` and the locale's format). | same | ☐ todo |
+| `editable` | `boolean \| BivariantFn<[row: unknown], boolean>` |  | Lets users edit this column's cells. A function decides per row (it gets the app's source row). Group rows, auto-created tree parents and server group rows are never editable. | same | ☑ done (editing twins) |
+| `editor` | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| ComponentType<CellEditorProps>` |  | Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date', boolean → 'checkbox', otherwise 'text'). | `ComponentType<CellEditorProps>` → Vue `Component` receiving `CellEditorProps` as props (`onChange`/`onCommit`/`onCancel` can be declared as props **or** emits `change`/`commit`/`cancel`) | ☑ done (editing twins; custom component per `CellEditorProps`) |
+| `editorOptions` | `ReadonlyArray<{ label: string; value: unknown }>` |  | Choices for the 'select' editor (also passed to custom editors as `options`). | same | ☑ done (editing twins) |
+| `validate` | `BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. | same | ☑ done (editing twins) |
+| `valueParser` | `BivariantFn<[text: string, row: unknown], unknown>` |  | Turns pasted or typed text into the column's value. Default: by editor type (numbers accept `1234.5` and the locale's format). | same | ☑ done (editing twins) |
 | `aggregation` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` |  | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | ☐ todo |
 
 ### `CellEditorProps` (custom editor contract)
 
 | Prop | Type | Req | Description | Status |
 | --- | --- | --- | --- | --- |
-| `value` | `unknown` | ✔ | The current draft value. | ☐ todo |
-| `row` | `unknown` | ✔ | The app's source row object, without edits applied. | ☐ todo |
-| `columnId` | `string` | ✔ | Id of the column being edited. | ☐ todo |
-| `onChange` | `(value: unknown) => void` | ✔ | Updates the draft value. | ☐ todo |
-| `onCommit` | `(move?: EditMove) => void` | ✔ | Commits the current draft. `move` says where focus goes next, as Enter or Tab would. | ☐ todo |
-| `onCancel` | `() => void` | ✔ | Discards the draft and closes the editor. | ☐ todo |
-| `error` | `string` |  | Validation or save error to show. | ☐ todo |
-| `options` | `ReadonlyArray<{ label: string; value: unknown }>` |  | `meta.editorOptions`, for select-like editors. | ☐ todo |
-| `ariaLabel` | `string` | ✔ | Accessible name for the input, e.g. "Edit Price". Put it on the focusable element. | ☐ todo |
-| `initialText` | `string` |  | Text that started the edit when the user typed a character; the editor should start with it. | ☐ todo |
+| `value` | `unknown` | ✔ | The current draft value. | ☑ done (Phase 4.8; custom editors in `CellEditing`/`EditingReviewFixes` twins) |
+| `row` | `unknown` | ✔ | The app's source row object, without edits applied. | ☑ done (Phase 4.8; custom editors in `CellEditing`/`EditingReviewFixes` twins) |
+| `columnId` | `string` | ✔ | Id of the column being edited. | ☑ done (Phase 4.8; custom editors in `CellEditing`/`EditingReviewFixes` twins) |
+| `onChange` | `(value: unknown) => void` | ✔ | Updates the draft value. | ☑ done (Phase 4.8; custom editors in `CellEditing`/`EditingReviewFixes` twins) |
+| `onCommit` | `(move?: EditMove) => void` | ✔ | Commits the current draft. `move` says where focus goes next, as Enter or Tab would. | ☑ done (Phase 4.8; custom editors in `CellEditing`/`EditingReviewFixes` twins) |
+| `onCancel` | `() => void` | ✔ | Discards the draft and closes the editor. | ☑ done (Phase 4.8; custom editors in `CellEditing`/`EditingReviewFixes` twins) |
+| `error` | `string` |  | Validation or save error to show. | ☑ done (Phase 4.8; custom editors in `CellEditing`/`EditingReviewFixes` twins) |
+| `options` | `ReadonlyArray<{ label: string; value: unknown }>` |  | `meta.editorOptions`, for select-like editors. | ☑ done (Phase 4.8; custom editors in `CellEditing`/`EditingReviewFixes` twins) |
+| `ariaLabel` | `string` | ✔ | Accessible name for the input, e.g. "Edit Price". Put it on the focusable element. | ☑ done (Phase 4.8; custom editors in `CellEditing`/`EditingReviewFixes` twins) |
+| `initialText` | `string` |  | Text that started the edit when the user typed a character; the editor should start with it. | ☑ done (Phase 4.8; custom editors in `CellEditing`/`EditingReviewFixes` twins) |
 
 ### `useDataGrid()` return (`DataGridInstance<TData>`)
 
@@ -408,7 +408,7 @@ Public hooks are `useDataGrid` and `useGridInfiniteQuery`, specified above. The 
 | `useServerGroups` (`features/grouping/useServerGroups.ts`) | Lazy paged server groups, render-driven loading, `JSON.stringify(path)` keys, `serverGroupExpandingFeature` | `useServerGroups` | ◐ ported (Vue `useServerGroups.test.ts`); `ServerGrouping` twins in Phase 4 |
 | `useCellEditing` (`features/editing/useCellEditing.ts`, 768 lines) | Cell/row edit modes, drafts, validate, parse, async save states, paste/clear, edit overlay, undo integration | `useCellEditing` | ◐ ported (Vue `useCellEditing.test.ts`); editing twins in Phase 4 |
 | `useCellRange` (`features/range/useCellRange.ts`) | Click-drag / Shift+click / Shift+arrow ranges, copy | `useCellRange` | ☑ done (pure helpers, twin `clipboard.test.ts`) |
-| `useFillHandle` (`features/fill/useFillHandle.ts`) | Drag fill, Mod+D fill down, one undo step, `source:'fill'` | `useFillHandle` | ☐ todo |
+| `useFillHandle` (`features/fill/useFillHandle.ts`) | Drag fill, Mod+D fill down, one undo step, `source:'fill'` | `useFillHandle` | ☑ done (Phase 4.8; composable, drift-exempt) |
 | `useRowDrag` (`features/rowDrag/useRowDrag.ts`) | Pointer + keyboard row drag, auto-scroll, drop slots, tree "inside", `canDropRow`, announcements | `useRowDrag` | ☐ todo |
 | `useMasterDetail` (`features/detail/useMasterDetail.tsx`) | Expand column, `hasDetail`, single/multiple, detail height, focus in/out of panel | `useMasterDetail` | ☐ todo |
 | `useGridVirtualizer` (`features/virtual/useGridVirtualizer.ts`) | Row + column virtualization, dynamic row height, overscan, `scrollPaddingEnd` from sticky stacks | `useGridVirtualizer` (`@tanstack/vue-virtual`) | ☐ todo |
@@ -436,7 +436,7 @@ Each row is ported from the named React source and verified by the ported tests 
 | Area | Behaviour (as implemented in React) | React source | Status |
 | --- | --- | --- | --- |
 | **Data modes** | Client `data`; server `fetchPage` (infinite); external `dataSource`; tree data; server grouping. `manualSorting`/`manualFiltering` default to true for server data. `loadMoreThreshold` (10); `onScrollEnd` fires once at the end | `core/useDataGrid.ts`, `features/infinite` | ☐ todo |
-| **Pagination** | `pagination` with pager, `pageSizeOptions`, `pageSize` 25 by default with pagination, page index sent to `fetchPage`, dev warning and ignored with `fetchGroups`/`dataSource` | `features/pagination` | ☐ todo |
+| **Pagination** | `pagination` with pager, `pageSizeOptions`, `pageSize` 25 by default with pagination, page index sent to `fetchPage`, dev warning and ignored with `fetchGroups`/`dataSource` | `features/pagination` | ◐ `Pager` bar ported early (4.8, for the `FillHandle` page twin); pagination twins and examples with slice 14 |
 | **Virtualization** | Rows + columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight`, `scrollToRow`, sticky header and pinned stacks | `features/virtual`, `components/Body/VirtualBody.tsx` | ◐ rows, columns, overscan, `scrollToRow`, sticky header (Phase 4.1); pinned stacks with pinned rows (4.13) |
 | **Sorting** | Multi-sort (priority order), `sortable:false`, `onSortChange`, sort indicator | `features/sort` | ☑ ported (`DataGridBehaviour` sorting twins, e2e `grid.spec` sorting) |
 | **Filtering** | Text/number/date/set filters (object values `{kind, op, value}`), floating filter row (debounced), global quick filter (debounced), filter chips, highlight matches, `getFilterOptions` with abort and other columns' filters, set options derived on the client, `null` never matches a number filter | `features/filter` | ☑ done (editors, floating row, chips, server options 4.3; global search 4.5). "Highlight matches" has no code in React at 47b1c58, so nothing to port |
@@ -447,10 +447,10 @@ Each row is ported from the named React source and verified by the ported tests 
 | **Toolbar** | Search, views, undo/redo, density, export, sidebar toggle; `showToolbar`; `toolbar(default)` override | `components/Toolbar` | ☑ done (Phase 4.5) |
 | **Selection** | none/single/multiple, checkbox column rules (`checkboxSelection` unset vs true), `isRowSelectable`, select all across pages (`mode:'all'`), tri-state for tree/groups, `onSelectionChange(state, rows)` | `features/selection`, `features/grouping/groupSelection.ts` | ◐ modes, checkbox column, `isRowSelectable`, across pages, emit done (Phase 4.4); tri-state for tree/groups twins with slices 9–10 |
 | **Cell range & clipboard** | Range by drag, Shift+click, Shift+arrows; copy as TSV (range → selected rows → focused cell); `copyHeaders`; data rows in display order (collapsed groups included) | `features/range` | ☑ done (e2e `copies a cell range as TSV`) |
-| **Editing** | Built-in editors text/number/select/date/checkbox + custom component; `editable` (bool/fn), `validate`, `valueParser` (locale-aware numbers), typing starts edit with `initialText`, F2/Enter, Enter/Shift+Enter/Tab/Shift+Tab moves, Escape cancels, async save with saving/saved/error states and revert on reject, `editSaveFailed`, row mode with batch save, `startEditing`/`stopEditing` | `features/editing` | ☐ todo |
-| **Paste / clear** | Paste TSV from Excel/Sheets at range or focus (validated per value), Delete clears the range, batches through `onCellsEdit` or per-cell `onCellEdit` | `features/editing/pastePlan.ts`, `useCellEditing.ts` | ☐ todo |
-| **Fill handle** | Corner handle drag to fill, Mod+D, `classNames.fillHandle` | `features/fill` | ☐ todo |
-| **Undo/redo** | One timeline for edits and layout changes (sequence counter); toolbar, hotkeys and ref; undo decides "row is gone" from the data source | `features/editing/editHistory.ts`, `useGridConfig.ts` | ◐ layout undo/redo through toolbar, hotkeys and ref (4.7); edits on the same timeline with editing (slice 8) |
+| **Editing** | Built-in editors text/number/select/date/checkbox + custom component; `editable` (bool/fn), `validate`, `valueParser` (locale-aware numbers), typing starts edit with `initialText`, F2/Enter, Enter/Shift+Enter/Tab/Shift+Tab moves, Escape cancels, async save with saving/saved/error states and revert on reject, `editSaveFailed`, row mode with batch save, `startEditing`/`stopEditing` | `features/editing` | ☑ done (Phase 4.8) |
+| **Paste / clear** | Paste TSV from Excel/Sheets at range or focus (validated per value), Delete clears the range, batches through `onCellsEdit` or per-cell `onCellEdit` | `features/editing/pastePlan.ts`, `useCellEditing.ts` | ☑ done (`PasteClear` twins, e2e paste) |
+| **Fill handle** | Corner handle drag to fill, Mod+D, `classNames.fillHandle` | `features/fill` | ☑ done (Phase 4.8) |
+| **Undo/redo** | One timeline for edits and layout changes (sequence counter); toolbar, hotkeys and ref; undo decides "row is gone" from the data source | `features/editing/editHistory.ts`, `useGridConfig.ts` | ☑ done (layout 4.7; edits on the same timeline 4.8, `EditUndo` twins) |
 | **Row grouping & aggregation** | Group panel drop zone (`showGroupPanel`), group from menu or sidebar, `groupDefaultExpanded`, "(Blank)" group, built-in and custom aggregations, footer totals (`showFooterTotals`), off with `treeData`/`renderDetail`, `toggleGroupRow` | `features/grouping` | ☐ todo |
 | **Server grouping** | `fetchGroups` level by level and paged ("load more" rows), group status rows that fetch on mount, last level loads rows through `fetchPage` + `groupKeys`, aggregates from the server | `features/grouping/useServerGroups.ts`, `serverGroups.ts`, `GroupStatusRow.tsx` | ☐ todo |
 | **Tree data** | 3 input styles, filler rows, `defaultExpanded`/`isOpenByDefault`, `excludeChildrenWhenFiltering`, `selectDescendants`, child count, `renderLabel`, aggregates, `treegrid` keyboard (left/right collapse/expand, `aria-level`) | `features/tree` | ☐ todo |
@@ -516,26 +516,26 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 | unit/useInfiniteRows | 23 | tests/unit/useInfiniteRows | ☑ ported |
 | unit/views | 31 | tests/unit/views | ☑ ported |
 | components/ApiRenames | 11 | tests/components/ApiRenames | ◐ 7/11 ported |
-| components/CellEditing | 25 | tests/components/CellEditing | ☐ todo |
+| components/CellEditing | 25 | tests/components/CellEditing | ☑ ported |
 | components/CellMenu | 10 | tests/components/CellMenu | ◐ 9/10 ported |
 | components/ClassNames | 2 | tests/components/ClassNames | ☑ ported |
 | components/DataGrid | 2 | tests/components/DataGrid | ☑ ported |
 | components/DataGridBehaviour | 25 | tests/components/DataGridBehaviour | ☑ ported |
-| components/EditUndo | 11 | tests/components/EditUndo | ☐ todo |
-| components/EditingCore | 19 | tests/components/EditingCore | ☐ todo |
-| components/EditingDataModes | 6 | tests/components/EditingDataModes | ☐ todo |
-| components/EditingReviewFixes | 9 | tests/components/EditingReviewFixes | ☐ todo |
-| components/FillHandle | 18 | tests/components/FillHandle | ☐ todo |
-| components/HeadlessHistory | 3 | tests/components/HeadlessHistory | ◐ 2/3 ported |
+| components/EditUndo | 11 | tests/components/EditUndo | ☑ ported |
+| components/EditingCore | 19 | tests/components/EditingCore | ☑ ported |
+| components/EditingDataModes | 6 | tests/components/EditingDataModes | ☑ ported |
+| components/EditingReviewFixes | 9 | tests/components/EditingReviewFixes | ☑ ported |
+| components/FillHandle | 18 | tests/components/FillHandle | ☑ ported |
+| components/HeadlessHistory | 3 | tests/components/HeadlessHistory | ☑ ported |
 | components/InfiniteCursor | 1 | tests/components/InfiniteCursor | ☐ todo |
 | components/MasterDetail | 26 | tests/components/MasterDetail | ☐ todo |
 | components/NumberDateFilters | 3 | tests/components/NumberDateFilters | ☑ ported |
 | components/Pagination | 25 | tests/components/Pagination | ☐ todo |
-| components/PasteClear | 8 | tests/components/PasteClear | ☐ todo |
+| components/PasteClear | 8 | tests/components/PasteClear | ☑ ported |
 | components/PinnedRows | 7 | tests/components/PinnedRows | ☐ todo |
 | components/ReactQueryAdapter | 1 | tests/components/ReactQueryAdapter | ☐ todo |
 | components/RowDrag | 22 | tests/components/RowDrag | ☐ todo |
-| components/RowEditing | 11 | tests/components/RowEditing | ☐ todo |
+| components/RowEditing | 11 | tests/components/RowEditing | ☑ ported |
 | components/RowGrouping | 21 | tests/components/RowGrouping | ☐ todo |
 | components/ServerGrouping | 36 | tests/components/ServerGrouping | ☐ todo |
 | components/TreeData | 9 | tests/components/TreeData | ☐ todo |
@@ -544,7 +544,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 
 **New Vue-only tests:** `v-model:config` sync, every emit's payload against the React callback args, scoped slot props (`#error`, `#toolbar`, `#detail`, `#tree-label`, `#empty`, `#loading`), `defineExpose` (all 25 methods), function-prop listeners (`@cell-edit` returning a Promise), plugin install + global registration, theme provider inject, listener cleanup on unmount.
 
-**E2E (D19):** `a11y, brand*, cell-menu, editing, fill-handle, grid, grouping, header, install, landing*, master-detail, pagination, pinned-rows, row-drag, tree, visual`. Specs marked * test the docs site; the docs site mirrors React's, so they are ported as-is. Status: `brand` ☑ and `install` ☑ (ported verbatim, names swapped), `grid` ◐ (sorting, column drag ×4, resize, pin, range copy, global search, sidebar hide, export CSV, persist across reload, undo; RTL pin with the i18n page), `cell-menu` ☑, `landing` ☐ (Phase 6 landing page); Vue-only `site.spec.ts` pins the shell (sidebar, drawer, table of contents, live examples, header/footer links, axe).
+**E2E (D19):** `a11y, brand*, cell-menu, editing, fill-handle, grid, grouping, header, install, landing*, master-detail, pagination, pinned-rows, row-drag, tree, visual`. Specs marked * test the docs site; the docs site mirrors React's, so they are ported as-is. Status: `brand` ☑ and `install` ☑ (ported verbatim, names swapped), `grid` ◐ (sorting, column drag ×4, resize, pin, range copy, global search, sidebar hide, export CSV, persist across reload, undo; RTL pin with the i18n page), `cell-menu` ☑, `editing` ☑, `fill-handle` ☑, `landing` ☐ (Phase 6 landing page); Vue-only `site.spec.ts` pins the shell (sidebar, drawer, table of contents, live examples, header/footer links, axe).
 
 **Edge cases and invariants pinned by these tests** (from React's tests and CLAUDE.md lessons):
 - Blank group values form one "(Blank)" group; `null` must not become `"null"`.
@@ -569,7 +569,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 
 ## 8. Playground (one page per React example)
 
-`Alignment, ApiStorage, BasicGrid, CellEditing, CellMenu, CellRange, ControlledConfig, CustomEditor, CustomTheme, DragAndDrop, EmptyLoading, ErrorHandling, Export, ExportAll, FillHandle, Filtering, GroupedColumns, HeaderMenu, Headless, Hotkeys, I18nRtl, InfiniteReactQuery (→ InfiniteVueQuery), InfiniteScroll, KitchenSink, MasterDetail, MasterDetailForm, MasterDetailSingle, MultiSort, Pagination, PerfBench, Persistence, PinnedRows, Pinning, Playground, QuickStart, Resizing, RowDrag, RowEditing, RowGroupingGrid, RowSelection, SavedViews, SelectAcrossPages, ServerFilters, ServerGroupingGrid, ServerPagination, Sidebar, SpreadsheetEditing, Theming, TreeData, TreeDataOrgChart, TreeRowDrag, UrlState, Virtualization`. That's 53 `.vue` pages sharing ported `columns.ts` + `mockApi.ts`. Status: ◐ 26/53 (BasicGrid, QuickStart, MultiSort, Virtualization, EmptyLoading, ErrorHandling, GroupedColumns, Resizing, Pinning, Alignment, DragAndDrop, HeaderMenu, Filtering, ServerFilters, RowSelection, SelectAcrossPages, CellRange, Sidebar, CellMenu, Export, ExportAll, Persistence, SavedViews, ControlledConfig, ApiStorage, UrlState).
+`Alignment, ApiStorage, BasicGrid, CellEditing, CellMenu, CellRange, ControlledConfig, CustomEditor, CustomTheme, DragAndDrop, EmptyLoading, ErrorHandling, Export, ExportAll, FillHandle, Filtering, GroupedColumns, HeaderMenu, Headless, Hotkeys, I18nRtl, InfiniteReactQuery (→ InfiniteVueQuery), InfiniteScroll, KitchenSink, MasterDetail, MasterDetailForm, MasterDetailSingle, MultiSort, Pagination, PerfBench, Persistence, PinnedRows, Pinning, Playground, QuickStart, Resizing, RowDrag, RowEditing, RowGroupingGrid, RowSelection, SavedViews, SelectAcrossPages, ServerFilters, ServerGroupingGrid, ServerPagination, Sidebar, SpreadsheetEditing, Theming, TreeData, TreeDataOrgChart, TreeRowDrag, UrlState, Virtualization`. That's 53 `.vue` pages sharing ported `columns.ts` + `mockApi.ts`. Status: ◐ 31/53 (BasicGrid, QuickStart, MultiSort, Virtualization, EmptyLoading, ErrorHandling, GroupedColumns, Resizing, Pinning, Alignment, DragAndDrop, HeaderMenu, Filtering, ServerFilters, RowSelection, SelectAcrossPages, CellRange, Sidebar, CellMenu, Export, ExportAll, Persistence, SavedViews, ControlledConfig, ApiStorage, UrlState, CellEditing, CustomEditor, RowEditing, SpreadsheetEditing, FillHandle).
 
 ---
 

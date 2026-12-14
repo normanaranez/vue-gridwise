@@ -7,6 +7,7 @@ import CellErrorBoundary from './CellErrorBoundary.vue';
 import { formatValue } from '../../core/format';
 import { isSystemColumn } from '../../core/columns';
 import type { EditingInternal } from '../../features/editing/useCellEditing';
+import CellEditor from '../../features/editing/CellEditor.vue';
 
 const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;
 const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end' } as const;
@@ -27,6 +28,10 @@ const props = defineProps<{
   editorActive?: boolean | undefined;
   editStatus?: 'saving' | 'saved' | undefined;
   editError?: string | undefined;
+  /** This cell shows the fill handle. */
+  fillCorner?: boolean | undefined;
+  /** A fill drag would write into this cell. */
+  fillPreview?: boolean | undefined;
 }>();
 
 const ui = useGridUi();
@@ -53,7 +58,8 @@ const onDoubleClick = () => {
   else edit.start(props.cell.row.id, column.value.id);
 };
 const onMouseEnter = (e: MouseEvent) => {
-  if (ui.grid.table._isSelectingCells) props.cell.getSelectionExtendHandler()(e);
+  if (ui.fill.dragging) ui.fill.over(props.cell.row.id, column.value.id);
+  else if (ui.grid.table._isSelectingCells) props.cell.getSelectionExtendHandler()(e);
 };
 const onContextMenu = (e: MouseEvent) => {
   const params = { row: props.cell.row, columnId: column.value.id, value: value.value, event: e };
@@ -87,9 +93,10 @@ const onRenderError = (error: unknown) => ui.emit('render-error', error, { rowId
     :data-editing="(editing && editor !== 'checkbox') || undefined"
     :data-edit-status="editStatus === 'saving' ? 'saving' : undefined"
     :data-edit-error="editError ? true : undefined"
+    :data-fill="fillPreview || undefined"
     :aria-busy="editStatus === 'saving' || undefined"
     :aria-invalid="editError && !editing ? true : undefined"
-    :class="`dg-cell flex shrink-0 items-center overflow-hidden border-e border-b border-dg-border ${justify[align]} ${ui.classNames.cell ?? ''}`"
+    :class="`dg-cell flex shrink-0 items-center overflow-hidden border-e border-b border-dg-border ${justify[align]}${fillCorner ? ' relative' : ''} ${ui.classNames.cell ?? ''}`"
     :style="{ width: `${width}px`, minHeight: rowHeight === undefined ? undefined : `${rowHeight}px` }"
     @mousedown="onMouseDown"
     @dblclick="onDoubleClick"
@@ -97,7 +104,15 @@ const onRenderError = (error: unknown) => ui.emit('render-error', error, { rowId
     @click="ui.emit('cell-click', { row: cell.row, columnId: column.id, value, event: $event })"
     @contextmenu="onContextMenu"
   >
-    <div :class="`dg-cell-content min-w-0 truncate ${textAlign[align]}`">
+    <CellEditor
+      v-if="editing && editor && editor !== 'checkbox'"
+      :row="cell.row"
+      :column-id="column.id"
+      :meta="info?.meta ?? {}"
+      :editor="editor"
+      :active="!!editorActive"
+    />
+    <div v-else :class="`dg-cell-content min-w-0 truncate ${textAlign[align]}`">
       <input
         v-if="checkbox"
         type="checkbox"
@@ -118,6 +133,14 @@ const onRenderError = (error: unknown) => ui.emit('render-error', error, { rowId
       </CellErrorBoundary>
       <template v-else>{{ formatted }}</template>
     </div>
+    <!-- Mouse only: the keyboard fills with Mod+D. -->
+    <span
+      v-if="fillCorner"
+      aria-hidden="true"
+      data-dg-fill-handle=""
+      :class="`dg-fill-handle absolute end-0 bottom-0 z-10 size-[7px] cursor-crosshair border border-dg-bg bg-dg-accent ${ui.classNames.fillHandle ?? ''}`"
+      @mousedown="ui.fill.start"
+    />
     <span v-if="editError && !editing" class="ms-1 shrink-0 text-dg-danger" role="img" :aria-label="editError" :title="editError">⚠</span>
   </div>
 </template>

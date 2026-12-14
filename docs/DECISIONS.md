@@ -126,3 +126,12 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **Examples use `v-model:config`** where React pairs `config` with `onConfigChange` (`ControlledConfig`); the pages say so.
 - **Recipes and the API pages for config and storage came in now**, ahead of the docs phase, because their examples (`UrlState`, `ControlledConfig`, `ApiStorage`) belong to this slice. Their `PropsTable`s still wait for the docs phase.
 - **Vue-only tests for the Views tab.** React tests views only in `unit/views.test.ts`; `ConfigModel.test.ts` also applies a built-in view and saves and deletes one through the panel.
+
+## Phase 4.8: editing, paste and fill (2026-12-14)
+
+- **`CellEditor` commits on `focusout`**, React's `onBlur` (which React builds on `focusout`). Vue twins of React's `fireEvent.blur` tests fire `focusOut`, since Testing Library Vue's `blur` doesn't also dispatch it.
+- **A `focusout` while the editor unmounts is ignored.** Chrome fires it when the virtualizer removes the focused input on scroll; React's root-level listener never receives events from a removed node, so its draft survives (`editing.spec`). The Vue editor sets a flag in `onBeforeUnmount`.
+- **The edit move handler reads the rows as last rendered**, as React's closure does. Reading `grid.rows` live saw the commit's result (the edited row already filtered out) and sent focus to the first row (`EditingDataModes` twin).
+- **`useFillHandle` is a composable rewrite**, exempt from the byte-for-byte drift check; its state is refs and its document listeners follow a watcher on "dragging".
+- **The `Pager` came in with this slice** because a `FillHandle` twin pages with "Next page". Slice 14 still owns the pagination twins, examples and e2e.
+- **The cell editing pages use `@cell-edit`, `edit-mode` and template refs** where React's show `onCellEdit`, `editMode` and `ref.current`. `AdvancedBadge` came over to the docs' MDX components.

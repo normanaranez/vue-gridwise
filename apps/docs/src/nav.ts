@@ -42,6 +42,8 @@ export const nav: NavSection[] = [
       { slug: 'features/persistence', title: 'Config Persistence', keywords: 'save layout undo redo localStorage' },
       { slug: 'features/saved-views', title: 'Saved Views', keywords: 'views layouts' },
       { slug: 'features/error-handling', title: 'Error Handling', keywords: 'error boundary retry' },
+      { slug: 'advanced/cell-editing', title: 'Cell Editing', advanced: true, keywords: 'edit editors validation paste' },
+      { slug: 'advanced/fill-handle', title: 'Fill Handle', advanced: true, keywords: 'fill down drag copy spreadsheet excel' },
     ],
   },
   {

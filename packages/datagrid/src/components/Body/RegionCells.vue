@@ -23,6 +23,8 @@ const edit = ui.grid.editing as EditingInternal<RowData>;
       :edges="row.getAllCellsByColumnId()[column.id]!.getIsSelected() ? row.getAllCellsByColumnId()[column.id]!.getSelectionEdges() : null"
       :row-height="ui.dynamicRowHeight ? ui.rowHeight : undefined"
       :width="column.getSize()"
+      :fill-corner="ui.fill.corner?.rowId === row.id && ui.fill.corner.columnId === column.id"
+      :fill-preview="ui.fill.dragging && ui.fill.isPreview(row.id, column.id)"
       :editable="edit.hasEditableColumns ? edit.isEditable(row, column.id) : undefined"
       :editing="edit.hasEditableColumns ? edit.hasDraft(row.id, column.id) : undefined"
       :editor-active="edit.hasEditableColumns ? edit.active?.rowId === row.id && edit.active.columnId === column.id : undefined"

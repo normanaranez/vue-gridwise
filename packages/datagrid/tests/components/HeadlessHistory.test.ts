@@ -1,8 +1,8 @@
 import { render } from '@testing-library/vue';
-import { defineComponent } from 'vue';
+import { defineComponent, h, nextTick, ref } from 'vue';
 import { describe, expect, test } from 'vitest';
 import { act } from '../renderHook';
-import { useDataGrid, type DataGridInstance, type GridColumnDef } from '../../src';
+import { DataGrid, useDataGrid, type DataGridInstance, type DataGridRef, type GridColumnDef } from '../../src';
 
 interface Item {
   id: string;
@@ -51,5 +51,20 @@ describe('headless history', () => {
     expect(grid().configApi.peekUndoSeq).toBeUndefined();
     // @ts-expect-error layout-only undo is gone: use grid.history
     expect(grid().configApi.undo).toBeUndefined();
+  });
+});
+
+describe('ref undo state', () => {
+  test('canUndo and canRedo report the timeline', async () => {
+    const api = ref<DataGridRef<Item> | null>(null);
+    render(() => h(DataGrid<Item>, { ref: api, columns, data, getRowId: (r: Item) => r.id, height: 300 } as never));
+    expect(api.value!.canUndo()).toBe(false);
+    act(() => api.value!.setConfig({ density: 'compact' }));
+    await nextTick();
+    expect(api.value!.canUndo()).toBe(true);
+    act(() => api.value!.undo());
+    await nextTick();
+    expect(api.value!.canUndo()).toBe(false);
+    expect(api.value!.canRedo()).toBe(true);
   });
 });

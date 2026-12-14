@@ -1,0 +1,19 @@
+# Fill Handle
+
+With `fillHandle`, the selected cells get a small square in their corner. Drag it down, up or across to copy their values into the neighbouring cells, like in a spreadsheet.
+
+<Example name="FillHandle" />
+
+```vue
+<DataGrid :columns="columns" :data="rows" fill-handle @cells-edit="saveEdits" />
+```
+
+- **One cell** copies its value. **A block** repeats its pattern: two rows `2, 3` dragged down give `2, 3, 2, 3, …`. Numbers don't count up.
+- The fill goes along the direction you dragged further, and the cells it will write are outlined while you drag. Escape cancels.
+- **Keyboard:** `Ctrl+D` (`⌘D` on a Mac) fills the selection down from its first row; on a single cell it copies the cell above. Change or turn it off with `hotkeys.bindings.fillDown`.
+- Only [editable](/advanced/cell-editing) cells change. Values a column can't take (text into a number column, or rejected by `meta.validate`) are skipped, and screen readers hear how many. Copying into another column converts through text, as paste does.
+- A fill is one batch: `onCellsEdit` is called once with `source: 'fill'` (or `onCellEdit` once per cell), and one undo reverts it.
+- Rows hidden by a filter or inside collapsed groups are never written, and group rows are skipped.
+- Style the handle with `classNames.fillHandle`.
+
+The handle needs columns with `meta.editable`, and `cellSelection` (on by default).
