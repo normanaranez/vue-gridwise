@@ -1,0 +1,49 @@
+# Pagination
+
+Add `pagination` to show rows one page at a time, with a pager under the grid, instead of scrolling through them all. Pagination is off by default; without it the grid scrolls (and, with `fetchPage`, loads more as you scroll).
+
+<Example name="Pagination" />
+
+```vue
+<DataGrid :columns="columns" :data="rows" pagination />
+```
+
+The pager has a rows-per-page choice (`pageSizeOptions`, default `[10, 25, 50, 100]`), the rows shown ("51–75 of 500"), the page ("Page 3 of 20") and First, Previous, Next and Last buttons. `pageSize` sets the starting page size (25 with `pagination`).
+
+## Server data
+
+With `fetchPage`, the grid asks for one page at a time and shows only that page. Each request has `pageIndex`, the zero-based page wanted, so an offset-based API can jump to any page:
+
+<Example name="ServerPagination" />
+
+```ts
+const fetchByPage = (params: FetchPageParams) =>
+  api.get('/people', { offset: params.pageIndex * params.pageSize, limit: params.pageSize });
+```
+
+- Return `totalCount` to show the page count and the **Last page** button. Without it the pager shows "Page 3", and **Next** stays enabled while the page has a `nextCursor`.
+- Cursor-based APIs work too when the user steps page by page: `pageParam` is the cursor the page before returned. For a page whose cursor isn't known yet (after **Last page**), `pageParam` is `undefined`.
+- Pagination doesn't apply to server grouping (`fetchGroups`) or `dataSource`; those keep infinite scroll, and a warning in development says so.
+
+## Behaviour
+
+- Sorting, filtering, quick search, grouping or a new page size go back to the first page.
+- If the rows shrink below the current page, the grid shows the last page.
+- A new page scrolls to the top, and keyboard focus moves to the same column on the page's first row.
+- Selection is kept by row id across pages. "Select all", export and copy work on all rows, not only the page.
+- With client grouping or tree data, group rows and opened children count as rows of a page.
+
+## Controlling the page
+
+```vue
+<script setup lang="ts">
+const grid = ref<DataGridRef<Person>>();
+const firstPage = () => grid.value?.setPagination({ pageIndex: 0, pageSize: 50 });
+</script>
+
+<template>
+  <DataGrid ref="grid" pagination @pagination-change="({ pageIndex, pageSize }) => save(pageIndex, pageSize)" />
+</template>
+```
+
+In [headless](/headless) code, `grid.pagination` has the page, the page size, `pageCount`, `rowCount`, `canPreviousPage`, `canNextPage` and `setPagination`; `grid.rows` holds the current page's rows.

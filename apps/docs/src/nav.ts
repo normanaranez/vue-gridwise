@@ -30,6 +30,7 @@ export const nav: NavSection[] = [
       { slug: 'features/filtering', title: 'Filtering', keywords: 'text number date set quick search global' },
       { slug: 'features/row-selection', title: 'Row Selection', keywords: 'checkbox select all pages' },
       { slug: 'features/virtualization', title: 'Virtualization', keywords: 'performance 100k rows columns' },
+      { slug: 'features/pagination', title: 'Pagination', keywords: 'pages pager page size offset' },
       { slug: 'features/tree-data', title: 'Tree Data', keywords: 'hierarchy nested children parent path org chart file system expand' },
       { slug: 'features/grouped-columns', title: 'Grouped Columns', keywords: 'parent sub columns header groups' },
       { slug: 'features/cell-range', title: 'Cell Range & Clipboard', keywords: 'copy excel tsv' },

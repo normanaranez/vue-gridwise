@@ -109,10 +109,10 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `dataSource` | `ExternalDataSource<TData>` |  |  | Rows loaded by an external loader such as React Query. | prop (same name) | ☐ todo |
 | `fetchAllForExport` | `(params: FetchAllParams) => Promise<TData[]>` |  |  | Server data: loads every row matching the current sort and filters for an `'all'` export. Without it, an `'all'` export of server data includes only the loaded rows. | prop (same name) | ☑ done (Phase 4.6; Vue-only `Export.test.ts`) |
 | `getFilterOptions` | `( columnId: string, context: { signal: AbortSignal; columnFilters: FilterItem[]; globalFilter: string }, ) => Promise<string[]> \| string[]` |  |  | Server data: the distinct values a set filter offers for a column. Called when the filter opens. `signal` aborts when it closes; `columnFilters` are the *other* columns' filters (so a user can still re-pick values this column's own filter hides) and `globalFilter` is the quick search. One-argument functions still work. | prop (same name) | ☑ done (twins `getFilterOptions context` and the open-sidebar one) |
-| `pageSize` | `number` |  | 100 (25 with `pagination`) | Rows per `fetchPage` request and groups per `fetchGroups` request; with `pagination`, rows per page. | prop (same name) | ☐ todo |
-| `pagination` | `boolean` |  |  | Shows rows one page at a time, with a pager under the grid, instead of scrolling through them all. Works with `data` and `fetchPage`; ignored (with a development warning) with `fetchGroups` or `dataSource`. | prop (same name) | ☐ todo |
-| `pageSizeOptions` | `number[]` |  | [10, 25, 50, 100] | Page sizes offered in the pager. | prop (same name) | ☐ todo |
-| `onPaginationChange` | `(state: PaginationState) => void` |  |  | Called when the page or the page size changes. | emit `pagination-change` (same args) → `@pagination-change` | ☐ todo |
+| `pageSize` | `number` |  | 100 (25 with `pagination`) | Rows per `fetchPage` request and groups per `fetchGroups` request; with `pagination`, rows per page. | prop (same name) | ☑ done (Phase 4.14; `Pagination` twins, `pagination.spec`) |
+| `pagination` | `boolean` |  |  | Shows rows one page at a time, with a pager under the grid, instead of scrolling through them all. Works with `data` and `fetchPage`; ignored (with a development warning) with `fetchGroups` or `dataSource`. | prop (same name) | ☑ done (Phase 4.14; `Pagination` twins, `pagination.spec`) |
+| `pageSizeOptions` | `number[]` |  | [10, 25, 50, 100] | Page sizes offered in the pager. | prop (same name) | ☑ done (Phase 4.14; `Pagination` twins, `pagination.spec`) |
+| `onPaginationChange` | `(state: PaginationState) => void` |  |  | Called when the page or the page size changes. | emit `pagination-change` (same args) → `@pagination-change` | ☑ done (Phase 4.14; `Pagination` twins, `pagination.spec`) |
 | `pinnedTopRows` | `TData[]` |  |  | Rows kept above the scrolling rows. Rendered with the columns' renderers; not sorted, filtered, paged, selected, edited or exported. | prop (same name) | ☑ done (Phase 4.13; `PinnedRows` twins, `pinned-rows.spec`) |
 | `pinnedBottomRows` | `TData[]` |  |  | Rows kept below the scrolling rows (above the footer totals). Same rules as `pinnedTopRows`. | prop (same name) | ☑ done (Phase 4.13; `PinnedRows` twins, `pinned-rows.spec`) |
 | `cellContextMenu` | `boolean` |  |  | Right-clicking a cell (or the ContextMenu key / Shift+F10 on the focused cell) opens the grid's cell menu. Extend it with `getContextMenuItems` (`kind: 'cell'`). Default false: the browser's menu. | prop (same name) | ☑ done (Phase 4.5; twins in `CellMenu.test.ts`, e2e `cell-menu.spec`) |
@@ -208,7 +208,7 @@ React: `forwardRef` + `useImperativeHandle`. Vue: `defineExpose` with the same n
 | `exportData` | `(options: ExportOptions) => Promise<void>` | Downloads a CSV or Excel file. Resolves when the file is written. | exposed, same | ☑ done (Phase 4.6) |
 | `copySelection` | `() => Promise<string>` | Copies the selected cell range, or else the selected rows, or else the focused cell, as tab-separated text. Resolves with the copied text (empty when there was nothing to copy). | exposed, same | ☐ todo |
 | `autosizeColumns` | `(columnIds?: string[]) => void` | Fits columns to their content. Default: every resizable column. | exposed, same | ☐ todo |
-| `setPagination` | `(next: Partial<PaginationState>) => void` | Pagination: goes to a page and/or changes the page size. | exposed, same | ☐ todo |
+| `setPagination` | `(next: Partial<PaginationState>) => void` | Pagination: goes to a page and/or changes the page size. | exposed, same | ☑ done (Phase 4.14; `Pagination` twins) |
 | `scrollToRow` | `(index: number) => void` | Scrolls so the row at this display index is at the top. | exposed, same | ☐ todo |
 | `refresh` | `() => void` | Server data: reloads the rows from the first page. Does nothing for client data. | exposed, same | ☐ todo |
 | `focus` | `() => void` | Moves keyboard focus to the grid. | exposed, same | ☐ todo |
@@ -268,7 +268,7 @@ Vue: composable `useDataGrid(options)` returns a `shallowReactive` object with t
 | --- | --- | --- | --- |
 | `table` | `ReactTable<GridFeatures, TData>` | The underlying TanStack Table instance. | ◐ ported, Phase 4 twins pending |
 | `rows` | `GridRow<TData>[]` | The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With `pagination`, only the current page's rows. | ◐ ported, Phase 4 twins pending |
-| `pagination` | `GridPaginationApi \| null` | Pagination state and actions, or null without `pagination` (or with `fetchGroups` / `dataSource`). | ◐ ported, Phase 4 twins pending |
+| `pagination` | `GridPaginationApi \| null` | Pagination state and actions, or null without `pagination` (or with `fetchGroups` / `dataSource`). | ☑ done (Phase 4.14; `Pagination` twins) |
 | `config` | `GridConfig` | The current layout. | ◐ ported, Phase 4 twins pending |
 | `configApi` | `GridConfigApi` | Layout state and actions. Undo and redo are in `history`. | ◐ ported, Phase 4 twins pending |
 | `history` | `GridHistory` | Undo and redo for edits and layout changes, on one timeline. | ◐ ported, Phase 4 twins pending |
@@ -353,7 +353,7 @@ Vue: composable `useDataGrid(options)` returns a `shallowReactive` object with t
 | `rowCount` | `number \| undefined` | Rows across all pages, when known. | ◐ ported, Phase 4 twins pending |
 | `canPreviousPage` | `boolean` | Whether there is a page before this one. | ◐ ported, Phase 4 twins pending |
 | `canNextPage` | `boolean` | Whether there is a page after this one. | ◐ ported, Phase 4 twins pending |
-| `setPagination` | `(next: Partial<PaginationState>) => void` | Goes to a page and/or changes the page size. | ◐ ported, Phase 4 twins pending |
+| `setPagination` | `(next: Partial<PaginationState>) => void` | Goes to a page and/or changes the page size. | ☑ done (Phase 4.14; `Pagination` twins) |
 
 ### `HotkeysOptions`
 
@@ -436,7 +436,7 @@ Each row is ported from the named React source and verified by the ported tests 
 | Area | Behaviour (as implemented in React) | React source | Status |
 | --- | --- | --- | --- |
 | **Data modes** | Client `data`; server `fetchPage` (infinite); external `dataSource`; tree data; server grouping. `manualSorting`/`manualFiltering` default to true for server data. `loadMoreThreshold` (10); `onScrollEnd` fires once at the end | `core/useDataGrid.ts`, `features/infinite` | ☐ todo |
-| **Pagination** | `pagination` with pager, `pageSizeOptions`, `pageSize` 25 by default with pagination, page index sent to `fetchPage`, dev warning and ignored with `fetchGroups`/`dataSource` | `features/pagination` | ◐ `Pager` bar ported early (4.8, for the `FillHandle` page twin); pagination twins and examples with slice 14 |
+| **Pagination** | `pagination` with pager, `pageSizeOptions`, `pageSize` 25 by default with pagination, page index sent to `fetchPage`, dev warning and ignored with `fetchGroups`/`dataSource` | `features/pagination` | ☑ done (Phase 4.14; `Pagination` twins, `pagination.spec`) |
 | **Virtualization** | Rows + columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight`, `scrollToRow`, sticky header and pinned stacks | `features/virtual`, `components/Body/VirtualBody.tsx` | ◐ rows, columns, overscan, `scrollToRow`, sticky header (Phase 4.1); pinned stacks with pinned rows (4.13) |
 | **Sorting** | Multi-sort (priority order), `sortable:false`, `onSortChange`, sort indicator | `features/sort` | ☑ ported (`DataGridBehaviour` sorting twins, e2e `grid.spec` sorting) |
 | **Filtering** | Text/number/date/set filters (object values `{kind, op, value}`), floating filter row (debounced), global quick filter (debounced), filter chips, highlight matches, `getFilterOptions` with abort and other columns' filters, set options derived on the client, `null` never matches a number filter | `features/filter` | ☑ done (editors, floating row, chips, server options 4.3; global search 4.5). "Highlight matches" has no code in React at 47b1c58, so nothing to port |
@@ -530,7 +530,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 | components/InfiniteCursor | 1 | tests/components/InfiniteCursor | ☐ todo |
 | components/MasterDetail | 26 | tests/components/MasterDetail | ☑ done (26 + 1 Vue-only slot test) |
 | components/NumberDateFilters | 3 | tests/components/NumberDateFilters | ☑ ported |
-| components/Pagination | 25 | tests/components/Pagination | ☐ todo |
+| components/Pagination | 25 | tests/components/Pagination | ☑ done (25) |
 | components/PasteClear | 8 | tests/components/PasteClear | ☑ ported |
 | components/PinnedRows | 7 | tests/components/PinnedRows | ☑ done (7) |
 | components/ReactQueryAdapter | 1 | tests/components/ReactQueryAdapter | ☐ todo |
@@ -544,7 +544,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 
 **New Vue-only tests:** `v-model:config` sync, every emit's payload against the React callback args, scoped slot props (`#error`, `#toolbar`, `#detail`, `#tree-label`, `#empty`, `#loading`), `defineExpose` (all 25 methods), function-prop listeners (`@cell-edit` returning a Promise), plugin install + global registration, theme provider inject, listener cleanup on unmount.
 
-**E2E (D19):** `a11y, brand*, cell-menu, editing, fill-handle, grid, grouping, header, install, landing*, master-detail, pagination, pinned-rows, row-drag, tree, visual`. Specs marked * test the docs site; the docs site mirrors React's, so they are ported as-is. Status: `brand` ☑ and `install` ☑ (ported verbatim, names swapped), `grid` ◐ (sorting, column drag ×4, resize, pin, range copy, global search, sidebar hide, export CSV, persist across reload, undo; RTL pin with the i18n page), `cell-menu` ☑, `editing` ☑, `fill-handle` ☑, `grouping` ☑, `tree` ☑, `master-detail` ☑, `row-drag` ☑, `pinned-rows` ☑, `landing` ☐ (Phase 6 landing page); Vue-only `site.spec.ts` pins the shell (sidebar, drawer, table of contents, live examples, header/footer links, axe).
+**E2E (D19):** `a11y, brand*, cell-menu, editing, fill-handle, grid, grouping, header, install, landing*, master-detail, pagination, pinned-rows, row-drag, tree, visual`. Specs marked * test the docs site; the docs site mirrors React's, so they are ported as-is. Status: `brand` ☑ and `install` ☑ (ported verbatim, names swapped), `grid` ◐ (sorting, column drag ×4, resize, pin, range copy, global search, sidebar hide, export CSV, persist across reload, undo; RTL pin with the i18n page), `cell-menu` ☑, `editing` ☑, `fill-handle` ☑, `grouping` ☑, `tree` ☑, `master-detail` ☑, `row-drag` ☑, `pinned-rows` ☑, `pagination` ☑, `landing` ☐ (Phase 6 landing page); Vue-only `site.spec.ts` pins the shell (sidebar, drawer, table of contents, live examples, header/footer links, axe).
 
 **Edge cases and invariants pinned by these tests** (from React's tests and CLAUDE.md lessons):
 - Blank group values form one "(Blank)" group; `null` must not become `"null"`.
@@ -569,7 +569,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 
 ## 8. Playground (one page per React example)
 
-`Alignment, ApiStorage, BasicGrid, CellEditing, CellMenu, CellRange, ControlledConfig, CustomEditor, CustomTheme, DragAndDrop, EmptyLoading, ErrorHandling, Export, ExportAll, FillHandle, Filtering, GroupedColumns, HeaderMenu, Headless, Hotkeys, I18nRtl, InfiniteReactQuery (→ InfiniteVueQuery), InfiniteScroll, KitchenSink, MasterDetail, MasterDetailForm, MasterDetailSingle, MultiSort, Pagination, PerfBench, Persistence, PinnedRows, Pinning, Playground, QuickStart, Resizing, RowDrag, RowEditing, RowGroupingGrid, RowSelection, SavedViews, SelectAcrossPages, ServerFilters, ServerGroupingGrid, ServerPagination, Sidebar, SpreadsheetEditing, Theming, TreeData, TreeDataOrgChart, TreeRowDrag, UrlState, Virtualization`. That's 53 `.vue` pages sharing ported `columns.ts` + `mockApi.ts`. Status: ◐ 41/53 (BasicGrid, QuickStart, MultiSort, Virtualization, EmptyLoading, ErrorHandling, GroupedColumns, Resizing, Pinning, Alignment, DragAndDrop, HeaderMenu, Filtering, ServerFilters, RowSelection, SelectAcrossPages, CellRange, Sidebar, CellMenu, Export, ExportAll, Persistence, SavedViews, ControlledConfig, ApiStorage, UrlState, CellEditing, CustomEditor, RowEditing, SpreadsheetEditing, FillHandle, RowGroupingGrid, ServerGroupingGrid, TreeData, TreeDataOrgChart, MasterDetail, MasterDetailForm, MasterDetailSingle, RowDrag, TreeRowDrag, PinnedRows).
+`Alignment, ApiStorage, BasicGrid, CellEditing, CellMenu, CellRange, ControlledConfig, CustomEditor, CustomTheme, DragAndDrop, EmptyLoading, ErrorHandling, Export, ExportAll, FillHandle, Filtering, GroupedColumns, HeaderMenu, Headless, Hotkeys, I18nRtl, InfiniteReactQuery (→ InfiniteVueQuery), InfiniteScroll, KitchenSink, MasterDetail, MasterDetailForm, MasterDetailSingle, MultiSort, Pagination, PerfBench, Persistence, PinnedRows, Pinning, Playground, QuickStart, Resizing, RowDrag, RowEditing, RowGroupingGrid, RowSelection, SavedViews, SelectAcrossPages, ServerFilters, ServerGroupingGrid, ServerPagination, Sidebar, SpreadsheetEditing, Theming, TreeData, TreeDataOrgChart, TreeRowDrag, UrlState, Virtualization`. That's 53 `.vue` pages sharing ported `columns.ts` + `mockApi.ts`. Status: ◐ 43/53 (BasicGrid, QuickStart, MultiSort, Virtualization, EmptyLoading, ErrorHandling, GroupedColumns, Resizing, Pinning, Alignment, DragAndDrop, HeaderMenu, Filtering, ServerFilters, RowSelection, SelectAcrossPages, CellRange, Sidebar, CellMenu, Export, ExportAll, Persistence, SavedViews, ControlledConfig, ApiStorage, UrlState, CellEditing, CustomEditor, RowEditing, SpreadsheetEditing, FillHandle, RowGroupingGrid, ServerGroupingGrid, TreeData, TreeDataOrgChart, MasterDetail, MasterDetailForm, MasterDetailSingle, RowDrag, TreeRowDrag, PinnedRows, Pagination, ServerPagination).
 
 ---
 
