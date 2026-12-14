@@ -1,0 +1,22 @@
+# Pinned Rows
+
+`pinnedTopRows` and `pinnedBottomRows` keep rows in view while the others scroll: a "your row" highlight at the top, a totals row at the bottom, or anything else you want always visible.
+
+<Example name="PinnedRows" />
+
+```vue
+<DataGrid
+  :columns="columns"
+  :data="people"
+  :pinned-top-rows="[me]"
+  :pinned-bottom-rows="[totals]"
+/>
+```
+
+- Pinned rows use the same columns: custom `cell` renderers, `meta.valueFormatter`, alignment, column pinning and horizontal scrolling all apply.
+- They are your data, not part of the grid's rows: they aren't sorted, filtered, paged, selected, edited, exported or copied, and they don't count in the row total. Compute their values yourself from your data.
+- Top rows sit right under the header; bottom rows sit above the [footer totals](/advanced/row-grouping) (`showFooterTotals`).
+- Screen readers read them as rows of the grid. Arrow keys move only through the data rows.
+- Style them with `classNames.pinnedRow`.
+
+For totals from the grid's own aggregation, use `showFooterTotals` with `meta.aggregation` instead.

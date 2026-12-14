@@ -38,6 +38,7 @@ export const nav: NavSection[] = [
       { slug: 'features/drag-and-drop', title: 'Drag & Drop', keywords: 'reorder move columns dnd' },
       { slug: 'features/resizing', title: 'Resizing', keywords: 'autosize width' },
       { slug: 'features/pinning', title: 'Pinning', keywords: 'freeze sticky columns' },
+      { slug: 'features/pinned-rows', title: 'Pinned Rows', keywords: 'sticky frozen top bottom totals row' },
       { slug: 'features/row-drag', title: 'Row Drag', keywords: 'drag drop reorder move rows priority tree re-parent' },
       { slug: 'features/alignment', title: 'Alignment', keywords: 'left center right' },
       { slug: 'features/sidebar', title: 'Columns Sidebar', keywords: 'tool panel visibility' },

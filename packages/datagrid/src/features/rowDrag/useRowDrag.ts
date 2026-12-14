@@ -48,8 +48,9 @@ const DRAG_THRESHOLD = 4;
 const EDGE = 40;
 
 export function useRowDrag<TData extends RowData>(options: MaybeRefOrGetter<UseRowDragArgs<TData>>): RowDragUi<TData> {
-  // Read per use: an event handler sees the props of now, as React's `latest` ref does.
-  const a = () => toValue(options);
+  // Current in every handler, as React's `latest` ref is, and cached: per-row loops call it once per row.
+  const args = computed(() => toValue(options));
+  const a = () => args.value;
   const state = shallowRef<RowDragState | null>(null);
   let keyboard: { slots: DropTarget[]; index: number; start: number } | null = null;
   let pointer: { rowId: string; x: number; y: number; started: boolean; lastX: number; lastY: number } | null = null;

@@ -57,6 +57,7 @@ import { useFillHandle } from './features/fill/useFillHandle';
 import Pager from './features/pagination/Pager.vue';
 import GroupPanel, { GROUP_PANEL_ID } from './features/grouping/GroupPanel.vue';
 import FooterTotals from './features/grouping/FooterTotals.vue';
+import PinnedRows from './features/pinnedRows/PinnedRows.vue';
 import { provideGridUi, type DataGridComponentProps, type GridUiContextValue } from './components/GridContext';
 import type { ColumnLayout } from './components/layout';
 import Header from './components/Header/Header.vue';
@@ -1092,7 +1093,12 @@ const onScrollFocus = (e: FocusEvent) => {
         style="overflow-anchor: none"
         @focus="onScrollFocus"
       >
-        <Header />
+        <!-- One sticky block, so the pinned rows sit right under the header whatever its height. -->
+        <div v-if="pinnedTopCount" data-dg-sticky="top" class="sticky top-0 z-30">
+          <Header />
+          <PinnedRows side="top" :row-index-start="headerRowCount + 1" />
+        </div>
+        <Header v-else />
         <template v-if="isInitialLoading">
           <Loading v-if="loadingContent">
             <component :is="slots.loading" v-if="slots.loading" />
@@ -1120,7 +1126,11 @@ const onScrollFocus = (e: FocusEvent) => {
         </Empty>
         <VirtualBody v-else :threshold="props.loadMoreThreshold" />
         <ErrorState v-if="grid.data.status === 'error' && grid.rows.length > 0" :error="grid.data.error" :retry="grid.data.retry" :render="errorRender" />
-        <FooterTotals v-if="props.showFooterTotals" />
+        <div v-if="pinnedBottomCount" data-dg-sticky="bottom" class="sticky bottom-0 z-20">
+          <PinnedRows side="bottom" :row-index-start="headerRowCount + pinnedTopCount + dataRowCount + 1" />
+          <FooterTotals v-if="props.showFooterTotals" />
+        </div>
+        <FooterTotals v-else-if="props.showFooterTotals" />
       </div>
       <ColumnsSidebar v-if="showSidebar && !sidebarLeft" :options="props.sidebar ?? {}" />
     </div>
