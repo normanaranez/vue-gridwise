@@ -1,8 +1,8 @@
-import { render, waitFor } from '@testing-library/vue';
-import { defineComponent } from 'vue';
+import { fireEvent, render, screen, waitFor } from '@testing-library/vue';
+import { defineComponent, h } from 'vue';
 import { describe, expect, test, vi } from 'vitest';
 import { act } from '../renderHook';
-import { useDataGrid, type DataGridInstance, type GridColumnDef, type UseDataGridOptions } from '../../src';
+import { DataGrid, useDataGrid, type DataGridInstance, type GridColumnDef, type UseDataGridOptions } from '../../src';
 
 interface Item {
   id: string;
@@ -50,5 +50,63 @@ describe('column events use the onXChange names', () => {
     const grid = renderHeadless({ onColumnSizingChange });
     act(() => grid().table.setColumnSizing({ a: 222 }));
     await waitFor(() => expect(onColumnSizingChange).toHaveBeenCalledWith(expect.objectContaining({ a: 222 })));
+  });
+});
+
+describe('getFilterOptions context', () => {
+  test("gets an abort signal and the other columns' filters; closing the filter aborts the request", async () => {
+    const seen: { signal?: AbortSignal; columnFilters?: unknown; globalFilter?: string } = {};
+    const getFilterOptions = vi.fn((_id: string, ctx: { signal: AbortSignal; columnFilters: unknown; globalFilter: string }) => {
+      Object.assign(seen, ctx);
+      return new Promise<string[]>(() => undefined);
+    });
+    const setColumns: GridColumnDef<Item>[] = [
+      { accessorKey: 'a', header: 'A', meta: { filterType: 'set' } },
+      { accessorKey: 'b', header: 'B' },
+    ];
+    const bFilter = { id: 'b', value: { kind: 'text' as const, op: 'contains' as const, value: 'B' } };
+    const aFilter = { id: 'a', value: { kind: 'set' as const, values: ['A1'] } };
+    render(
+      h(DataGrid<Item>, {
+        columns: setColumns,
+        fetchPage: async () => ({ rows: data }),
+        getRowId: (r: Item) => r.id,
+        getFilterOptions,
+        initialConfig: { columnFilters: [aFilter, bFilter], globalFilter: 'x' },
+      }),
+    );
+    await fireEvent.click(await screen.findByRole('button', { name: 'Filter A' }));
+    await waitFor(() => expect(getFilterOptions).toHaveBeenCalledTimes(1));
+    expect(getFilterOptions.mock.calls[0]![0]).toBe('a');
+    expect(seen.columnFilters).toEqual([bFilter]);
+    expect(seen.globalFilter).toBe('x');
+    expect(seen.signal?.aborted).toBe(false);
+    await fireEvent.click(screen.getByRole('button', { name: 'Filter A' }));
+    await waitFor(() => expect(seen.signal?.aborted).toBe(true));
+  });
+});
+
+// Vue-only: React's ColumnFilter memoises the loader on a context key, so only a change to the other filters or the
+// search asks the server again; a Vue computed would also rebuild it when an unrelated config change re-creates them.
+describe('getFilterOptions is not asked again for unrelated changes', () => {
+  test('sorting while a set filter is open keeps the loaded options', async () => {
+    const getFilterOptions = vi.fn(() => ['A1', 'A2']);
+    render(
+      h(DataGrid<Item>, {
+        columns: [
+          { accessorKey: 'a', header: 'A', meta: { filterType: 'set' } },
+          { accessorKey: 'b', header: 'B' },
+        ],
+        // Keeps its rows while it refetches (React Query's placeholderData), so the row count never changes.
+        dataSource: { rows: data, hasNextPage: false, isFetching: false, isLoading: false, error: null, fetchNextPage: () => undefined, retry: () => undefined },
+        getRowId: (r: Item) => r.id,
+        getFilterOptions,
+      }),
+    );
+    await fireEvent.click(await screen.findByRole('button', { name: 'Filter A' }));
+    await waitFor(() => expect(getFilterOptions).toHaveBeenCalledTimes(1));
+    await fireEvent.click(screen.getByRole('columnheader', { name: /^B/ }));
+    await waitFor(() => expect(screen.getByRole('columnheader', { name: /^B/ })).toHaveAttribute('aria-sort', 'ascending'));
+    expect(getFilterOptions).toHaveBeenCalledTimes(1);
   });
 });

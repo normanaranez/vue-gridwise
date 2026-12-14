@@ -95,3 +95,9 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **Popovers teleport into the grid's portal element, not `body`.** React portals menus into a node inside the grid root so the theme's CSS variables apply; `Popover.vue` does the same with `<Teleport :to="container">`. The CLAUDE.md line "Portals are `<Teleport to=\"body\">`" means portals to outside the grid; menus stay inside it.
 - **The header's filter button and popover land with the column filter (Phase 4.3).** Slice 2 builds the menu, resize and drag; rendering the filter button before `ColumnFilter` exists would open an empty dialog. The header menu's "Filter" item already opens it through `filterOpenFor`.
 - **Size budget: 125 → 143 kB** for the full grid, as planned under Budgets, now that the dnd code ships (130.11 kB at this slice).
+
+## Phase 4.3: filters (2026-12-14)
+
+- **The global search box lands with the toolbar (Phase 4.5).** React renders `GlobalSearch` only inside `Toolbar`, so its five `global search` twins and the `grid.spec` search e2e move there too; nothing else in the grid shows it.
+- **Set-filter options rebuild only when React's would.** React memoises the options (or the server loader) on the other filters and the search as a string key, plus the row count. `ColumnFilter.vue` watches those same keys; a `computed` would also rebuild when an unrelated config change (a sort) re-creates the filter list, and ask the server again. Pinned by a Vue-only test in `ApiRenames.test.ts`.
+- **Filter editors emit `change`** (React passes `onChange`). Internal components only.

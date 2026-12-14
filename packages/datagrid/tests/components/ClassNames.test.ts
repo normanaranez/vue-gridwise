@@ -16,3 +16,11 @@ test('classNames.menu styles the grid menus', async () => {
   const menu = await screen.findByRole('menu');
   expect(menu.closest('.my-menu')).not.toBeNull();
 });
+
+test('classNames.filterCell styles each floating filter cell (filterRow still works until 1.0)', () => {
+  const { unmount } = render(
+    h(DataGrid<Item>, { columns, data: [{ id: 'a', name: 'Ada' }], getRowId: (r: Item) => r.id, height: 300, floatingFilters: true, classNames: { filterCell: 'my-filter' } }),
+  );
+  expect(document.querySelector('.my-filter')).not.toBeNull();
+  unmount();
+});

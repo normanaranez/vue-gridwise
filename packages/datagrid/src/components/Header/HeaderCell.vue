@@ -17,6 +17,8 @@ import { closestCenter } from '@dnd-kit/collision';
 import type { GridHeader } from '../../types';
 import { useGridUi } from '../GridContext';
 import HeaderMenu from './HeaderMenu.vue';
+import Popover from '../Menu/Popover.vue';
+import ColumnFilter from '../../features/filter/ColumnFilter.vue';
 import ResizeHandle from '../../features/resize/ResizeHandle.vue';
 import SortIndicator from '../../features/sort/SortIndicator.vue';
 import { SORTABLE_PLUGINS, acceptsSibling } from '../../features/dnd/HeaderDndContext.vue';
@@ -46,6 +48,7 @@ const headerAlign = computed(() => ui.grid.actions.getAlign(id.value).headerAlig
 const label = computed(() => ui.grid.getLabel(id.value));
 const el = ref<HTMLElement | null>(null);
 const menuRef = ref<HTMLButtonElement | null>(null);
+const filterRef = ref<HTMLButtonElement | null>(null);
 const menuOpen = ref(false);
 const filterOpen = computed(() => ui.filterOpenFor === id.value);
 
@@ -129,10 +132,25 @@ const autosizeLeaves = () => ui.autosize(props.header.getLeafHeaders().map((h) =
       <IconFilter fill="currentColor" :width="12" :height="12" />
     </span>
     <span
-      v-if="!isSystem"
+      v-if="canFilter || !isSystem"
       :class="`absolute inset-y-0 end-1.5 flex items-center gap-0.5 bg-dg-header ps-1 opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 ${menuOpen || filterOpen ? 'opacity-100' : ''}`"
     >
       <button
+        v-if="canFilter"
+        ref="filterRef"
+        type="button"
+        :aria-label="`${ui.grid.locale.filter} ${label}`"
+        aria-haspopup="dialog"
+        :aria-expanded="filterOpen"
+        :class="`rounded p-0.5 hover:bg-dg-hover ${filtered ? 'text-dg-accent' : 'text-dg-muted'}`"
+        @pointerdown.stop
+        @keydown.stop
+        @click.stop="ui.setFilterOpenFor(filterOpen ? null : id)"
+      >
+        <IconFilter :fill="filtered ? 'currentColor' : 'none'" />
+      </button>
+      <button
+        v-if="!isSystem"
         ref="menuRef"
         type="button"
         :aria-label="ui.grid.locale.columnMenu(label)"
@@ -152,6 +170,16 @@ const autosizeLeaves = () => ui.autosize(props.header.getLeafHeaders().map((h) =
       :label="ui.grid.locale.resizeColumn(label)"
       @autosize="autosizeLeaves"
     />
+    <Popover
+      v-if="filterOpen"
+      open
+      :anchor="filterRef"
+      :container="ui.portal"
+      :label="`${ui.grid.locale.filter} ${label}`"
+      @close="ui.setFilterOpenFor(null)"
+    >
+      <ColumnFilter :column="column" />
+    </Popover>
     <HeaderMenu v-if="menuOpen" :column="column" :is-group="isGroup" :anchor="menuRef" open @close="menuOpen = false" />
   </div>
 </template>

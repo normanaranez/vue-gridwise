@@ -108,7 +108,7 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `fetchPage` | `FetchPage<TData>` |  |  | Server-side infinite loading. | prop (same name) | ☐ todo |
 | `dataSource` | `ExternalDataSource<TData>` |  |  | Rows loaded by an external loader such as React Query. | prop (same name) | ☐ todo |
 | `fetchAllForExport` | `(params: FetchAllParams) => Promise<TData[]>` |  |  | Server data: loads every row matching the current sort and filters for an `'all'` export. Without it, an `'all'` export of server data includes only the loaded rows. | prop (same name) | ☐ todo |
-| `getFilterOptions` | `( columnId: string, context: { signal: AbortSignal; columnFilters: FilterItem[]; globalFilter: string }, ) => Promise<string[]> \| string[]` |  |  | Server data: the distinct values a set filter offers for a column. Called when the filter opens. `signal` aborts when it closes; `columnFilters` are the *other* columns' filters (so a user can still re-pick values this column's own filter hides) and `globalFilter` is the quick search. One-argument functions still work. | prop (same name) | ☐ todo |
+| `getFilterOptions` | `( columnId: string, context: { signal: AbortSignal; columnFilters: FilterItem[]; globalFilter: string }, ) => Promise<string[]> \| string[]` |  |  | Server data: the distinct values a set filter offers for a column. Called when the filter opens. `signal` aborts when it closes; `columnFilters` are the *other* columns' filters (so a user can still re-pick values this column's own filter hides) and `globalFilter` is the quick search. One-argument functions still work. | prop (same name) | ☑ done (twin `getFilterOptions context`; the open-sidebar twin with slice 5) |
 | `pageSize` | `number` |  | 100 (25 with `pagination`) | Rows per `fetchPage` request and groups per `fetchGroups` request; with `pagination`, rows per page. | prop (same name) | ☐ todo |
 | `pagination` | `boolean` |  |  | Shows rows one page at a time, with a pager under the grid, instead of scrolling through them all. Works with `data` and `fetchPage`; ignored (with a development warning) with `fetchGroups` or `dataSource`. | prop (same name) | ☐ todo |
 | `pageSizeOptions` | `number[]` |  | [10, 25, 50, 100] | Page sizes offered in the pager. | prop (same name) | ☐ todo |
@@ -135,7 +135,7 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `isRowSelectable` | `(row: TData) => boolean` |  |  | Return `false` for rows the user can't select; their checkbox is disabled. Default: every row. | prop (same name) | ☐ todo |
 | `cellSelection` | `boolean` |  | true | Cell range selection (click and drag, Shift+click, Shift+arrows) and copying it. | prop (same name) | ☐ todo |
 | `copyHeaders` | `boolean` |  | false | Copying cells or rows puts the column headers on the first line. | prop (same name) | ☐ todo |
-| `floatingFilters` | `boolean` |  | false | Shows a row of filters under the column headers. | prop (same name) | ☐ todo |
+| `floatingFilters` | `boolean` |  | false | Shows a row of filters under the column headers. | prop (same name) | ☑ done (twin `classNames.filterCell`) |
 | `showToolbar` | `boolean` |  | true | Shows the toolbar above the grid (search, views, undo/redo, density, export and the sidebar toggle). | prop (same name) | ☐ todo |
 | `theme` | `ThemeInput` |  |  | Theme overrides for this grid. Takes precedence over a surrounding `ThemeProvider`. | prop (same name) | ☐ todo |
 | `colorMode` | `ColorMode` |  |  | Light or dark colors. Default: the surrounding `ThemeProvider`'s mode, otherwise `'light'`. | prop (same name) | ☐ todo |
@@ -157,7 +157,7 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `onCellClick` | `(params: CellEventParams<TData>) => void` |  |  | Called when a cell is clicked. | emit `cell-click` (same args) → `@cell-click` | ☐ todo |
 | `onCellContextMenu` | `(params: CellEventParams<TData>) => void` |  |  | Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. | function prop `onCellContextMenu` (bind as `@cell-context-menu`): presence suppresses the browser menu, so it must be a declared prop, not an emit | ☐ todo |
 | `onSortChange` | `(sorting: SortItem[]) => void` |  |  | Called when the sorting changes, with the sorted columns in priority order. | emit `sort-change` (same args) → `@sort-change` | ☐ todo |
-| `onFilterChange` | `(filters: FilterItem[], globalFilter: string) => void` |  |  | Called when a column filter or the quick search changes, with all column filters and the search text. | emit `filter-change` (same args) → `@filter-change` | ☐ todo |
+| `onFilterChange` | `(filters: FilterItem[], globalFilter: string) => void` |  |  | Called when a column filter or the quick search changes, with all column filters and the search text. | emit `filter-change` (same args) → `@filter-change` | ◐ column filters done (Phase 4.3); the toolbar search with slice 5 |
 | `onColumnOrderChange` | `(columnOrder: string[], meta: { columnId: string }) => void` |  |  | Called after a column is moved, with the new order of every leaf column id. | emit `column-order-change` (same args) → `@column-order-change` | ☐ todo |
 | `onColumnSizingChange` | `(columnSizing: Record<string, number>) => void` |  |  | Called (debounced) after columns are resized, with every column's width. | emit `column-sizing-change` (same args) → `@column-sizing-change` | ☐ todo |
 | `onColumnPinningChange` | `( columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide \| false }, ) => void` |  |  | Called after a column is pinned or unpinned, with the whole pinning and what changed. | emit `column-pinning-change` (same args) → `@column-pinning-change` | ☑ done (twin `ApiRenames`) |
@@ -229,9 +229,9 @@ React: `forwardRef` + `useImperativeHandle`. Vue: `defineExpose` with the same n
 | `movable` | `boolean` | true | Set to `false` to stop users dragging the column to a new position. Others can still be dropped next to it; use `lockPosition` to prevent that too. | same | ☑ done (e2e `grid.spec`) |
 | `resizable` | `boolean` | true | Set to `false` to stop users resizing or autosizing the column. | same | ☐ todo |
 | `sortable` | `boolean` | true | Set to `false` to stop users sorting by the column. | same | ☐ todo |
-| `filterable` | `boolean` | true | Set to `false` to hide the column's filter. | same | ☐ todo |
-| `filterType` | `FilterType` |  | Which filter the column shows. Default: `'number'` or `'date'` from `dataType`, otherwise `'text'`. | same | ☐ todo |
-| `filterOptions` | `ReadonlyArray<string>` |  | Static options for the set filter. Client grids derive them from data when omitted. | same | ☐ todo |
+| `filterable` | `boolean` | true | Set to `false` to hide the column's filter. | same | ☑ done |
+| `filterType` | `FilterType` |  | Which filter the column shows. Default: `'number'` or `'date'` from `dataType`, otherwise `'text'`. | same | ☑ done (twins `NumberDateFilters`) |
+| `filterOptions` | `ReadonlyArray<string>` |  | Static options for the set filter. Client grids derive them from data when omitted. | same | ☑ done |
 | `hideable` | `boolean` | true | Set to `false` to stop users hiding the column. | same | ☐ todo |
 | `lockPosition` | `boolean` |  | Keeps the column at its position: it cannot be dragged and others cannot be dropped past it. | same | ☑ done (e2e `locked column cannot be moved or passed`) |
 | `exportable` | `boolean` | true | Set to `false` to leave the column out of CSV/Excel exports and copied rows. | same | ☐ todo |
@@ -439,7 +439,7 @@ Each row is ported from the named React source and verified by the ported tests 
 | **Pagination** | `pagination` with pager, `pageSizeOptions`, `pageSize` 25 by default with pagination, page index sent to `fetchPage`, dev warning and ignored with `fetchGroups`/`dataSource` | `features/pagination` | ☐ todo |
 | **Virtualization** | Rows + columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight`, `scrollToRow`, sticky header and pinned stacks | `features/virtual`, `components/Body/VirtualBody.tsx` | ◐ rows, columns, overscan, `scrollToRow`, sticky header (Phase 4.1); pinned stacks with pinned rows (4.13) |
 | **Sorting** | Multi-sort (priority order), `sortable:false`, `onSortChange`, sort indicator | `features/sort` | ☑ ported (`DataGridBehaviour` sorting twins, e2e `grid.spec` sorting) |
-| **Filtering** | Text/number/date/set filters (object values `{kind, op, value}`), floating filter row (debounced), global quick filter (debounced), filter chips, highlight matches, `getFilterOptions` with abort and other columns' filters, set options derived on the client, `null` never matches a number filter | `features/filter` | ☐ todo |
+| **Filtering** | Text/number/date/set filters (object values `{kind, op, value}`), floating filter row (debounced), global quick filter (debounced), filter chips, highlight matches, `getFilterOptions` with abort and other columns' filters, set options derived on the client, `null` never matches a number filter | `features/filter` | ◐ filter editors, floating filter row, chips and server options done (Phase 4.3); the toolbar's global search with slice 5 |
 | **Columns** | Header groups (nested `columns`), drag reorder with `movable`/`lockPosition`/same-parent rule, resize + debounced `onColumnSizingChange`, autosize, pin left/right (`pinnable`) + cycle, show/hide (`hideable`), per-column cell and header alignment, `defaultColumn`, system columns (`__` ids, `dg-tree`) | `core/columnTree.ts`, `core/columns.ts`, `features/dnd`, `features/resize` | ◐ drag reorder (same-parent rule, `movable`, `lockPosition`), resize, autosize, pin and alignment done (Phase 4.2); show/hide UI with the sidebar |
 | **Header menu** | Sort/pin/align/hide/group/autosize/reset items, `getContextMenuItems` (`kind:'header'`), keyboard-operable menu with `menuitem`/`menuitemcheckbox` | `components/Header/HeaderMenu.tsx`, `components/Menu` | ☑ done (`HeaderMenu.vue`, `Menu/Menu.vue`, `Menu/Popover.vue`; the filter item opens the filter popover from Phase 4.3) |
 | **Cell menu** | `cellContextMenu`: right-click, ContextMenu key or Shift+F10; `getContextMenuItems` (`kind:'cell'`) | `features/menu/CellMenu.tsx` | ☐ todo |
@@ -518,9 +518,9 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 | components/ApiRenames | 11 | tests/components/ApiRenames | ◐ 3/11 ported |
 | components/CellEditing | 25 | tests/components/CellEditing | ☐ todo |
 | components/CellMenu | 10 | tests/components/CellMenu | ☐ todo |
-| components/ClassNames | 2 | tests/components/ClassNames | ◐ 1/2 ported |
+| components/ClassNames | 2 | tests/components/ClassNames | ☑ ported |
 | components/DataGrid | 2 | tests/components/DataGrid | ☑ ported |
-| components/DataGridBehaviour | 25 | tests/components/DataGridBehaviour | ◐ 18/25 ported |
+| components/DataGridBehaviour | 25 | tests/components/DataGridBehaviour | ◐ 19/25 ported |
 | components/EditUndo | 11 | tests/components/EditUndo | ☐ todo |
 | components/EditingCore | 19 | tests/components/EditingCore | ☐ todo |
 | components/EditingDataModes | 6 | tests/components/EditingDataModes | ☐ todo |
@@ -529,7 +529,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 | components/HeadlessHistory | 3 | tests/components/HeadlessHistory | ◐ 2/3 ported |
 | components/InfiniteCursor | 1 | tests/components/InfiniteCursor | ☐ todo |
 | components/MasterDetail | 26 | tests/components/MasterDetail | ☐ todo |
-| components/NumberDateFilters | 3 | tests/components/NumberDateFilters | ☐ todo |
+| components/NumberDateFilters | 3 | tests/components/NumberDateFilters | ☑ ported |
 | components/Pagination | 25 | tests/components/Pagination | ☐ todo |
 | components/PasteClear | 8 | tests/components/PasteClear | ☐ todo |
 | components/PinnedRows | 7 | tests/components/PinnedRows | ☐ todo |
@@ -569,7 +569,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 
 ## 8. Playground (one page per React example)
 
-`Alignment, ApiStorage, BasicGrid, CellEditing, CellMenu, CellRange, ControlledConfig, CustomEditor, CustomTheme, DragAndDrop, EmptyLoading, ErrorHandling, Export, ExportAll, FillHandle, Filtering, GroupedColumns, HeaderMenu, Headless, Hotkeys, I18nRtl, InfiniteReactQuery (→ InfiniteVueQuery), InfiniteScroll, KitchenSink, MasterDetail, MasterDetailForm, MasterDetailSingle, MultiSort, Pagination, PerfBench, Persistence, PinnedRows, Pinning, Playground, QuickStart, Resizing, RowDrag, RowEditing, RowGroupingGrid, RowSelection, SavedViews, SelectAcrossPages, ServerFilters, ServerGroupingGrid, ServerPagination, Sidebar, SpreadsheetEditing, Theming, TreeData, TreeDataOrgChart, TreeRowDrag, UrlState, Virtualization`. That's 53 `.vue` pages sharing ported `columns.ts` + `mockApi.ts`. Status: ◐ 12/53 (BasicGrid, QuickStart, MultiSort, Virtualization, EmptyLoading, ErrorHandling, GroupedColumns, Resizing, Pinning, Alignment, DragAndDrop, HeaderMenu).
+`Alignment, ApiStorage, BasicGrid, CellEditing, CellMenu, CellRange, ControlledConfig, CustomEditor, CustomTheme, DragAndDrop, EmptyLoading, ErrorHandling, Export, ExportAll, FillHandle, Filtering, GroupedColumns, HeaderMenu, Headless, Hotkeys, I18nRtl, InfiniteReactQuery (→ InfiniteVueQuery), InfiniteScroll, KitchenSink, MasterDetail, MasterDetailForm, MasterDetailSingle, MultiSort, Pagination, PerfBench, Persistence, PinnedRows, Pinning, Playground, QuickStart, Resizing, RowDrag, RowEditing, RowGroupingGrid, RowSelection, SavedViews, SelectAcrossPages, ServerFilters, ServerGroupingGrid, ServerPagination, Sidebar, SpreadsheetEditing, Theming, TreeData, TreeDataOrgChart, TreeRowDrag, UrlState, Virtualization`. That's 53 `.vue` pages sharing ported `columns.ts` + `mockApi.ts`. Status: ◐ 14/53 (BasicGrid, QuickStart, MultiSort, Virtualization, EmptyLoading, ErrorHandling, GroupedColumns, Resizing, Pinning, Alignment, DragAndDrop, HeaderMenu, Filtering, ServerFilters).
 
 ---
 

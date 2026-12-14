@@ -57,6 +57,7 @@ import type { ColumnLayout } from './components/layout';
 import Header from './components/Header/Header.vue';
 import VirtualBody, { LOADING_MORE_ROWS } from './components/Body/VirtualBody.vue';
 import ColumnDndContext from './features/dnd/HeaderDndContext.vue';
+import FilterChips from './features/filter/FilterChips.vue';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
 import { TREE_COLUMN_ID } from './features/tree/treeData';
 import { useGridVirtualizer } from './features/virtual/useGridVirtualizer';
@@ -915,6 +916,7 @@ const onScrollFocus = (e: FocusEvent) => {
     :style="{ ...cssVars, height: typeof props.height === 'number' ? `${props.height}px` : props.height }"
   >
     <ColumnDndContext axis="horizontal" :on-move="onHeaderDrop" :get-label="grid.getLabel">
+    <FilterChips />
     <div
       v-if="grid.selection.state.mode === 'some' && checkboxSelection && props.selectionMode === 'multiple' && loadedSelected && moreThanLoaded"
       role="status"

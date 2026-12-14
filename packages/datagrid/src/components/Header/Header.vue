@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useGridUi } from '../GridContext';
 import HeaderGroupRow from './HeaderGroupRow.vue';
+import FilterRow from './FilterRow.vue';
 
 /**
  * Sticky header: grouped header rows and the optional floating filter row.
@@ -28,5 +29,6 @@ const groups = computed(() => {
       :center="groups.center[level - 1]"
       :end="groups.end[level - 1]"
     />
+    <FilterRow v-if="ui.floatingFilters" />
   </div>
 </template>

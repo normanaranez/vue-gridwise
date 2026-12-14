@@ -119,6 +119,15 @@ describe('header popovers', () => {
     expect(headerOf('firstName')).toHaveAttribute('aria-sort', 'none');
   });
 
+  it('clicking inside the column filter popover does not sort the column', async () => {
+    const onSortChange = vi.fn();
+    renderGrid({ columns: flatColumns, data: makePeople(5), onSortChange });
+    await userEvent.click(screen.getByRole('button', { name: 'Filter First name' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Filter First name' });
+    await userEvent.click(dialog);
+    expect(onSortChange).not.toHaveBeenCalled();
+  });
+
   it('the menu sort items sort as labelled', async () => {
     const onSortChange = vi.fn();
     const columns: GridColumnDef<Person>[] = [{ accessorKey: 'lastName', header: 'Last name' }];
