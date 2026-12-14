@@ -37,6 +37,7 @@ export const nav: NavSection[] = [
       { slug: 'features/resizing', title: 'Resizing', keywords: 'autosize width' },
       { slug: 'features/pinning', title: 'Pinning', keywords: 'freeze sticky columns' },
       { slug: 'features/alignment', title: 'Alignment', keywords: 'left center right' },
+      { slug: 'features/sidebar', title: 'Columns Sidebar', keywords: 'tool panel visibility' },
       { slug: 'features/error-handling', title: 'Error Handling', keywords: 'error boundary retry' },
     ],
   },

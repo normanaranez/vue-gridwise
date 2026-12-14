@@ -39,7 +39,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
  * @example
  * <DataGrid :columns="columns" :data="rows" :get-row-id="(r) => r.id" />
  */
-import { computed, getCurrentInstance, onBeforeUnmount, ref, shallowRef, watch, type FunctionalComponent, type VNodeChild } from 'vue';
+import { computed, getCurrentInstance, h, onBeforeUnmount, ref, shallowRef, watch, type FunctionalComponent, type VNodeChild } from 'vue';
 import { useFormatForDisplay } from '@tanstack/vue-hotkeys';
 import type {
   DataGridEmits,
@@ -60,6 +60,10 @@ import ColumnDndContext from './features/dnd/HeaderDndContext.vue';
 import FilterChips from './features/filter/FilterChips.vue';
 import { createSelectionColumn } from './features/selection/SelectionColumn';
 import Announcer, { type AnnouncerHandle } from './components/Announcer.vue';
+import Toolbar from './components/Toolbar/Toolbar.vue';
+import ColumnsSidebar from './components/Sidebar/ColumnsSidebar.vue';
+import ShortcutsDialog from './components/Overlay/ShortcutsDialog.vue';
+import CellMenu, { type CellMenuTarget } from './features/menu/CellMenu.vue';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
 import { TREE_COLUMN_ID } from './features/tree/treeData';
 import { useGridVirtualizer } from './features/virtual/useGridVirtualizer';
@@ -682,6 +686,28 @@ const autosize = (columnIds?: string[]) => {
 /* -------------------------------- hotkeys ------------------------------ */
 
 const shortcutsOpen = ref(false);
+const cellMenu = shallowRef<CellMenuTarget | null>(null);
+// The ContextMenu key and Shift+F10 open the cell menu on the focused cell, as a right-click would.
+watch(
+  () => [scrollRef.value, !!props.cellContextMenu] as const,
+  ([el, enabled], _old, onCleanup) => {
+    if (!el || !enabled) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) return;
+      if (!isGridTarget(e.target, el) || editing.active) return;
+      const f = table.getFocusedCell();
+      const anchor = f
+        ? el.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(f.row.id)}"] [role="gridcell"][data-col-id="${CSS.escape(f.column.id)}"]`)
+        : null;
+      if (!f || !anchor) return;
+      e.preventDefault();
+      cellMenu.value = { rowId: f.row.id, columnId: f.column.id, anchor };
+    };
+    el.addEventListener('keydown', onKeyDown);
+    onCleanup(() => el.removeEventListener('keydown', onKeyDown));
+  },
+  { flush: 'post' },
+);
 const filterOpenFor = ref<string | null>(null);
 const format = useFormatForDisplay();
 const bindings = computed(() => resolveHotkeys(props.hotkeys));
@@ -873,6 +899,7 @@ const ctx: GridUiContextValue<TData> = {
   },
   setExportMenuOpen: (open) => (exportMenuOpen.value = open),
   openShortcuts: () => (shortcutsOpen.value = true),
+  openCellMenu: (target) => (cellMenu.value = target),
   formatHotkey,
   get getFilterOptions() {
     return props.getFilterOptions;
@@ -901,6 +928,16 @@ const emptyContent = computed(() => !!slots.empty || props.emptyState !== undefi
 /** Renders a `VNodeChild` handed over as a prop (React renders a `ReactNode` prop the same way). */
 const RenderNode: FunctionalComponent<{ node?: unknown }> = (p) => p.node as VNodeChild;
 
+const showSidebar = computed(() => sidebarEnabled.value && !!grid.config.sidebarOpen);
+const sidebarLeft = computed(() => props.sidebar?.position === 'left');
+const viewsEnabled = computed(() => !!props.storage || !!props.views?.length || (props.sidebar?.tabs?.includes('views') ?? false));
+/** The built-in toolbar, handed to the `toolbar` slot or prop (renders nothing with `showToolbar: false`). */
+const DefaultToolbar: FunctionalComponent = () =>
+  props.showToolbar ? h(Toolbar, { sidebarEnabled: sidebarEnabled.value, viewsEnabled: viewsEnabled.value }) : null;
+const toolbarNode = (): VNodeChild =>
+  slots.toolbar ? slots.toolbar({ defaultToolbar: DefaultToolbar }) : props.toolbar ? props.toolbar(h(DefaultToolbar)) : h(DefaultToolbar);
+const ToolbarSlot: FunctionalComponent = () => toolbarNode();
+
 const onScrollFocus = (e: FocusEvent) => {
   if (e.target === e.currentTarget && !table.getFocusedCell()) {
     const r = grid.rows[0];
@@ -923,6 +960,7 @@ const onScrollFocus = (e: FocusEvent) => {
     :class="`dg-root relative flex flex-col overflow-hidden border border-dg-border ${classNames.root ?? ''}`"
     :style="{ ...cssVars, height: typeof props.height === 'number' ? `${props.height}px` : props.height }"
   >
+    <ToolbarSlot />
     <ColumnDndContext axis="horizontal" :on-move="onHeaderDrop" :get-label="grid.getLabel">
     <FilterChips />
     <div
@@ -946,6 +984,7 @@ const onScrollFocus = (e: FocusEvent) => {
       </button>
     </div>
     <div class="flex min-h-0 flex-1">
+      <ColumnsSidebar v-if="showSidebar && sidebarLeft" :options="props.sidebar ?? {}" />
       <div
         ref="scrollRef"
         :role="grid.tree || grid.grouped ? 'treegrid' : 'grid'"
@@ -988,6 +1027,7 @@ const onScrollFocus = (e: FocusEvent) => {
         <VirtualBody v-else :threshold="props.loadMoreThreshold" />
         <ErrorState v-if="grid.data.status === 'error' && grid.rows.length > 0" :error="grid.data.error" :retry="grid.data.retry" :render="errorRender" />
       </div>
+      <ColumnsSidebar v-if="showSidebar && !sidebarLeft" :options="props.sidebar ?? {}" />
     </div>
     </ColumnDndContext>
     <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
@@ -1001,5 +1041,7 @@ const onScrollFocus = (e: FocusEvent) => {
     </div>
     <Announcer v-if="editing.hasEditableColumns || props.rowDrag" ref="announcerRef" />
     <div :ref="(el) => (portal = el as HTMLElement | null)" />
+    <ShortcutsDialog :open="shortcutsOpen" @close="shortcutsOpen = false" />
+    <CellMenu v-if="cellMenu" :target="cellMenu" @close="cellMenu = null" />
   </div>
 </template>

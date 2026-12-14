@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/vue';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
 import { h, nextTick, ref, defineComponent } from 'vue';
 import { DataGrid, type GridColumnDef, type GridConfig, type ConfigChangeMeta } from '../../src';
@@ -32,6 +32,8 @@ const openColumnMenu = async (label: string) => {
   await userEvent.click(screen.getByRole('button', { name: `${label} column menu` }));
   return screen.findByRole('menu');
 };
+
+const bodyRowCount = () => document.querySelectorAll('[data-row-id]').length;
 
 /** Text of one column's cells, in row order. */
 const columnText = (id: string) =>
@@ -105,6 +107,18 @@ describe('alignment independence', () => {
     expect(cellAligns('firstName')).toEqual(['start']);
     expect(cellAligns('lastName')).toEqual(['start']);
   });
+
+  it('undo restores the previous alignment', async () => {
+    // sortable: false isolates this from the menu-click-sorts bug below.
+    const columns: GridColumnDef<Person>[] = [{ accessorKey: 'firstName', header: 'First name', meta: { sortable: false } }];
+    renderGrid({ columns, data: makePeople(5) });
+    const menu = await openColumnMenu('First name');
+    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Align center/ }));
+    expect(cellAligns('firstName')).toEqual(['center']);
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(cellAligns('firstName')).toEqual(['start']);
+    expect(headerAlign('firstName')).toBe('start');
+  });
 });
 
 /* ------------------------- header popover click-through ------------------------ */
@@ -135,6 +149,62 @@ describe('header popovers', () => {
     const menu = await openColumnMenu('Last name');
     await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Sort descending/ }));
     expect(onSortChange.mock.calls[0]?.[0]).toEqual([{ id: 'lastName', desc: true }]);
+  });
+});
+
+/* ------------------------------ global search ----------------------------- */
+
+describe('global search', () => {
+  it('filters rows across columns after the debounce, and Escape clears it', async () => {
+    const onFilterChange = vi.fn();
+    renderGrid({ columns: flatColumns, data: makePeople(8), onFilterChange });
+    expect(bodyRowCount()).toBe(8);
+    const search = screen.getByRole('searchbox', { name: 'Search' });
+
+    await userEvent.type(search, 'berlin');
+    await waitFor(() => expect(bodyRowCount()).toBe(2));
+    expect(columnText('city')).toEqual(['Berlin', 'Berlin']);
+    expect(screen.getByText('2 of 8 rows')).toBeInTheDocument();
+    expect(onFilterChange).toHaveBeenLastCalledWith([], 'berlin');
+
+    await userEvent.type(search, '{Escape}');
+    expect(search).toHaveValue('');
+    await waitFor(() => expect(bodyRowCount()).toBe(8));
+  });
+
+  it('matches any column, e.g. a number', async () => {
+    renderGrid({ columns: flatColumns, data: makePeople(8) });
+    await userEvent.type(screen.getByRole('searchbox'), '27');
+    await waitFor(() => expect(bodyRowCount()).toBe(1));
+    expect(columnText('firstName')).toEqual(['First8']);
+  });
+
+  it('shows the empty state when nothing matches', async () => {
+    renderGrid({ columns: flatColumns, data: makePeople(8), emptyState: h('span', 'nothing here') });
+    await userEvent.type(screen.getByRole('searchbox'), 'zzz');
+    expect(await screen.findByText('nothing here')).toBeInTheDocument();
+    expect(bodyRowCount()).toBe(0);
+  });
+
+  it('the clear button resets the search', async () => {
+    renderGrid({ columns: flatColumns, data: makePeople(8), initialConfig: { globalFilter: 'tokyo' } });
+    expect(bodyRowCount()).toBe(2);
+    expect(screen.getByRole('searchbox')).toHaveValue('tokyo');
+    await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Clear search' }));
+    expect(bodyRowCount()).toBe(8);
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+  });
+
+  it('Escape right after typing is not undone by the pending debounced commit', async () => {
+    renderGrid({ columns: flatColumns, data: makePeople(8) });
+    const search = screen.getByRole('searchbox');
+    await fireEvent.update(search, 'berlin');
+    await fireEvent.keyDown(search, { key: 'Escape' });
+    expect(search).toHaveValue('');
+    await new Promise((r) => setTimeout(r, 400));
+    await nextTick();
+    expect(search).toHaveValue('');
+    expect(bodyRowCount()).toBe(8);
   });
 });
 

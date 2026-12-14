@@ -76,10 +76,12 @@ effect(
     const anchor = props.anchor;
     const previous = (document.activeElement as HTMLElement | null) ?? anchor;
     if (props.autoFocus) {
-      const id = requestAnimationFrame(() => {
-        const first = el.value?.querySelector<HTMLElement>(FOCUSABLE);
-        (first ?? el.value)?.focus();
-      });
+      const focusIn = () => (el.value?.querySelector<HTMLElement>(FOCUSABLE) ?? el.value)?.focus();
+      // Now, not only in the next frame as React does: Vue mounts the popover a tick later than React's discrete
+      // update, and a key pressed in between (Escape straight after a right-click) went to the cell. The frame
+      // still re-asserts focus over the grid's own rAF cell focus.
+      focusIn();
+      const id = requestAnimationFrame(focusIn);
       return () => {
         cancelAnimationFrame(id);
         (anchor ?? previous)?.focus?.();

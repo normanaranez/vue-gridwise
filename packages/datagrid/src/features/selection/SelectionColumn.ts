@@ -1,9 +1,21 @@
-import { defineComponent, h, type PropType } from 'vue';
+import { defineComponent, h, nextTick, type PropType } from 'vue';
 import type { CellContext, RowData } from '@tanstack/vue-table';
 import type { GridFeatures } from '../../core/features';
 import type { GridColumnDef } from '../../types';
 import { useGridUi } from '../../components/GridContext';
 import { SELECT_COLUMN_ID } from '../../core/columns';
+
+/**
+ * Controlled like React's: after the click, the box shows the state again, so a click that changes nothing (a
+ * rejected row) doesn't leave it toggled. Not `preventDefault`: a browser undoes a cancelled toggle *after* Vue's
+ * re-render (a microtask), which would undo the change itself.
+ */
+export function syncChecked(el: HTMLInputElement, state: () => { checked: boolean; indeterminate: boolean }): void {
+  void nextTick(() => {
+    el.checked = state().checked;
+    el.indeterminate = state().indeterminate;
+  });
+}
 
 export const Checkbox = defineComponent({
   name: 'DgCheckbox',
@@ -28,9 +40,8 @@ export const Checkbox = defineComponent({
         onMousedown: (e: MouseEvent) => e.stopPropagation(),
         onClick: (e: MouseEvent) => {
           e.stopPropagation();
-          // Controlled like React's: the browser's own toggle is undone and `checked` follows the selection state.
-          e.preventDefault();
           emit('change', e);
+          syncChecked(e.target as HTMLInputElement, () => props);
         },
       });
   },

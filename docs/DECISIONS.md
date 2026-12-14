@@ -104,6 +104,14 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 
 ## Phase 4.4: selection and the announcer (2026-12-14)
 
-- **Checkboxes are controlled by `preventDefault`.** React's checkbox is `readOnly` and follows `checked`; a Vue click would toggle the DOM box first and leave it out of step when the selection doesn't change (a rejected row, a single-select click). `Checkbox` cancels the browser toggle and lets `checked` follow the state.
+- **Checkboxes stay controlled by re-syncing after the click.** React's checkbox is `readOnly` and follows `checked`; a Vue click toggles the DOM box and leaves it out of step when the state doesn't change (a rejected row). `syncChecked` puts `checked`/`indeterminate` back from the state after Vue's update. Not `preventDefault`: a browser undoes a cancelled toggle after the listeners return, *after* Vue's microtask re-render, so the box would flip back (jsdom doesn't show this; the sidebar e2e did).
 - **The selection column's renderers are small components** (`SelectAllCheckbox`, `RowCheckbox`) created with `h()` in `SelectionColumn.ts`, as React's are, reading the grid through `useGridUi()` from inside `FlexRender`.
 - **No React twin for the checkbox column itself.** React tests it inside the grouping, tree and editing suites (later slices); `Selection.test.ts` adds Vue-only tests now for the column and the `selection-change` payload.
+
+## Phase 4.5: toolbar, sidebar, shortcuts dialog and cell menu (2026-12-14)
+
+- **The export menu and the views panel came in with the toolbar**, not with their own slices (Export, Persistence): the toolbar and sidebar render them, and a toolbar without them would be a stub. Their own twins and examples still land with those slices.
+- **`toolbar`'s `defaultToolbar` is a component in the slot and a VNode in the render-function prop.** A slot renders `<component :is="defaultToolbar" />`; the prop keeps React's shape (`(defaultToolbar: VNode) => VNodeChild`), as the parity row says.
+- **The sidebar tree's recursive pieces (`TreeItem`, `TreeLevel`) are `defineComponent`s with written-out types.** TypeScript can't infer a pair of components that render each other.
+- **Popovers take focus on mount and again in the next frame.** React focuses only in a frame; Vue mounts the popover a tick after the event, so a key pressed in between (Escape straight after a right-click) reached the cell and the menu stayed open. The frame still wins over the grid's own rAF cell focus. Pinned by a Vue-only test in `CellMenu.test.ts`.
+- **The group-row cell-menu twin waits for row grouping** (slice 9): it needs the group panel.

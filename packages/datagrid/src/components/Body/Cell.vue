@@ -61,6 +61,12 @@ const onContextMenu = (e: MouseEvent) => {
     e.preventDefault();
     ui.props.onCellContextMenu(params);
   }
+  if (ui.props.cellContextMenu && !isSystemColumn(column.value.id)) {
+    e.preventDefault();
+    // Outside the selected range, the menu is about this cell: make it the focused one.
+    if (!props.selected) ui.grid.table.setFocusedCell(props.cell.row.id, column.value.id);
+    ui.openCellMenu({ rowId: props.cell.row.id, columnId: column.value.id, anchor: e.currentTarget as HTMLElement });
+  }
 };
 const onRenderError = (error: unknown) => ui.emit('render-error', error, { rowId: props.cell.row.id, columnId: column.value.id });
 </script>

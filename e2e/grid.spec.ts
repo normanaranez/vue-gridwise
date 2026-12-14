@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { drag, header, leafOrder, openExample } from './helpers';
+import { drag, exampleSection, header, leafOrder, openExample } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   // Start each test with empty storage, but keep it across reloads within a test.
@@ -98,6 +98,17 @@ test('pins a column from the header menu and it stays put on horizontal scroll',
   await expect(grid.locator('[data-col-id="m38"]')).toHaveCount(0);
 });
 
+test('global search filters rows', async ({ page }) => {
+  const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
+  const section = exampleSection(page, 'GroupedColumns');
+  await section.getByRole('searchbox').fill('Lamarr');
+  await expect.poll(async () => grid.locator('[role="gridcell"][data-col-id="lastName"]').allTextContents()).toEqual(
+    expect.arrayContaining(['Lamarr']),
+  );
+  const names = await grid.locator('[role="gridcell"][data-col-id="lastName"]').allTextContents();
+  expect(names.every((n) => n === 'Lamarr')).toBe(true);
+});
+
 test('copies a cell range as TSV', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const grid = await openExample(page, '/features/cell-range', 'CellRange');
@@ -113,6 +124,13 @@ test('copies a cell range as TSV', async ({ page, context }) => {
   await page.keyboard.press('ControlOrMeta+C');
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text.trim().split(/\r?\n/)).toEqual(['First name\tLast name', 'Katherine\tLovelace', 'Hedy\tLiskov']);
+});
+
+test('sidebar hides a column', async ({ page }) => {
+  const grid = await openExample(page, '/features/sidebar', 'Sidebar');
+  const section = exampleSection(page, 'Sidebar');
+  await section.getByRole('checkbox', { name: 'Email' }).uncheck();
+  await expect(header(grid, 'email')).toHaveCount(0);
 });
 
 // Vue-only until the landing page (Phase 6): the hero renders the basic grid.

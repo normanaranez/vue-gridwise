@@ -12,6 +12,7 @@ import type {
   ExportOptions,
 } from '../types';
 import type { ColumnLayout } from './layout';
+import type { CellMenuTarget } from '../features/menu/CellMenu.vue';
 
 /** React's notification callbacks, which `<DataGrid>` turns into events (`DataGridEmits`). */
 export type DataGridEmitCallback =
@@ -72,6 +73,8 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   focusCell: (rowId: string, columnId: string) => void;
   /** Row editing: moves to the row's next or previous editor without saving. */
   moveRowEditor: (rowId: string, columnId: string, move: 'next' | 'previous') => void;
+  /** Opens the cell menu (`cellContextMenu`) on a cell. */
+  openCellMenu: (target: CellMenuTarget) => void;
   exportData: (options: ExportOptions) => Promise<void>;
   /** Copies the selected cell range (or selected rows, or the focused cell), with or without a header line. */
   copyRange: (withHeaders: boolean) => Promise<string>;

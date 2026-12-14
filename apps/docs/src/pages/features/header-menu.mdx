@@ -5,3 +5,16 @@ Each header has a menu (the ⋮ button, <Kbd>Shift</Kbd>+<Kbd>F10</Kbd>, or the 
 `getContextMenuItems` returns the menu to show. It receives the default items, so you can keep, reorder, remove or add to them.
 
 <Example name="HeaderMenu" />
+
+## Cell menu
+
+Add `cellContextMenu` and right-clicking a cell (or <Kbd>Shift</Kbd>+<Kbd>F10</Kbd> or the context-menu key on the focused cell) opens a menu with:
+
+- **Copy** and **Copy with headers**: the cell, or the whole selected range when the cell is inside it.
+- **Filter by "value"**: an equals filter on that column (the column's own filter type: text, number, date or set). Not on group rows.
+- **Pin left**, **Pin right**, **Unpin** and **Autosize this column**.
+- **Export CSV** and **Export Excel**, with the usual export scope.
+
+<Example name="CellMenu" />
+
+`getContextMenuItems` is called for this menu too, with `kind: 'cell'`, the `row` and the cell's `value`. Without `cellContextMenu` the browser's own menu opens, and `onCellContextMenu` still fires in both cases. <Kbd>Escape</Kbd> closes the menu and returns focus to the cell.

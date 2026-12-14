@@ -142,6 +142,8 @@ This file is the project's memory. Keep it true:
 - 2026-12-14: vue-tsc can't infer a child SFC's generic from a parent's `TData` value (TanStack types are invariant). Keep inner components non-generic (`useGridUi()` with `RowData`); only `DataGrid.vue` is generic. And never name a prop `aria*`: in a template it is read as the attribute.
 - 2026-12-14: `@dnd-kit/vue` reads every function option as a getter (`MaybeRefOrGetter`), so `collisionDetector: closestCenter` gets called with no input and crashes every grid. Pass function-valued options as `() => fn` (`accept`, `collisionDetector`).
 - 2026-12-14: dnd-kit's `OptimisticSortingPlugin` (a sortable default) moves DOM nodes during a drag. Vue owns those nodes: keep it out of the plugins and reorder through state on drop.
+- 2026-12-14: Never `preventDefault` a checkbox click to keep it controlled: the browser undoes the cancelled toggle *after* Vue's re-render, and Playwright's `check`/`uncheck` fail. Emit, then re-sync `checked` on `nextTick` (`syncChecked`).
+- 2026-12-14: A Vue popover mounts a tick after the triggering event; focusing it only in `requestAnimationFrame` lets a key pressed straight away (Playwright's Escape after a right-click) land on the cell. Focus on mount, then again in the frame.
 - 2026-12-14: `vue-demi` (pulled in by `@tanstack/vue-pacer`) is denied in `allowBuilds`; its shipped build is already Vue 3. Don't allow its postinstall.
 
 ### Inherited from react-gridwise (each one is a parity trap)

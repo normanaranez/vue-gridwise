@@ -127,3 +127,46 @@ describe('ref selectAll and expandAll', () => {
     expect(gridRef.value!.getSelectedRows().map((r) => r.id)).toEqual(['1', '2']);
   });
 });
+
+describe('default hotkeys', () => {
+  test('a grid shortcut cancels the browser action (Ctrl+Shift+R aligns, it does not reload)', async () => {
+    render(h(DataGrid<Item>, { columns, data, getRowId: (r: Item) => r.id }));
+    const cell = screen.getByRole('gridcell', { name: 'A1' });
+    await fireEvent.mouseDown(cell);
+    await fireEvent.mouseUp(cell);
+    const allowed = screen.getByRole('grid').dispatchEvent(new KeyboardEvent('keydown', { key: 'R', code: 'KeyR', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true }));
+    expect(allowed).toBe(false);
+    await waitFor(() => expect(screen.getByRole('gridcell', { name: 'A1' }).className).toMatch(/text-right|justify-end/));
+  });
+});
+
+describe('getFilterOptions context stays current', () => {
+  test('an open set filter asks again when another filter or the search changes', async () => {
+    const getFilterOptions = vi.fn((_id: string, _ctx: { columnFilters: unknown; globalFilter: string }) => ['A1', 'A2']);
+    const gridRef = ref<DataGridRef<Item> | null>(null);
+    render(
+      defineComponent({
+        setup: () => () =>
+          h(DataGrid<Item>, {
+            ref: gridRef,
+            columns: [
+              { accessorKey: 'a', header: 'A', meta: { filterType: 'set' } },
+              { accessorKey: 'b', header: 'B' },
+            ],
+            // A data source that keeps its rows while it refetches (React Query's placeholderData): the row count never changes.
+            dataSource: { rows: data, hasNextPage: false, isFetching: false, isLoading: false, error: null, fetchNextPage: () => undefined, retry: () => undefined },
+            getRowId: (r: Item) => r.id,
+            getFilterOptions,
+            sidebar: { defaultTab: 'filters' },
+            initialConfig: { sidebarOpen: true },
+          }),
+      }),
+    );
+    await waitFor(() => expect(getFilterOptions).toHaveBeenCalled());
+    const bFilter = { id: 'b', value: { kind: 'text' as const, op: 'contains' as const, value: 'B' } };
+    gridRef.value!.setConfig({ columnFilters: [bFilter], globalFilter: 'q' });
+    await waitFor(() =>
+      expect(getFilterOptions).toHaveBeenLastCalledWith('a', expect.objectContaining({ columnFilters: [bFilter], globalFilter: 'q' })),
+    );
+  });
+});
