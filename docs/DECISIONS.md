@@ -33,6 +33,13 @@ what was decided or found while building it.
 - **Label colours are quoted** in `.github/labels.yml`. Unquoted, YAML reads `008672` as a number and `EndBug/label-sync` rejects the file (React's "Sync labels" run fails the same way).
 - **Every workflow that runs `pnpm test` builds first** (`tests/unit/workflows.test.ts`), because the build-output tests fail in CI without `dist/`.
 
+- **Drift check runs in CI too** (2026-12-14). The spec planned a local-only `check-core-drift.mjs` because CI can't see the sibling repo, but `normanaranez/react-gridwise` is public: CI checks it out at the pinned commit (`scripts/core-drift.json` → `react`) and runs `pnpm check:drift`. Moving the port to a newer React commit means updating the pin and the CI `ref` together.
+
+## Public types (2026-12-14)
+
+- **Custom editors** (`meta.editor`) are typed `Component<CellEditorProps> | Component<…with onChange/onCommit/onCancel optional>`, so an editor type-checks whether it takes the callbacks as props or declares them as emits (`change`, `commit`, `cancel`), as the spec promises. `Component<CellEditorProps>` alone rejected emits-based SFCs and options-API editors (`tests/unit/vueTypes.test.ts`).
+- **`toolbar`** is `(defaultToolbar: VNode) => VNodeChild` (spec slot table): the built-in toolbar comes as a VNode you can wrap, not any `VNodeChild`.
+
 ## Docs site (2026-12-14)
 
 - **Shell ported in Phase 1** (spec: "the docs-site shell, so examples have a home from the start"): header, footer, sidebar, drawer, table of contents, theme toggle, install tabs and live examples match React's markup and classes. Settings use `provide`/`inject` (`provideDocsSettings`) instead of a React context.

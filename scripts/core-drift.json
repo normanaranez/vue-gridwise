@@ -1,0 +1,63 @@
+{
+  "react": "47b1c58",
+  "substitutions": [
+    [
+      "@tanstack/react-table",
+      "@tanstack/vue-table"
+    ]
+  ],
+  "files": {
+    "src/types.ts": "patch",
+    "src/core/features.ts": "same",
+    "src/features/grouping/toggleGroup.ts": "same",
+    "src/features/grouping/serverGroups.ts": "same",
+    "src/features/filter/filterFns.ts": "same",
+    "src/features/i18n/locales/en.ts": "same",
+    "src/theme/tokens.ts": "same",
+    "tests/unit/locale.test.ts": "same",
+    "tests/unit/filterFns.test.ts": "same",
+    "tests/unit/serverGroups.test.ts": "same",
+    "src/core/columnTree.ts": "same",
+    "src/core/columns.ts": "same",
+    "src/core/warnOnce.ts": "patch",
+    "src/features/editing/overlay.ts": "same",
+    "src/features/editing/parse.ts": "patch",
+    "src/features/editing/pastePlan.ts": "same",
+    "src/features/persistence/config.ts": "same",
+    "tests/fixtures.ts": "same",
+    "tests/unit/columnTree.test.ts": "same",
+    "tests/unit/columns.test.ts": "same",
+    "tests/unit/editOverlay.test.ts": "same",
+    "tests/unit/editParse.test.ts": "same",
+    "tests/unit/pastePlan.test.ts": "same",
+    "tests/unit/config.test.ts": "same",
+    "src/features/fill/planFill.ts": "same",
+    "src/features/rowDrag/dropSlots.ts": "same",
+    "src/features/tree/treeData.ts": "same",
+    "src/features/selection/useRowSelection.ts": "patch",
+    "tests/unit/planFill.test.ts": "same",
+    "tests/unit/dropSlots.test.ts": "same",
+    "tests/unit/treeData.test.ts": "same",
+    "tests/unit/selection.test.ts": "patch",
+    "src/features/export/buildExportTable.ts": "same",
+    "src/features/export/exportCsv.ts": "same",
+    "src/features/export/exportExcel.ts": "same",
+    "src/features/export/exportModel.ts": "same",
+    "src/core/format.ts": "same",
+    "src/features/grouping/aggregations.ts": "same",
+    "src/theme/presets/antd.ts": "same",
+    "src/theme/presets/bootstrap.ts": "same",
+    "src/theme/presets/chakra.ts": "same",
+    "src/theme/presets/default.ts": "same",
+    "src/theme/presets/index.ts": "same",
+    "src/theme/presets/material.ts": "same",
+    "src/theme/presets/shadcn.ts": "same",
+    "tests/unit/export.test.ts": "same",
+    "tests/unit/misc.test.ts": "patch",
+    "src/styles.css": "patch",
+    "tests/setup.ts": "same"
+  },
+  "exempt": {
+    "src/index.ts": "Rewritten for Vue: exports the SFC and the GridWise plugin, and grows as each phase ports what React exports."
+  }
+}

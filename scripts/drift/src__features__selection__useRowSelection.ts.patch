@@ -1,0 +1,107 @@
+@@ -1,5 +1,3 @@
+-'use client';
+-import { useCallback, useMemo, useRef, useState } from 'react';
+ import type { SelectionMode, SelectionState } from '../../types';
+ 
+ /* Pure selection operations (unit-tested). */
+@@ -52,100 +50,3 @@ export function countSelected(state: SelectionState, totalCount: number | undefi
+   if (state.mode === 'some') return state.selectedIds.length;
+   return totalCount === undefined ? undefined : Math.max(0, totalCount - state.excludedIds.length);
+ }
+-
+-export interface RowSelectionApi {
+-  state: SelectionState;
+-  isSelected: (id: string) => boolean;
+-  /** Click semantics: plain click selects only this row, Ctrl/Cmd toggles, Shift selects a range. */
+-  handleRowClick: (id: string, index: number, event: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean }) => void;
+-  toggle: (id: string, index?: number, shiftKey?: boolean) => void;
+-  setRows: (ids: readonly string[], value: boolean) => void;
+-  selectAllAcrossPages: () => void;
+-  clear: () => void;
+-  setState: (state: SelectionState) => void;
+-  /** Sets the anchor for the next Shift-click range (used by group rows, which select through `setRows`). */
+-  setAnchor: (index: number) => void;
+-}
+-
+-export function useRowSelection(options: {
+-  mode: SelectionMode;
+-  /** Row ids at a visible index: one id for a data row, a collapsed group's rows, nothing for an open group. */
+-  getRowIdsAt: (index: number) => string[];
+-  isSelectable: (id: string) => boolean;
+-  onChange?: (state: SelectionState) => void;
+-}): RowSelectionApi {
+-  const { mode, getRowIdsAt, isSelectable, onChange } = options;
+-  const [state, setStateRaw] = useState<SelectionState>(emptySelection);
+-  const anchor = useRef<number | null>(null);
+-  const onChangeRef = useRef(onChange);
+-  onChangeRef.current = onChange;
+-
+-  const setState = useCallback((next: SelectionState) => {
+-    setStateRaw(next);
+-    onChangeRef.current?.(next);
+-  }, []);
+-
+-  const selectedSet = useMemo(
+-    () => new Set(state.mode === 'all' ? state.excludedIds : state.selectedIds),
+-    [state],
+-  );
+-  const isSelected = useCallback(
+-    (id: string) => (state.mode === 'all' ? !selectedSet.has(id) : selectedSet.has(id)),
+-    [state.mode, selectedSet],
+-  );
+-
+-  const rangeIds = useCallback(
+-    (from: number, to: number) => {
+-      const ids: string[] = [];
+-      for (let i = Math.min(from, to); i <= Math.max(from, to); i++) {
+-        for (const id of getRowIdsAt(i)) if (isSelectable(id)) ids.push(id);
+-      }
+-      return ids;
+-    },
+-    [getRowIdsAt, isSelectable],
+-  );
+-
+-  const toggle = useCallback<RowSelectionApi['toggle']>(
+-    (id, index, shiftKey) => {
+-      if (mode === 'none' || !isSelectable(id)) return;
+-      if (shiftKey && mode === 'multiple' && anchor.current !== null && index !== undefined) {
+-        setState(setRowsSelected(state, rangeIds(anchor.current, index), true));
+-        return;
+-      }
+-      if (index !== undefined) anchor.current = index;
+-      setState(toggleRow(state, id, mode));
+-    },
+-    [mode, isSelectable, rangeIds, setState, state],
+-  );
+-
+-  const handleRowClick = useCallback<RowSelectionApi['handleRowClick']>(
+-    (id, index, event) => {
+-      if (mode === 'none' || !isSelectable(id)) return;
+-      if (event.shiftKey && mode === 'multiple' && anchor.current !== null) {
+-        setState(setRowsSelected(emptySelection, rangeIds(anchor.current, index), true));
+-        return;
+-      }
+-      anchor.current = index;
+-      if ((event.metaKey || event.ctrlKey) && mode === 'multiple') {
+-        setState(toggleRow(state, id, mode));
+-        return;
+-      }
+-      setState({ mode: 'some', selectedIds: [id] });
+-    },
+-    [mode, isSelectable, rangeIds, setState, state],
+-  );
+-
+-  return {
+-    state,
+-    isSelected,
+-    handleRowClick,
+-    toggle,
+-    setRows: (ids, value) => setState(setRowsSelected(state, ids.filter(isSelectable), value)),
+-    selectAllAcrossPages: () => setState(selectAllAcrossPages()),
+-    clear: () => setState(emptySelection),
+-    setState,
+-    setAnchor: (index) => {
+-      anchor.current = index;
+-    },
+-  };
+-}

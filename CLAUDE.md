@@ -55,6 +55,7 @@ Run from the repo root unless noted.
 | `pnpm test` | All workspace tests |
 | `pnpm build` | Library, then docs |
 | `pnpm --filter @gridwise/vue size` | Bundle budgets in `packages/datagrid/.size-limit.json` |
+| `pnpm check:drift` | Copied React modules and tests still match React at the pinned commit (`scripts/core-drift.json`); `--write` regenerates the recorded patches |
 | `pnpm test:e2e:docker` [spec…] | Playwright in the same Docker image CI uses. Use this, not `pnpm test:e2e` |
 | `pnpm changeset` | Add a changeset for any user-visible change |
 
@@ -79,7 +80,7 @@ The definition of done for a change: `pnpm lint && pnpm typecheck && pnpm test &
 
 - TypeScript strict, `<script setup lang="ts">` SFCs, Composition API only; composables in place of React hooks (`useX`, same names).
 - Same file in the same folder as React (`Foo.tsx` → `Foo.vue`, `useFoo.ts` stays `useFoo.ts`), same Tailwind class strings, same `data-dg-*` attributes, same CSS variables.
-- Pure modules copied from React stay byte-identical where possible (`scripts/check-core-drift.mjs` diffs them).
+- Pure modules and their tests copied from React stay byte-identical except for `@tanstack/react-table` → `@tanstack/vue-table`. List every copied file in `scripts/core-drift.json`: `same`, or `patch` for an intended Vue change (regenerate with `pnpm check:drift --write` and read the patch diff before committing).
 - **Events vs props:** notification callbacks are emits with React's exact arguments; `onCellEdit`, `onCellsEdit` and `onCellContextMenu` stay declared function props (awaited / presence-checked), still bindable as `@cell-edit`. Functions that return values stay props.
 - **Slots and props:** every React render prop has a slot *and* keeps its render-function prop; a slot wins.
 - **Booleans:** every optional boolean prop has an explicit default; tri-state ones (`checkboxSelection`, `manualSorting`, `manualFiltering`) default to `undefined`.

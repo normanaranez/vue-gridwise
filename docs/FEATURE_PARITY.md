@@ -53,19 +53,19 @@ All decisions are final in the design doc: [`superpowers/specs/2026-12-14-vue-po
 | `DataGridInstance`, `GridActions`, `DataState`, `UseDataGridOptions` | types | same names | ☐ todo |
 | `GridConfigApi`, `UpdateOptions`, `ColumnNode`, `ColumnInfo`, `RowSelectionApi`, `TreeState`, `ServerGroupsApi`, `ServerNode`, `ViewsApi`, `InfiniteStatus`, `DataQuery`, `MigrateFn` (`publicTypes.ts`) | types | same names | ☐ todo |
 | `DataGridThemeProvider` | component | `DataGridThemeProvider.vue` + `provideDataGridTheme()` (D18) | ☐ todo |
-| `themes`, `defaultTheme`, `materialTheme`, `antdTheme`, `bootstrapTheme`, `chakraTheme`, `shadcnTheme` | theme presets | same (pure TS, copied) | ☐ todo |
+| `themes`, `defaultTheme`, `materialTheme`, `antdTheme`, `bootstrapTheme`, `chakraTheme`, `shadcnTheme` | theme presets | same (pure TS, copied) | ☑ done |
 | `ThemeName`, `GridTokens`, `DensityTokens`, `ThemeOverrides` | types | same | ☐ todo |
-| `defaultDensity` | constant | same | ☐ todo |
-| `en` | locale | same | ☐ todo |
+| `defaultDensity` | constant | same | ☑ done |
+| `en` | locale | same | ☑ done |
 | `mergeLocale` | function | same (moved into a non-component module) | ☐ todo |
 | `localStorageAdapter`, `sessionStorageAdapter`, `noopStorageAdapter`, `memoryStorageAdapter` | storage | same | ☐ todo |
-| `CONFIG_VERSION`, `configsEqual` | config | same | ☐ todo |
+| `CONFIG_VERSION`, `configsEqual` | config | same | ☑ done |
 | `defaultHotkeys` | constant | same (Mod+C, Mod+V, Mod+A, Space, Mod+F, Alt+ArrowDown, Mod+Shift+L/C/R/P, Mod+B, Mod+Z, Mod+Shift+Z, Mod+E, Shift+/, Alt+Enter, Delete, Mod+D) | ☐ todo |
-| `aggregations` | constant | same | ☐ todo |
+| `aggregations` | constant | same | ☑ done |
 | `TextFilterValue`, `NumberFilterValue`, `DateFilterValue`, `SetFilterValue`, `ColumnFilterValue` | types | same | ☐ todo |
-| `matchFilter` | function | same | ☐ todo |
-| `TREE_COLUMN_ID` | constant (`'dg-tree'`) | same | ☐ todo |
-| All of `types.ts`: `Align Density ColorMode PinSide FilterType SelectionMode SidebarTab BivariantFn ExportCellValue AggregationKind EditMove CellEditorProps GridColumnMeta GridColumnDef GridColumn GridRow GridCell GridHeader SortItem FilterItem AlignmentConfig GridConfig GridConfigInput ConfigChangeMeta StorageAdapter GridView ViewsState FetchPageParams FetchPageResult FetchPage GroupResult FetchGroupsParams FetchGroupsResult FetchGroups FetchAllParams ExternalDataSource SelectionState CellEventParams ContextMenuItem ContextMenuParams ExportFormat ExportScope ExportOptions RowDropEvent CellEditParams HotkeysOptions GridHotkeyAction SidebarOptions ClassNameSlot PaginationState GridPaginationApi DataGridProps TreeDataCommonOptions TreeDataOptions GridHistory DataGridRef GridEditingApi GridFeatures GridLocale ShortcutLabel GridTheme ThemeInput` | types | same names and shapes. Only `ReactNode`→`VNodeChild`, `ComponentType`→`Component`, `React.MouseEvent`→`MouseEvent` change (D11, D16) | ☐ todo |
+| `matchFilter` | function | same | ☑ done |
+| `TREE_COLUMN_ID` | constant (`'dg-tree'`) | same | ☑ done |
+| All of `types.ts`: `Align Density ColorMode PinSide FilterType SelectionMode SidebarTab BivariantFn ExportCellValue AggregationKind EditMove CellEditorProps GridColumnMeta GridColumnDef GridColumn GridRow GridCell GridHeader SortItem FilterItem AlignmentConfig GridConfig GridConfigInput ConfigChangeMeta StorageAdapter GridView ViewsState FetchPageParams FetchPageResult FetchPage GroupResult FetchGroupsParams FetchGroupsResult FetchGroups FetchAllParams ExternalDataSource SelectionState CellEventParams ContextMenuItem ContextMenuParams ExportFormat ExportScope ExportOptions RowDropEvent CellEditParams HotkeysOptions GridHotkeyAction SidebarOptions ClassNameSlot PaginationState GridPaginationApi DataGridProps TreeDataCommonOptions TreeDataOptions GridHistory DataGridRef GridEditingApi GridFeatures GridLocale ShortcutLabel GridTheme ThemeInput` | types | same names and shapes. Only `ReactNode`→`VNodeChild`, `ComponentType`→`Component`, `React.MouseEvent`→`MouseEvent` change (D11, D16) | ☑ done |
 | *(new, Vue-only)* default export plugin `{ install }` + `GlobalComponents` augmentation | plugin | registers `DataGrid`, `DataGridThemeProvider` | ◐ partial (registers `DataGrid` + augmentation; `DataGridThemeProvider` lands in Phase 4 (theming)) |
 
 ### 1.2 Headless entry `./headless`
@@ -74,9 +74,9 @@ All decisions are final in the design doc: [`superpowers/specs/2026-12-14-vue-po
 | --- | --- | --- |
 | `useDataGrid` + instance types + `publicTypes` | same | ☐ todo |
 | `matchFilter`, `matchText`, `matchNumber`, `matchDate`, `matchSet`, `matchGlobal` + all filter types (`TextFilterOp`, `NumberFilterOp`, `DateFilterOp`, …) | same (pure) | ☐ todo |
-| `isRowSelected`, `toggleRow`, `setRowsSelected`, `selectAllAcrossPages`, `countSelected` | same (pure helpers, moved to `core/selection.ts`) | ☐ todo |
+| `isRowSelected`, `toggleRow`, `setRowsSelected`, `selectAllAcrossPages`, `countSelected` | same (pure helpers in `features/selection/useRowSelection.ts`, as in React) | ☐ todo |
 | `toTsv`, `parseTsv`, `toCsv` | same | ☐ todo |
-| `configsEqual`, `CONFIG_VERSION`, 4 storage adapters, `en`, `TREE_COLUMN_ID`, all `types.ts` | same | ☐ todo |
+| `configsEqual`, `CONFIG_VERSION`, 4 storage adapters, `en`, `TREE_COLUMN_ID`, all `types.ts` | same | ☐ todo (headless entry and storage adapters: Phase 3) |
 | Must **not** export the helpers deprecated in 0.5 (`publicSurface.test.ts`) | same assertion | ☐ todo |
 
 ### 1.3 `./react-query` → `./vue-query` (D5)
@@ -491,30 +491,30 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 
 | React file | Tests | Vue target | Status |
 | --- | --- | --- | --- |
-| unit/clipboard | 27 | tests/core/clipboard | ☐ todo |
-| unit/columnTree | 51 | tests/core/columnTree | ☐ todo |
-| unit/columns | 21 | tests/core/columns | ☐ todo |
-| unit/config | 35 | tests/core/config | ☐ todo |
-| unit/describeFilter | 1 | tests/core/describeFilter | ☐ todo |
-| unit/dropSlots | 8 | tests/core/dropSlots | ☐ todo |
-| unit/editOverlay | 3 | tests/core/editOverlay | ☐ todo |
-| unit/editParse | 16 | tests/core/editParse | ☐ todo |
-| unit/editingSurface | 2 | tests/core/editingSurface | ☐ todo |
-| unit/export | 28 | tests/core/export | ☐ todo |
-| unit/filterFns | 42 | tests/core/filterFns | ☐ todo |
-| unit/locale | 2 | tests/core/locale | ☐ todo |
-| unit/misc | 35 | tests/core/misc | ☐ todo |
-| unit/pastePlan | 4 | tests/core/pastePlan | ☐ todo |
-| unit/planFill | 9 | tests/core/planFill | ☐ todo |
-| unit/publicSurface | 3 | tests/core/publicSurface | ☐ todo |
-| unit/publicTypes | 9 | tests/core/publicTypes | ☐ todo |
-| unit/selection | 20 | tests/core/selection | ☐ todo |
-| unit/selectionPerf | 1 | tests/core/selectionPerf | ☐ todo |
-| unit/serverGroups | 7 | tests/core/serverGroups | ☐ todo |
-| unit/treeData | 18 | tests/core/treeData | ☐ todo |
-| unit/useGridConfig | 31 | tests/composables/useGridConfig | ☐ todo |
-| unit/useInfiniteRows | 23 | tests/composables/useInfiniteRows | ☐ todo |
-| unit/views | 31 | tests/composables/views | ☐ todo |
+| unit/clipboard | 27 | tests/unit/clipboard | ☐ todo |
+| unit/columnTree | 51 | tests/unit/columnTree | ☑ done |
+| unit/columns | 21 | tests/unit/columns | ☑ done |
+| unit/config | 35 | tests/unit/config | ☑ done |
+| unit/describeFilter | 1 | tests/unit/describeFilter | ☐ todo |
+| unit/dropSlots | 8 | tests/unit/dropSlots | ☑ done |
+| unit/editOverlay | 3 | tests/unit/editOverlay | ☑ done |
+| unit/editParse | 16 | tests/unit/editParse | ☑ done |
+| unit/editingSurface | 2 | tests/unit/editingSurface | ☐ todo |
+| unit/export | 28 | tests/unit/export | ☑ done |
+| unit/filterFns | 42 | tests/unit/filterFns | ☑ done |
+| unit/locale | 2 | tests/unit/locale | ☑ done |
+| unit/misc | 35 | tests/unit/misc | ◐ partial (`mergeLocale`, `resolveHotkeys` blocks wait for LocaleProvider / useGridHotkeys) |
+| unit/pastePlan | 4 | tests/unit/pastePlan | ☑ done |
+| unit/planFill | 9 | tests/unit/planFill | ☑ done |
+| unit/publicSurface | 3 | tests/unit/publicSurface | ☐ todo |
+| unit/publicTypes | 9 | tests/unit/publicTypes | ☐ todo |
+| unit/selection | 20 | tests/unit/selection | ◐ partial (`useRowSelection` block waits for the Phase 3 composable) |
+| unit/selectionPerf | 1 | tests/unit/selectionPerf | ☐ todo |
+| unit/serverGroups | 7 | tests/unit/serverGroups | ☑ done |
+| unit/treeData | 18 | tests/unit/treeData | ☑ done |
+| unit/useGridConfig | 31 | tests/unit/useGridConfig | ☐ todo |
+| unit/useInfiniteRows | 23 | tests/unit/useInfiniteRows | ☐ todo |
+| unit/views | 31 | tests/unit/views | ☐ todo |
 | components/ApiRenames | 11 | tests/components/ApiRenames | ☐ todo |
 | components/CellEditing | 25 | tests/components/CellEditing | ☐ todo |
 | components/CellMenu | 10 | tests/components/CellMenu | ☐ todo |

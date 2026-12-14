@@ -1,0 +1,119 @@
+@@ -1,4 +1,4 @@
+-import type { ComponentType, ReactNode } from 'react';
++import type { Component, VNode, VNodeChild } from 'vue';
+ import type {
+   Cell,
+   Column,
+@@ -77,6 +77,17 @@ export interface CellEditorProps {
+   initialText?: string;
+ }
+ 
++type EditorCallbacks = 'onChange' | 'onCommit' | 'onCancel';
++
++/**
++ * A custom editor component. It receives `CellEditorProps`; `onChange`, `onCommit` and `onCancel`
++ * may be declared as props or as emits (`change`, `commit`, `cancel`), since Vue passes `onX` props
++ * to emit listeners.
++ */
++type CellEditorComponent =
++  | Component<CellEditorProps>
++  | Component<Omit<CellEditorProps, EditorCallbacks> & Partial<Pick<CellEditorProps, EditorCallbacks>>>;
++
+ /* -------------------------------------------------------------------------- */
+ /* Column definitions                                                         */
+ /* -------------------------------------------------------------------------- */
+@@ -124,7 +135,7 @@ export interface GridColumnMeta {
+    * Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date',
+    * boolean → 'checkbox', otherwise 'text').
+    */
+-  editor?: 'text' | 'number' | 'select' | 'date' | 'checkbox' | ComponentType<CellEditorProps>;
++  editor?: 'text' | 'number' | 'select' | 'date' | 'checkbox' | CellEditorComponent;
+   /** Choices for the 'select' editor (also passed to custom editors as `options`). */
+   editorOptions?: ReadonlyArray<{ label: string; value: unknown }>;
+   /** Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. */
+@@ -378,8 +389,8 @@ export interface FetchAllParams {
+ }
+ 
+ /**
+- * Rows supplied by an external loader such as React Query's `useInfiniteQuery`.
+- * See `useGridInfiniteQuery` in the `react-query` entry.
++ * Rows supplied by an external loader such as Vue Query's `useInfiniteQuery`.
++ * See `useGridInfiniteQuery` in the `vue-query` entry.
+  */
+ export interface ExternalDataSource<TData> {
+   /** Every loaded row, in order. */
+@@ -425,7 +436,7 @@ export interface CellEventParams<TData extends RowData> {
+   /** The cell's value. */
+   value: unknown;
+   /** The original mouse event. */
+-  event: React.MouseEvent<HTMLElement>;
++  event: MouseEvent;
+ }
+ 
+ /** One entry of a column menu, as `getContextMenuItems` receives and returns it. */
+@@ -609,7 +620,7 @@ export interface DataGridProps<TData extends RowData> {
+   data?: ReadonlyArray<TData>;
+   /** Server-side infinite loading. */
+   fetchPage?: FetchPage<TData>;
+-  /** Rows loaded by an external loader such as React Query. */
++  /** Rows loaded by an external loader such as Vue Query. */
+   dataSource?: ExternalDataSource<TData>;
+   /**
+    * Server data: loads every row matching the current sort and filters for an `'all'` export. Without it, an `'all'`
+@@ -736,9 +747,9 @@ export interface DataGridProps<TData extends RowData> {
+   hotkeys?: HotkeysOptions;
+ 
+   /** Called when a row is clicked. */
+-  onRowClick?: (row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void;
++  onRowClick?: (row: GridRow<TData>, event: MouseEvent) => void;
+   /** Called when a row is double-clicked. */
+-  onRowDoubleClick?: (row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void;
++  onRowDoubleClick?: (row: GridRow<TData>, event: MouseEvent) => void;
+   /** Called when a cell is clicked. */
+   onCellClick?: (params: CellEventParams<TData>) => void;
+   /** Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. */
+@@ -773,13 +784,13 @@ export interface DataGridProps<TData extends RowData> {
+   /** Changes the items of a column's header menu. Gets the built-in items and returns the items to show. */
+   getContextMenuItems?: (params: ContextMenuParams<TData>) => ContextMenuItem[];
+   /** Shown when there are no rows to display. */
+-  emptyState?: ReactNode;
++  emptyState?: VNodeChild;
+   /** Shown instead of the built-in loading state while the first rows load. */
+-  loadingState?: ReactNode;
++  loadingState?: VNodeChild;
+   /** Renders the error state when loading fails. `retry` loads again. */
+-  errorState?: (error: unknown, retry: () => void) => ReactNode;
++  errorState?: (error: unknown, retry: () => void) => VNodeChild;
+   /** Renders the toolbar. Gets the built-in toolbar, so you can wrap it, add to it or replace it. */
+-  toolbar?: (defaultToolbar: ReactNode) => ReactNode;
++  toolbar?: (defaultToolbar: VNode) => VNodeChild;
+ 
+   /**
+    * Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and
+@@ -797,7 +808,7 @@ export interface DataGridProps<TData extends RowData> {
+    * Renders a detail panel under a row when it's expanded (master-detail). Adds an expand column. Ignored with
+    * `treeData`, and turns row grouping off.
+    */
+-  renderDetail?: (row: GridRow<TData>) => ReactNode;
++  renderDetail?: (row: GridRow<TData>) => VNodeChild;
+   /** Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. */
+   hasDetail?: BivariantFn<[row: TData], boolean>;
+   /** Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. @default 'auto' */
+@@ -845,7 +856,7 @@ export interface TreeDataCommonOptions<TData extends RowData> {
+     /** Show the number of children after a parent's label. */
+     showChildCount?: boolean;
+     /** Custom label content; indentation and the expand button are added around it. */
+-    renderLabel?: (row: GridRow<TData>, label: string) => ReactNode;
++    renderLabel?: (row: GridRow<TData>, label: string) => VNodeChild;
+   };
+   /** How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. */
+   defaultExpanded?: number;
+@@ -924,7 +935,7 @@ export interface DataGridRef<TData extends RowData> {
+   undo: () => void;
+   /** Redoes the latest undone step. */
+   redo: () => void;
+-  /** Whether `undo` has a step to undo, as of the last render (call it after React has re-rendered). */
++  /** Whether `undo` has a step to undo, as of the last render (call it after Vue has re-rendered). */
+   canUndo: () => boolean;
+   /** Whether `redo` has a step to redo, as of the last render. */
+   canRedo: () => boolean;

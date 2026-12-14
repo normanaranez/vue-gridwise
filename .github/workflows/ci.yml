@@ -21,6 +21,16 @@ jobs:
       - run: pnpm --filter @gridwise/vue typecheck:dist
       # Needs the built library, so it runs after `pnpm build` rather than in `pnpm typecheck`.
       - run: pnpm --filter repro-template exec vue-tsc --noEmit
+      # Copied pure modules and tests must still match React's at the commit this port targets
+      # (scripts/core-drift.json). Checked out last so lint and tests never see it.
+      - uses: actions/checkout@v7
+        with:
+          repository: normanaranez/react-gridwise
+          ref: 47b1c582ee0880f616037937b10ff4ef628d30b2
+          path: .react-gridwise
+      - run: pnpm check:drift
+        env:
+          REACT_DIR: .react-gridwise
   e2e:
     runs-on: ubuntu-latest
     # Playwright's own image: the same fonts and browser as `pnpm test:e2e:docker`,
