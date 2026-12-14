@@ -5,7 +5,7 @@
  * Edit this file until it shows the bug, then remove everything that isn't
  * needed to trigger it. See README.md for how to share it.
  */
-import { DataGrid } from '@gridwise/vue';
+import { DataGrid, type GridColumnDef } from '@gridwise/vue';
 
 interface Person {
   id: string;
@@ -16,7 +16,7 @@ interface Person {
   joined: string;
 }
 
-const columns = [
+const columns: GridColumnDef<Person>[] = [
   { accessorKey: 'name', header: 'Name' },
   { accessorKey: 'email', header: 'Email', size: 240 },
   { accessorKey: 'age', header: 'Age', size: 90, meta: { dataType: 'number' } },

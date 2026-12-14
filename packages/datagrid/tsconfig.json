@@ -6,7 +6,15 @@
       "@testing-library/jest-dom",
       "node"
     ],
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@gridwise/vue/headless": [
+        "./src/headless.ts"
+      ],
+      "@gridwise/vue": [
+        "./src/index.ts"
+      ]
+    }
   },
   "include": [
     "src",

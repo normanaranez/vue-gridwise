@@ -152,6 +152,7 @@ This file is the project's memory. Keep it true:
 - 2026-12-14: Vue runs `immediate` watchers during setup on the server too; React's effects never run there. A first load or storage read in one fetched and read storage during SSR. Skip it with `isServerRendering()` (`core/ssr.ts`), pinned in `tests/ssr`.
 - 2026-12-14: `instance.slots` isn't reactive: a `computed` reading `slots.x` never sees a slot added later, and a prop-less functional component never re-renders. Track slot presence in a `shallowRef` refreshed in `onBeforeUpdate`; call slot functions lazily in render.
 - 2026-12-14: Hiding storage reads from the server isn't enough: a sync read while *hydrating* renders a different layout (mismatches). Gate browser-only state on `useClientReady()` (hydrating = `vnode.el` already set in setup), pinned in `tests/ssr/hydration.test.ts`.
+- 2026-12-14: A local `dist/` hides CI failures: `@gridwise/vue` resolves through the package's exports to `dist`, which CI's typecheck runs before building. CI was red from Phase 3 until this was caught. Map the package names to `src` in each tsconfig (`paths`), and before a release run CI's steps in a fresh clone (`git clone` + `pnpm install`, `REACT_DIR` for drift) and check `gh run list`.
 - 2026-12-14: `vue-demi` (pulled in by `@tanstack/vue-pacer`) is denied in `allowBuilds`; its shipped build is already Vue 3. Don't allow its postinstall.
 
 ### Inherited from react-gridwise (each one is a parity trap)
