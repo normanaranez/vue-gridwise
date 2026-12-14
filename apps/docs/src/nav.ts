@@ -39,7 +39,22 @@ export const nav: NavSection[] = [
       { slug: 'features/pinning', title: 'Pinning', keywords: 'freeze sticky columns' },
       { slug: 'features/alignment', title: 'Alignment', keywords: 'left center right' },
       { slug: 'features/sidebar', title: 'Columns Sidebar', keywords: 'tool panel visibility' },
+      { slug: 'features/persistence', title: 'Config Persistence', keywords: 'save layout undo redo localStorage' },
+      { slug: 'features/saved-views', title: 'Saved Views', keywords: 'views layouts' },
       { slug: 'features/error-handling', title: 'Error Handling', keywords: 'error boundary retry' },
+    ],
+  },
+  {
+    title: 'API Reference',
+    pages: [
+      { slug: 'api/config', title: 'GridConfig schema', keywords: 'version migrate persistence' },
+      { slug: 'api/storage', title: 'Storage adapter', keywords: 'localStorage api backend' },
+    ],
+  },
+  {
+    title: 'Examples',
+    pages: [
+      { slug: 'recipes', title: 'Recipes', keywords: 'url graphql rest websocket modal' },
     ],
   },
   {

@@ -161,3 +161,22 @@ test('exports CSV with grouped header rows', async ({ page }) => {
   expect(lines[1]).toContain('First name');
   expect(lines.length).toBeGreaterThan(1000);
 });
+
+test('persists layout across reloads', async ({ page }) => {
+  const grid = await openExample(page, '/features/persistence', 'Persistence');
+  // Click the label: the menu buttons cover the trailing half of this narrow column.
+  await header(grid, 'age').click({ position: { x: 12, y: 12 } });
+  await expect(header(grid, 'age')).toHaveAttribute('aria-sort', 'ascending');
+  await page.waitForTimeout(500); // persistence is debounced
+  await page.reload();
+  const again = await openExample(page, '/features/persistence', 'Persistence');
+  await expect(header(again, 'age')).toHaveAttribute('aria-sort', 'ascending');
+});
+
+test('undo restores the previous layout', async ({ page }) => {
+  const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
+  await header(grid, 'email').click();
+  await expect(header(grid, 'email')).toHaveAttribute('aria-sort', 'ascending');
+  await page.keyboard.press('ControlOrMeta+Z');
+  await expect(header(grid, 'email')).toHaveAttribute('aria-sort', 'none');
+});

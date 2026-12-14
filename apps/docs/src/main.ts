@@ -28,7 +28,9 @@ createApp(App)
   .use(createRouter({
       history: createWebHistory(import.meta.env.BASE_URL),
       routes,
-      // A new page starts at the top unless the link points at a section.
-      scrollBehavior: (to) => (to.hash ? { el: to.hash } : { top: 0 }),
+      // A new page starts at the top unless the link points at a section. A query-only change (an example keeping its
+      // state in the URL, like React Router's `preventScrollReset`) keeps the scroll position.
+      scrollBehavior: (to, from) =>
+        to.path === from.path && to.hash === from.hash && from.matched.length > 0 ? false : to.hash ? { el: to.hash } : { top: 0 },
     }))
   .mount('#app')

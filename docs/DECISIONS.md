@@ -119,3 +119,10 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 ## Phase 4.6: export (2026-12-14)
 
 - **No React twin for the export UI.** React tests the export modules (copied byte-for-byte) and the CSV download in e2e; `Export.test.ts` adds Vue-only tests for the `export` emit payload (React's `onExport` argument, scope resolved), the server default scope, `fetchAllForExport` and the toolbar menu's "Selected rows".
+
+## Phase 4.7: persistence and views (2026-12-14)
+
+- **The docs router keeps the scroll position on a query-only change.** `UrlState` writes sorting and filters to the query with `router.replace`; React's example passes `preventScrollReset`, so `scrollBehavior` returns `false` when only the query changed.
+- **Examples use `v-model:config`** where React pairs `config` with `onConfigChange` (`ControlledConfig`); the pages say so.
+- **Recipes and the API pages for config and storage came in now**, ahead of the docs phase, because their examples (`UrlState`, `ControlledConfig`, `ApiStorage`) belong to this slice. Their `PropsTable`s still wait for the docs phase.
+- **Vue-only tests for the Views tab.** React tests views only in `unit/views.test.ts`; `ConfigModel.test.ts` also applies a built-in view and saves and deletes one through the panel.
