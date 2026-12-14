@@ -135,3 +135,10 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **`useFillHandle` is a composable rewrite**, exempt from the byte-for-byte drift check; its state is refs and its document listeners follow a watcher on "dragging".
 - **The `Pager` came in with this slice** because a `FillHandle` twin pages with "Next page". Slice 14 still owns the pagination twins, examples and e2e.
 - **The cell editing pages use `@cell-edit`, `edit-mode` and template refs** where React's show `onCellEdit`, `editMode` and `ref.current`. `AdvancedBadge` came over to the docs' MDX components.
+
+## Phase 4.9: row grouping and server grouping (2026-12-14)
+
+- **The component's props type redeclares `fetchPage`, `fetchGroups`, `canDropRow` and `hasDetail` as plain functions** (`DataGridComponentProps` in `GridContext.ts`). `defineProps` reads a `BivariantFn` as its return type, so they compiled to `Promise` and `Boolean` runtime props: every server grid warned "Invalid prop", and a left-out `canDropRow` was `false` instead of `undefined`. The public `DataGridProps` keep `BivariantFn`; the `any` cursors here accept the same typed fetchers. Pinned by `PropRuntimeTypes.test.ts`.
+- **`emptyState` and `loadingState` default to `undefined`.** `VNodeChild` includes `boolean`, so they were Boolean props reading `false` when unset, and the built-in empty text and loading skeleton never showed (found by a `ServerGrouping` twin).
+- **Size budget: 143 → 150 kB** for the full grid. Grouping UI took it to 143.44 kB, with detail rows, row drag and pinned rows still to come. Re-measured at the end of Phase 4.
+- **The group panel is a `useDroppable` target inside the header drag context**, as in React; the drag context goes `free` when the panel shows.

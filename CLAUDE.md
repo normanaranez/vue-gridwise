@@ -147,6 +147,7 @@ This file is the project's memory. Keep it true:
 - 2026-12-14: Chrome fires `focusout` on a focused input the virtualizer removes. React's root listener never sees it; a Vue listener on the element does. Ignore focusout during unmount (`onBeforeUnmount` flag), or scrolling commits the editor.
 - 2026-12-14: React's `fireEvent.blur` also dispatches `focusout` (React's `onBlur`); Vue's doesn't. A Vue twin of a blur test fires `focusOut`.
 - 2026-12-14: A React handler closes over the `rows` of the last render; reading `grid.rows` live in Vue sees a commit's result already. Snapshot what React's closure would hold (post-flush watcher), as the edit move handler does.
+- 2026-12-14: `defineProps<T>()` derives runtime prop types from TS: a `BivariantFn` prop compiles to its *return* type (`Promise`, `Boolean`) and a `VNodeChild` prop to `Boolean`, and an unset Boolean prop is `false`. Declare component function props as plain function types and give render props an `undefined` default (`PropRuntimeTypes.test.ts`).
 - 2026-12-14: `vue-demi` (pulled in by `@tanstack/vue-pacer`) is denied in `allowBuilds`; its shipped build is already Vue 3. Don't allow its postinstall.
 
 ### Inherited from react-gridwise (each one is a parity trap)

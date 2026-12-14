@@ -136,6 +136,15 @@ describe('cell context menu', () => {
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(cell('b', 'name')));
   });
+
+  it('a group row menu has no Filter by value', async () => {
+    renderGrid({ initialConfig: { grouping: ['dept'] }, showGroupPanel: true });
+    const group = await waitFor(() => screen.getAllByRole('row').find((r) => r.textContent?.includes('Sales') && r.hasAttribute('data-row-id'))!);
+    const groupCell = group.querySelector<HTMLElement>('[role="gridcell"]:not([data-col-id^="__"])')!;
+    await fireEvent.contextMenu(groupCell);
+    expect(within(menu()).queryByRole('menuitem', { name: /Filter by/ })).toBeNull();
+    expect(item('Copy')).toBeInTheDocument();
+  });
 });
 
 describe('ref.copySelection', () => {

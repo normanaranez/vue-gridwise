@@ -7,6 +7,8 @@ import { computed, watch } from 'vue';
 import { useThrottler } from '@tanstack/vue-pacer';
 import { useGridUi } from '../GridContext';
 import Row, { SkeletonRow } from './Row.vue';
+import GroupRow from '../../features/grouping/GroupRow.vue';
+import GroupStatusRow from '../../features/grouping/GroupStatusRow.vue';
 import { isNearEnd } from '../../features/infinite/useInfiniteRows';
 import { isServerNode } from '../../features/grouping/serverGroups';
 
@@ -64,6 +66,12 @@ watch(
   { immediate: true, flush: 'post' },
 );
 
+/** The row's server "more" node (a level's loading or error row), if it is one. */
+const moreNode = (index: number) => {
+  const original = ui.grid.rows[index]?.original;
+  return isServerNode(original) && original.__dgServer === 'more' ? original : null;
+};
+
 const showEnd = computed(() => {
   const { data, rows } = ui.grid;
   return data.isServer && !data.hasNextPage && rows.length > 0 && data.status === 'success';
@@ -78,6 +86,13 @@ const showEnd = computed(() => {
   >
     <template v-for="item in items" :key="String(item.key)">
       <SkeletonRow v-if="!ui.grid.rows[item.index]" :start="item.start" :index="item.index" />
+      <GroupStatusRow
+        v-else-if="moreNode(item.index)"
+        :node="moreNode(item.index)!"
+        :start="item.start"
+        :index="item.index"
+      />
+      <GroupRow v-else-if="ui.grid.isGroupRow(ui.grid.rows[item.index]!)" :row="ui.grid.rows[item.index]!" :index="item.index" :start="item.start" />
       <Row
         v-else
         :row="ui.grid.rows[item.index]!"

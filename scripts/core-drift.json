@@ -29,6 +29,7 @@
     "src/features/grouping/groupSelection.ts": "same",
     "src/features/grouping/serverGroups.ts": "same",
     "src/features/grouping/toggleGroup.ts": "same",
+    "src/features/grouping/useRowGrouping.ts": "same",
     "src/features/grouping/useServerGroups.ts": "patch",
     "src/features/hotkeys/useGridHotkeys.ts": "patch",
     "src/features/i18n/locales/en.ts": "same",

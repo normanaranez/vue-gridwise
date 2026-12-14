@@ -1,5 +1,5 @@
 [
-  { "name": "DataGrid (all features)", "path": "dist/index.js", "import": "{ DataGrid }", "ignore": ["vue"], "limit": "143 kB" },
+  { "name": "DataGrid (all features)", "path": "dist/index.js", "import": "{ DataGrid }", "ignore": ["vue"], "limit": "150 kB" },
   { "name": "Headless (useDataGrid)", "path": "dist/headless.js", "import": "{ useDataGrid }", "ignore": ["vue"], "limit": "45 kB" },
   { "name": "Styles", "path": "dist/styles.css", "rolldown": false, "limit": "4 kB" }
 ]

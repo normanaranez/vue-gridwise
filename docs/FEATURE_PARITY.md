@@ -179,10 +179,10 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `detailHeight` | `'auto' \| number` |  | 'auto' | Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. | prop (same name) | ☐ todo |
 | `detailExpandMode` | `'single' \| 'multiple'` |  | 'multiple' | `'single'` keeps at most one detail panel open. | prop (same name) | ☐ todo |
 | `onDetailExpandedChange` | `BivariantFn<[row: TData, expanded: boolean], void>` |  |  | Called when a detail panel opens or closes, by the user or from code. | emit `detail-expanded-change` (same args) → `@detail-expanded-change` | ☐ todo |
-| `showGroupPanel` | `boolean` |  |  | Shows the group panel above the headers, where users drop columns to group rows by them. | prop (same name) | ☐ todo |
-| `showFooterTotals` | `boolean` |  |  | Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows. | prop (same name) | ☐ todo |
-| `fetchGroups` | `FetchGroups` |  |  | Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows. | prop (same name) | ☐ todo |
-| `groupDefaultExpanded` | `number` |  |  | Levels of groups open at first: 0 none (default), n levels, -1 all. On the server, last-level groups never open by themselves. | prop (same name) | ☐ todo |
+| `showGroupPanel` | `boolean` |  |  | Shows the group panel above the headers, where users drop columns to group rows by them. | prop (same name) | ☑ done (Phase 4.9; `RowGrouping` twins, `grouping.spec`) |
+| `showFooterTotals` | `boolean` |  |  | Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows. | prop (same name) | ☑ done (Phase 4.9) |
+| `fetchGroups` | `FetchGroups` |  |  | Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows. | prop (same name) | ☑ done (Phase 4.9; `ServerGrouping` twins) |
+| `groupDefaultExpanded` | `number` |  |  | Levels of groups open at first: 0 none (default), n levels, -1 all. On the server, last-level groups never open by themselves. | prop (same name) | ☑ done (Phase 4.9) |
 | `treeData` | `TreeDataOptions<TData>` |  |  | Show rows as a tree (like AG Grid's tree data). Give one of `getDataPath`, `getChildren` or `getParentId`. Not combined with `renderDetail` or row grouping. | prop. `column.renderLabel` returns `VNodeChild`; also scoped slot `#tree-label="{ row, label }"` | ☐ todo |
 | `aria-label` | `string` |  |  | Accessible name of the grid. Default: the locale's `grid` text. | attr `aria-label` (declared prop `ariaLabel`, so `aria-label="…"` works and is typed) | ☐ todo |
 
@@ -212,8 +212,8 @@ React: `forwardRef` + `useImperativeHandle`. Vue: `defineExpose` with the same n
 | `scrollToRow` | `(index: number) => void` | Scrolls so the row at this display index is at the top. | exposed, same | ☐ todo |
 | `refresh` | `() => void` | Server data: reloads the rows from the first page. Does nothing for client data. | exposed, same | ☐ todo |
 | `focus` | `() => void` | Moves keyboard focus to the grid. | exposed, same | ☐ todo |
-| `expandAll` | `() => void` | Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only). | exposed, same | ☐ todo |
-| `collapseAll` | `() => void` | Closes every row group, tree parent, or detail panel. | exposed, same | ☐ todo |
+| `expandAll` | `() => void` | Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only). | exposed, same | ☑ done (grouping twins) |
+| `collapseAll` | `() => void` | Closes every row group, tree parent, or detail panel. | exposed, same | ☑ done (grouping twins) |
 | `setDetailExpanded` | `(rowId: string, expanded: boolean) => void` | Master-detail: opens or closes a row's detail panel. Respects `hasDetail` and `detailExpandMode`. | exposed, same | ☐ todo |
 | `startEditing` | `(rowId: string, columnId: string) => void` | Opens the editor on a cell (cell mode) or on the cell's row (row mode). No-op when the cell isn't editable. | exposed, same | ☑ done (`CellEditing` twins) |
 | `stopEditing` | `(options?: { cancel?: boolean }) => void` | Closes the open editor: commits by default, or discards with `{ cancel: true }`. | exposed, same | ☑ done (`CellEditing` twins) |
@@ -243,7 +243,7 @@ React: `forwardRef` + `useImperativeHandle`. Vue: `defineExpose` with the same n
 | `editorOptions` | `ReadonlyArray<{ label: string; value: unknown }>` |  | Choices for the 'select' editor (also passed to custom editors as `options`). | same | ☑ done (editing twins) |
 | `validate` | `BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. | same | ☑ done (editing twins) |
 | `valueParser` | `BivariantFn<[text: string, row: unknown], unknown>` |  | Turns pasted or typed text into the column's value. Default: by editor type (numbers accept `1234.5` and the locale's format). | same | ☑ done (editing twins) |
-| `aggregation` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` |  | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | ☐ todo |
+| `aggregation` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` |  | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | ☑ done (grouping twins) |
 
 ### `CellEditorProps` (custom editor contract)
 
@@ -404,7 +404,7 @@ Public hooks are `useDataGrid` and `useGridInfiniteQuery`, specified above. The 
 | `useInfiniteRows` (`features/infinite/useInfiniteRows.ts`) | `fetchPage` paging, cursor compare by value (`sameCursor`), abort on query change, out-of-order responses, refresh/retry, pagination mode | `useInfiniteRows` | ☑ done (twin `useInfiniteRows.test.ts`) |
 | `useRowSelection` (`features/selection/useRowSelection.ts`) | Id-keyed selection, `mode:'all'` + `excludedIds`, O(1) check state, tree descendants, group leaves | `useRowSelection` | ☑ done (twin `selection.test.ts`) |
 | `useTreeData` / `useTreeModel` / `useTreeColumns` (`features/tree/*`) | Tree from `getDataPath`/`getChildren`/`getParentId`, filler parents, parent aggregates, tree filtering, `SET_LEAF_READER` | same names | ◐ ported (Vue `useTreeData.test.ts`, `treeColumns.test.ts`); `TreeData` twins in Phase 4 |
-| `useRowGrouping` (`features/grouping/useRowGrouping.ts`) | Client grouping, `groupDefaultExpanded`, blanks → "(Blank)", aggregates | `useRowGrouping` | ☐ todo |
+| `useRowGrouping` (`features/grouping/useRowGrouping.ts`) | Client grouping, `groupDefaultExpanded`, blanks → "(Blank)", aggregates | `useRowGrouping` | ☑ done (copied byte-for-byte) |
 | `useServerGroups` (`features/grouping/useServerGroups.ts`) | Lazy paged server groups, render-driven loading, `JSON.stringify(path)` keys, `serverGroupExpandingFeature` | `useServerGroups` | ◐ ported (Vue `useServerGroups.test.ts`); `ServerGrouping` twins in Phase 4 |
 | `useCellEditing` (`features/editing/useCellEditing.ts`, 768 lines) | Cell/row edit modes, drafts, validate, parse, async save states, paste/clear, edit overlay, undo integration | `useCellEditing` | ◐ ported (Vue `useCellEditing.test.ts`); editing twins in Phase 4 |
 | `useCellRange` (`features/range/useCellRange.ts`) | Click-drag / Shift+click / Shift+arrow ranges, copy | `useCellRange` | ☑ done (pure helpers, twin `clipboard.test.ts`) |
@@ -451,8 +451,8 @@ Each row is ported from the named React source and verified by the ported tests 
 | **Paste / clear** | Paste TSV from Excel/Sheets at range or focus (validated per value), Delete clears the range, batches through `onCellsEdit` or per-cell `onCellEdit` | `features/editing/pastePlan.ts`, `useCellEditing.ts` | ☑ done (`PasteClear` twins, e2e paste) |
 | **Fill handle** | Corner handle drag to fill, Mod+D, `classNames.fillHandle` | `features/fill` | ☑ done (Phase 4.8) |
 | **Undo/redo** | One timeline for edits and layout changes (sequence counter); toolbar, hotkeys and ref; undo decides "row is gone" from the data source | `features/editing/editHistory.ts`, `useGridConfig.ts` | ☑ done (layout 4.7; edits on the same timeline 4.8, `EditUndo` twins) |
-| **Row grouping & aggregation** | Group panel drop zone (`showGroupPanel`), group from menu or sidebar, `groupDefaultExpanded`, "(Blank)" group, built-in and custom aggregations, footer totals (`showFooterTotals`), off with `treeData`/`renderDetail`, `toggleGroupRow` | `features/grouping` | ☐ todo |
-| **Server grouping** | `fetchGroups` level by level and paged ("load more" rows), group status rows that fetch on mount, last level loads rows through `fetchPage` + `groupKeys`, aggregates from the server | `features/grouping/useServerGroups.ts`, `serverGroups.ts`, `GroupStatusRow.tsx` | ☐ todo |
+| **Row grouping & aggregation** | Group panel drop zone (`showGroupPanel`), group from menu or sidebar, `groupDefaultExpanded`, "(Blank)" group, built-in and custom aggregations, footer totals (`showFooterTotals`), off with `treeData`/`renderDetail`, `toggleGroupRow` | `features/grouping` | ☑ done (Phase 4.9) |
+| **Server grouping** | `fetchGroups` level by level and paged ("load more" rows), group status rows that fetch on mount, last level loads rows through `fetchPage` + `groupKeys`, aggregates from the server | `features/grouping/useServerGroups.ts`, `serverGroups.ts`, `GroupStatusRow.tsx` | ☑ done (Phase 4.9) |
 | **Tree data** | 3 input styles, filler rows, `defaultExpanded`/`isOpenByDefault`, `excludeChildrenWhenFiltering`, `selectDescendants`, child count, `renderLabel`, aggregates, `treegrid` keyboard (left/right collapse/expand, `aria-level`) | `features/tree` | ☐ todo |
 | **Master-detail** | Expand column, `hasDetail`, `detailHeight` auto/fixed, `detailExpandMode`, `onDetailExpandedChange`, `setDetailExpanded`, keyboard into and out of the panel, nested grids (bounded `[data-dg-detail]` checks), `aria-expanded` on the button, panel in a spanning `gridcell` | `features/detail` | ☐ todo |
 | **Row drag** | Grip per row (`[data-dg-drag-handle]`), pointer and keyboard (Space + arrows), drop before/after/inside (tree), `canDropRow`, no drop into own descendants, disabled while sorted or grouped, drag preview, announcements | `features/rowDrag` | ☐ todo |
@@ -517,7 +517,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 | unit/views | 31 | tests/unit/views | ☑ ported |
 | components/ApiRenames | 11 | tests/components/ApiRenames | ◐ 7/11 ported |
 | components/CellEditing | 25 | tests/components/CellEditing | ☑ ported |
-| components/CellMenu | 10 | tests/components/CellMenu | ◐ 9/10 ported |
+| components/CellMenu | 10 | tests/components/CellMenu | ☑ ported |
 | components/ClassNames | 2 | tests/components/ClassNames | ☑ ported |
 | components/DataGrid | 2 | tests/components/DataGrid | ☑ ported |
 | components/DataGridBehaviour | 25 | tests/components/DataGridBehaviour | ☑ ported |
@@ -536,15 +536,15 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 | components/ReactQueryAdapter | 1 | tests/components/ReactQueryAdapter | ☐ todo |
 | components/RowDrag | 22 | tests/components/RowDrag | ☐ todo |
 | components/RowEditing | 11 | tests/components/RowEditing | ☑ ported |
-| components/RowGrouping | 21 | tests/components/RowGrouping | ☐ todo |
-| components/ServerGrouping | 36 | tests/components/ServerGrouping | ☐ todo |
+| components/RowGrouping | 21 | tests/components/RowGrouping | ☑ ported |
+| components/ServerGrouping | 36 | tests/components/ServerGrouping | ☑ ported |
 | components/TreeData | 9 | tests/components/TreeData | ☐ todo |
 | ssr/ssr | 5 | tests/ssr/ssr (`@vue/server-renderer`) | ☐ todo |
 | **Total** | **743** | | |
 
 **New Vue-only tests:** `v-model:config` sync, every emit's payload against the React callback args, scoped slot props (`#error`, `#toolbar`, `#detail`, `#tree-label`, `#empty`, `#loading`), `defineExpose` (all 25 methods), function-prop listeners (`@cell-edit` returning a Promise), plugin install + global registration, theme provider inject, listener cleanup on unmount.
 
-**E2E (D19):** `a11y, brand*, cell-menu, editing, fill-handle, grid, grouping, header, install, landing*, master-detail, pagination, pinned-rows, row-drag, tree, visual`. Specs marked * test the docs site; the docs site mirrors React's, so they are ported as-is. Status: `brand` ☑ and `install` ☑ (ported verbatim, names swapped), `grid` ◐ (sorting, column drag ×4, resize, pin, range copy, global search, sidebar hide, export CSV, persist across reload, undo; RTL pin with the i18n page), `cell-menu` ☑, `editing` ☑, `fill-handle` ☑, `landing` ☐ (Phase 6 landing page); Vue-only `site.spec.ts` pins the shell (sidebar, drawer, table of contents, live examples, header/footer links, axe).
+**E2E (D19):** `a11y, brand*, cell-menu, editing, fill-handle, grid, grouping, header, install, landing*, master-detail, pagination, pinned-rows, row-drag, tree, visual`. Specs marked * test the docs site; the docs site mirrors React's, so they are ported as-is. Status: `brand` ☑ and `install` ☑ (ported verbatim, names swapped), `grid` ◐ (sorting, column drag ×4, resize, pin, range copy, global search, sidebar hide, export CSV, persist across reload, undo; RTL pin with the i18n page), `cell-menu` ☑, `editing` ☑, `fill-handle` ☑, `grouping` ☑, `landing` ☐ (Phase 6 landing page); Vue-only `site.spec.ts` pins the shell (sidebar, drawer, table of contents, live examples, header/footer links, axe).
 
 **Edge cases and invariants pinned by these tests** (from React's tests and CLAUDE.md lessons):
 - Blank group values form one "(Blank)" group; `null` must not become `"null"`.
@@ -569,7 +569,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 
 ## 8. Playground (one page per React example)
 
-`Alignment, ApiStorage, BasicGrid, CellEditing, CellMenu, CellRange, ControlledConfig, CustomEditor, CustomTheme, DragAndDrop, EmptyLoading, ErrorHandling, Export, ExportAll, FillHandle, Filtering, GroupedColumns, HeaderMenu, Headless, Hotkeys, I18nRtl, InfiniteReactQuery (→ InfiniteVueQuery), InfiniteScroll, KitchenSink, MasterDetail, MasterDetailForm, MasterDetailSingle, MultiSort, Pagination, PerfBench, Persistence, PinnedRows, Pinning, Playground, QuickStart, Resizing, RowDrag, RowEditing, RowGroupingGrid, RowSelection, SavedViews, SelectAcrossPages, ServerFilters, ServerGroupingGrid, ServerPagination, Sidebar, SpreadsheetEditing, Theming, TreeData, TreeDataOrgChart, TreeRowDrag, UrlState, Virtualization`. That's 53 `.vue` pages sharing ported `columns.ts` + `mockApi.ts`. Status: ◐ 31/53 (BasicGrid, QuickStart, MultiSort, Virtualization, EmptyLoading, ErrorHandling, GroupedColumns, Resizing, Pinning, Alignment, DragAndDrop, HeaderMenu, Filtering, ServerFilters, RowSelection, SelectAcrossPages, CellRange, Sidebar, CellMenu, Export, ExportAll, Persistence, SavedViews, ControlledConfig, ApiStorage, UrlState, CellEditing, CustomEditor, RowEditing, SpreadsheetEditing, FillHandle).
+`Alignment, ApiStorage, BasicGrid, CellEditing, CellMenu, CellRange, ControlledConfig, CustomEditor, CustomTheme, DragAndDrop, EmptyLoading, ErrorHandling, Export, ExportAll, FillHandle, Filtering, GroupedColumns, HeaderMenu, Headless, Hotkeys, I18nRtl, InfiniteReactQuery (→ InfiniteVueQuery), InfiniteScroll, KitchenSink, MasterDetail, MasterDetailForm, MasterDetailSingle, MultiSort, Pagination, PerfBench, Persistence, PinnedRows, Pinning, Playground, QuickStart, Resizing, RowDrag, RowEditing, RowGroupingGrid, RowSelection, SavedViews, SelectAcrossPages, ServerFilters, ServerGroupingGrid, ServerPagination, Sidebar, SpreadsheetEditing, Theming, TreeData, TreeDataOrgChart, TreeRowDrag, UrlState, Virtualization`. That's 53 `.vue` pages sharing ported `columns.ts` + `mockApi.ts`. Status: ◐ 33/53 (BasicGrid, QuickStart, MultiSort, Virtualization, EmptyLoading, ErrorHandling, GroupedColumns, Resizing, Pinning, Alignment, DragAndDrop, HeaderMenu, Filtering, ServerFilters, RowSelection, SelectAcrossPages, CellRange, Sidebar, CellMenu, Export, ExportAll, Persistence, SavedViews, ControlledConfig, ApiStorage, UrlState, CellEditing, CustomEditor, RowEditing, SpreadsheetEditing, FillHandle, RowGroupingGrid, ServerGroupingGrid).
 
 ---
 

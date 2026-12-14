@@ -10,6 +10,11 @@ import type {
   DataGridProps,
   DataGridSlots,
   ExportOptions,
+  FetchGroupsParams,
+  FetchGroupsResult,
+  FetchPageParams,
+  FetchPageResult,
+  RowDropEvent,
 } from '../types';
 import type { ColumnLayout } from './layout';
 import type { CellMenuTarget } from '../features/menu/CellMenu.vue';
@@ -36,7 +41,27 @@ export type DataGridEmitCallback =
   | 'onDetailExpandedChange';
 
 /** `<DataGrid>`'s props: React's, minus the callbacks that are events. */
-export type DataGridComponentProps<TData extends RowData> = Omit<DataGridProps<TData>, DataGridEmitCallback>;
+/**
+ * The props `DataGrid.vue` declares. `defineProps` turns these types into runtime prop types, and it reads a
+ * `BivariantFn` (`{ bivarianceHack(...): R }['bivarianceHack']`) as its return type: `fetchPage` became a `Promise`
+ * prop and `canDropRow` a `Boolean` one (left out, it was `false`). Plain function types here keep them functions; the
+ * public `DataGridProps` keep `BivariantFn`, and `any` cursors accept the same typed fetchers it does.
+ */
+export type DataGridComponentProps<TData extends RowData> = Omit<
+  DataGridProps<TData>,
+  DataGridEmitCallback | 'fetchPage' | 'fetchGroups' | 'canDropRow' | 'hasDetail'
+> & {
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  /** @see DataGridProps.fetchPage */
+  fetchPage?: (params: FetchPageParams<any>) => Promise<FetchPageResult<TData, any>>;
+  /** @see DataGridProps.fetchGroups */
+  fetchGroups?: (params: FetchGroupsParams<any>) => Promise<FetchGroupsResult<any>>;
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+  /** @see DataGridProps.canDropRow */
+  canDropRow?: (event: RowDropEvent<TData>) => boolean;
+  /** @see DataGridProps.hasDetail */
+  hasDetail?: (row: TData) => boolean;
+};
 
 /** `<DataGrid>`'s `emit`, typed by event. */
 export type GridEmit<TData extends RowData> = <K extends keyof DataGridEmits<TData>>(event: K, ...args: DataGridEmits<TData>[K]) => void;

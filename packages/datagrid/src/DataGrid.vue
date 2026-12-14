@@ -54,6 +54,8 @@ import { useDataGrid, type UseDataGridOptions } from './core/useDataGrid';
 import { isSystemColumn } from './core/columns';
 import { useFillHandle } from './features/fill/useFillHandle';
 import Pager from './features/pagination/Pager.vue';
+import GroupPanel, { GROUP_PANEL_ID } from './features/grouping/GroupPanel.vue';
+import FooterTotals from './features/grouping/FooterTotals.vue';
 import { provideGridUi, type DataGridComponentProps, type GridUiContextValue } from './components/GridContext';
 import type { ColumnLayout } from './components/layout';
 import Header from './components/Header/Header.vue';
@@ -107,6 +109,9 @@ const props = withDefaults(defineProps<DataGridComponentProps<TData>>(), {
   cellSelection: undefined,
   showGroupPanel: undefined,
   showFooterTotals: undefined,
+  // `VNodeChild` includes `boolean`, so these compile to Boolean props: without a default, unset reads as `false`.
+  emptyState: undefined,
+  loadingState: undefined,
 });
 const emit = defineEmits<DataGridEmits<TData>>();
 const slots = defineSlots<DataGridSlots<TData>>();
@@ -175,7 +180,16 @@ const searchRef = ref<HTMLInputElement | null>(null);
 const portal = shallowRef<HTMLElement | null>(null);
 
 /** A header dropped on another header moves it there (the move rules refuse other parents). */
-const onHeaderDrop = (activeId: string, overId: string) => grid.actions.moveColumn(activeId, overId);
+const onHeaderDrop = (activeId: string, overId: string) => {
+  if (overId === GROUP_PANEL_ID) {
+    const grouping = grid.config.grouping ?? [];
+    const isLeaf = (grid.columnIndex.get(activeId)?.children.length ?? 0) === 0;
+    if (!isLeaf || grouping.includes(activeId)) return false;
+    grid.actions.setGrouping([...grouping, activeId]);
+    return true;
+  }
+  return grid.actions.moveColumn(activeId, overId);
+};
 
 const regions = computed(() => {
   const start = table.getStartVisibleLeafColumns();
@@ -986,7 +1000,8 @@ const onScrollFocus = (e: FocusEvent) => {
     :style="{ ...cssVars, height: typeof props.height === 'number' ? `${props.height}px` : props.height }"
   >
     <ToolbarSlot />
-    <ColumnDndContext axis="horizontal" :on-move="onHeaderDrop" :get-label="grid.getLabel">
+    <ColumnDndContext :axis="props.showGroupPanel && grid.groupingEnabled ? 'free' : 'horizontal'" :on-move="onHeaderDrop" :get-label="grid.getLabel">
+    <GroupPanel v-if="props.showGroupPanel && grid.groupingEnabled" />
     <FilterChips />
     <div
       v-if="grid.selection.state.mode === 'some' && checkboxSelection && props.selectionMode === 'multiple' && loadedSelected && moreThanLoaded"
@@ -1051,6 +1066,7 @@ const onScrollFocus = (e: FocusEvent) => {
         </Empty>
         <VirtualBody v-else :threshold="props.loadMoreThreshold" />
         <ErrorState v-if="grid.data.status === 'error' && grid.rows.length > 0" :error="grid.data.error" :retry="grid.data.retry" :render="errorRender" />
+        <FooterTotals v-if="props.showFooterTotals" />
       </div>
       <ColumnsSidebar v-if="showSidebar && !sidebarLeft" :options="props.sidebar ?? {}" />
     </div>
