@@ -24,10 +24,10 @@ test('the main entry exports the documented runtime API', () => {
   expect(names).toBeNull();
   expect(Object.keys(main).sort()).toEqual(
     [
-      // Vue: the `GridWise` plugin (also the default export); `DataGridThemeProvider` arrives with the styled grid.
-      'CONFIG_VERSION', 'DataGrid', 'GridWise', 'TREE_COLUMN_ID', 'aggregations', 'antdTheme', 'bootstrapTheme', 'default',
+      // Vue: the `GridWise` plugin (also the default export) and `provideDataGridTheme`, the provider as a composable.
+      'CONFIG_VERSION', 'DataGrid', 'DataGridThemeProvider', 'GridWise', 'TREE_COLUMN_ID', 'aggregations', 'antdTheme', 'bootstrapTheme', 'default',
       'chakraTheme', 'configsEqual', 'defaultDensity', 'defaultHotkeys', 'defaultTheme', 'en', 'localStorageAdapter',
-      'materialTheme', 'matchFilter', 'memoryStorageAdapter', 'mergeLocale', 'noopStorageAdapter', 'sessionStorageAdapter',
+      'materialTheme', 'matchFilter', 'memoryStorageAdapter', 'mergeLocale', 'noopStorageAdapter', 'provideDataGridTheme', 'sessionStorageAdapter',
       'shadcnTheme', 'themes', 'useDataGrid',
     ].sort(),
   );

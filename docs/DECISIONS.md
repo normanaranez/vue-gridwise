@@ -163,3 +163,9 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **Pinned rows render from their own core-only `useTable`**, as in React, with options pushed synchronously (`flush: 'sync'`) like the grid's own table. Each cell is a small component, so a custom `cell` renderer gets a real cell context through `FlexRender`.
 - **Footer totals sit inside the sticky bottom block when there are pinned bottom rows**, as React does; without them, `FooterTotals` renders on its own as before.
 - **`useRowDrag` caches its arguments in a `computed`** (fix found by this slice's full run): reading the getter per call rebuilt the arguments for every row, and React's "lifting a row in a large grid stays fast" twin went over 400 ms under load.
+
+## Phase 4.15: theming (2026-12-14)
+
+- **`DataGridThemeProvider` and `provideDataGridTheme` are exported, and the `GridWise` plugin registers the provider globally** (spec §4, D18). `provideDataGridTheme` takes a getter, so a theme computed from app state follows it.
+- **The provider's `density` has no effect, as in React.** The grid's config always has a density (`'standard'` unless `initialConfig` sets one), and it wins over the provider's (`config.density ?? themeCtx.density`). React's docs only promise theme and mode. Kept for parity, reported to the user; a fix belongs in both libraries.
+- **Visual baselines are Vue's own**, recorded in the CI Docker image. React's baselines can't match: the example frame names `Theming.vue`, and the docs content column is 808 px wide here against React's 1032 px (a docs-shell difference, Phase 6). The grids themselves match React's screenshots by eye for every preset checked.

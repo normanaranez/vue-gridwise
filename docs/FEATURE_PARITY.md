@@ -52,9 +52,9 @@ All decisions are final in the design doc: [`superpowers/specs/2026-12-14-vue-po
 | `useDataGrid` | hook | composable `useDataGrid` | ☑ done |
 | `DataGridInstance`, `GridActions`, `DataState`, `UseDataGridOptions` | types | same names | ☑ done |
 | `GridConfigApi`, `UpdateOptions`, `ColumnNode`, `ColumnInfo`, `RowSelectionApi`, `TreeState`, `ServerGroupsApi`, `ServerNode`, `ViewsApi`, `InfiniteStatus`, `DataQuery`, `MigrateFn` (`publicTypes.ts`) | types | same names | ☑ done |
-| `DataGridThemeProvider` | component | `DataGridThemeProvider.vue` + `provideDataGridTheme()` (D18) | ☐ todo |
+| `DataGridThemeProvider` | component | `DataGridThemeProvider.vue` + `provideDataGridTheme()` (D18) | ☑ done (Phase 4.15; `ThemeProvider` tests, `visual.spec`) |
 | `themes`, `defaultTheme`, `materialTheme`, `antdTheme`, `bootstrapTheme`, `chakraTheme`, `shadcnTheme` | theme presets | same (pure TS, copied) | ☑ done |
-| `ThemeName`, `GridTokens`, `DensityTokens`, `ThemeOverrides` | types | same | ☐ todo |
+| `ThemeName`, `GridTokens`, `DensityTokens`, `ThemeOverrides` | types | same | ☑ done (exported; Phase 4.15) |
 | `defaultDensity` | constant | same | ☑ done |
 | `en` | locale | same | ☑ done |
 | `mergeLocale` | function | same (moved into a non-component module) | ☑ done |
@@ -137,8 +137,8 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `copyHeaders` | `boolean` |  | false | Copying cells or rows puts the column headers on the first line. | prop (same name) | ☑ done (e2e copy range) |
 | `floatingFilters` | `boolean` |  | false | Shows a row of filters under the column headers. | prop (same name) | ☑ done (twin `classNames.filterCell`) |
 | `showToolbar` | `boolean` |  | true | Shows the toolbar above the grid (search, views, undo/redo, density, export and the sidebar toggle). | prop (same name) | ☑ done (Phase 4.5) |
-| `theme` | `ThemeInput` |  |  | Theme overrides for this grid. Takes precedence over a surrounding `ThemeProvider`. | prop (same name) | ☐ todo |
-| `colorMode` | `ColorMode` |  |  | Light or dark colors. Default: the surrounding `ThemeProvider`'s mode, otherwise `'light'`. | prop (same name) | ☐ todo |
+| `theme` | `ThemeInput` |  |  | Theme overrides for this grid. Takes precedence over a surrounding `ThemeProvider`. | prop (same name) | ☑ done (Phase 4.15; `ThemeProvider` tests, `visual.spec`) |
+| `colorMode` | `ColorMode` |  |  | Light or dark colors. Default: the surrounding `ThemeProvider`'s mode, otherwise `'light'`. | prop (same name) | ☑ done (Phase 4.15; `ThemeProvider` tests, `visual.spec`) |
 | `locale` | `Partial<GridLocale>` |  |  | Replaces some or all of the built-in English UI text. | prop | ☐ todo |
 | `dir` | `'ltr' \| 'rtl'` |  |  | Text direction. `'rtl'` mirrors the layout and the arrow keys. | prop (same name) | ☐ todo |
 | `classNames` | `Partial<Record<ClassNameSlot, string>>` |  |  | Extra CSS classes for parts of the grid. | prop `classNames` (same slots). Root `class`/`style` fall through natively | ☐ todo |
@@ -385,10 +385,10 @@ Vue: composable `useDataGrid(options)` returns a `shallowReactive` object with t
 
 | Prop | Type | Description | Vue | Status |
 | --- | --- | --- | --- | --- |
-| `theme` | `ThemeInput` | Theme for every grid below. A grid's own `theme` wins | prop | ☐ todo |
-| `colorMode` | `ColorMode` | Default mode for grids below | prop | ☐ todo |
-| `density` | `Density` | Default density for grids below | prop | ☐ todo |
-| `children` | `ReactNode` | | default slot | ☐ todo |
+| `theme` | `ThemeInput` | Theme for every grid below. A grid's own `theme` wins | prop | ☑ done (Phase 4.15; `ThemeProvider` tests, `visual.spec`) |
+| `colorMode` | `ColorMode` | Default mode for grids below | prop | ☑ done (Phase 4.15; `ThemeProvider` tests, `visual.spec`) |
+| `density` | `Density` | Default density for grids below | prop | ☑ done (kept as in React: shadowed by the grid's config density; DECISIONS 4.15) |
+| `children` | `ReactNode` | | default slot | ☑ done (default slot) |
 
 ---
 
@@ -415,7 +415,7 @@ Public hooks are `useDataGrid` and `useGridInfiniteQuery`, specified above. The 
 | `useStickyStacks` (`features/pinnedRows/useStickyStacks.ts`) | Measures header + pinned top/bottom stacks | `useStickyStacks` (ResizeObserver, SSR-guarded) | ☐ todo |
 | `useGridHotkeys` (`features/hotkeys/useGridHotkeys.ts`) | Configurable shortcuts on the document with target filtering (`isGridTarget`, `[data-dg-drag-handle]`), arrow/Home/End/PageUp/PageDown/Enter/Escape/F2 navigation keys | `useGridHotkeys` (`@tanstack/vue-hotkeys`) | ☐ todo |
 | `useWarnOnce` (`core/warnOnce.ts`) | Dev-only warnings | `useWarnOnce` | ◐ ported (`core/warnOnce.ts`, a watcher); covered once a warning's component test lands |
-| `useLocale` / `useThemeContext` / grid UI context | Context readers | `inject` helpers (§4) | ◐ `provideLocale`/`useLocale` (ref) ported; consumers in Phase 4 |
+| `useLocale` / `useThemeContext` / grid UI context | Context readers | `inject` helpers (§4) | ☑ done (inject helpers) |
 
 ---
 
@@ -423,7 +423,7 @@ Public hooks are `useDataGrid` and `useGridInfiniteQuery`, specified above. The 
 
 | React context | Provides | Consumers | Vue (same module as React's provider) | Status |
 | --- | --- | --- | --- | --- |
-| `ThemeContext` (`theme/ThemeProvider.tsx`) | `{ theme?, colorMode?, density? }` | `DataGrid` (merged under its own props) | `DataGridThemeKey: InjectionKey<ThemeContextValue>`, default `{}` | ☐ todo |
+| `ThemeContext` (`theme/ThemeProvider.tsx`) | `{ theme?, colorMode?, density? }` | `DataGrid` (merged under its own props) | `DataGridThemeKey: InjectionKey<ThemeContextValue>`, default `{}` | ☑ done (Phase 4.15) |
 | `LocaleContext` (`features/i18n/LocaleProvider.tsx`) | merged `GridLocale` (default `en`) | every component with UI text | `LocaleKey` | ◐ `LocaleKey` + `provideLocale`/`useLocale` + `LocaleProvider` (Phase 3); consumers in Phase 4 |
 | `GridUiContext` (`components/GridContext.tsx`) | grid instance, UI props, virtualizer, refs, focus/range/editing/drag state shared across header, body, menus and sidebar | all internal components | `GridUiKey`, with `useGridUi()` throwing outside a grid | ◐ `GridUiKey`/`provideGridUi`/`useGridUi` with `grid` (Phase 3); the UI members in Phase 4 |
 
@@ -463,7 +463,7 @@ Each row is ported from the named React source and verified by the ported tests 
 | **Overlays / states** | Loading skeleton, `loadingState`, empty state, error state with retry, saving/busy flags | `components/Overlay` | ◐ ported with slots `#empty`/`#loading`/`#error` and the props (4.1; `ErrorHandling`, `EmptyLoading` examples); slot tests with 4.17 |
 | **Render errors** | Per-cell error boundary, error mark, `onRenderError(error, {rowId, columnId})` | `components/Body/CellErrorBoundary.tsx` | ☑ ported (`CellErrorBoundary` twins; `render-error` event) |
 | **i18n / RTL** | `locale` merge over `en` (154 keys), `dir='rtl'` mirrors layout and arrow keys | `features/i18n` | ◐ locale provided by the grid, `dir` and RTL twins (4.1); i18n example (4.16) |
-| **Theming** | `theme` (full or overrides with `base`), presets, `colorMode`, densities (compact 28/32/8, standard 36/40/12, comfortable 48/52/16), `rowHeight` override, `--dg-*` CSS vars on root, `data-dg-theme`/`data-dg-mode`/`data-dg-density` | `theme/*` | ◐ theme, color mode, density, CSS vars on the root (4.1); `DataGridThemeProvider` twins and examples (4.15) |
+| **Theming** | `theme` (full or overrides with `base`), presets, `colorMode`, densities (compact 28/32/8, standard 36/40/12, comfortable 48/52/16), `rowHeight` override, `--dg-*` CSS vars on root, `data-dg-theme`/`data-dg-mode`/`data-dg-density` | `theme/*` | ☑ done (Phase 4.15; `ThemeProvider` tests, `visual.spec`) |
 | **SSR** | No DOM globals at module scope; renders client, server (no fetch) and grouped/RTL/themed grids; no storage on the server; isomorphic layout effect | `tests/ssr/ssr.test.tsx` | ☐ todo |
 | **Performance** | Throttled scroll/pointer handlers, debounced config save, filter and sizing callbacks, O(1) per-row checks, perf bench | `bench/run.ts` | ☐ todo |
 | **Touch / pointer** | Pointer events for resize, range, fill and row drag; dnd-kit pointer sensor with a 6 px activation distance | various | ☑ done (dnd-kit pointer sensor 6 px, resize, range, fill, row drag) |
@@ -479,7 +479,7 @@ Each row is ported from the named React source and verified by the ported tests 
 | Component classes | `.dg-root`, `.dg-cell`, `.dg-cell-content`, `.dg-row`, `.dg-pinned-start`, `.dg-pinned-end`, `.dg-sticky`, `.dg-sr`, `.dg-skeleton`, `.dg-detail`, `.dg-editor`, `.dg-editor-wrap`, `.dg-edit-msg`, `.dg-fill-handle`, `.dg-drag-handle`, `.dg-drag-preview`, `.dg-range`, `.dg-overlay`, `.dg-selected`, `.dg-tab-*`, `.dg-panel-*`, `.dg-shortcuts-title`, `.dg-export-scope`, `.dg-export-format` | Same | ☐ todo |
 | CSS variables (26 tokens + 3 density) | `--dg-bg --dg-header-bg --dg-header-text --dg-border --dg-row-hover --dg-row-selected --dg-row-stripe --dg-range-bg --dg-range-border --dg-text --dg-text-muted --dg-accent --dg-accent-text --dg-danger --dg-radius --dg-font --dg-font-size --dg-header-font-weight --dg-pinned-shadow --dg-focus-ring --dg-menu-bg --dg-menu-shadow --dg-input-bg --dg-input-border --dg-overlay-bg --dg-skeleton`, `--dg-row-height --dg-header-height --dg-cell-px` | Same names, same `themeToCssVars` | ☐ todo |
 | Data attributes | `data-dg-mode`, `data-dg-theme`, `data-dg-density`, `data-dg-detail`, `data-dg-drag-handle`, `data-dg-drag-preview`, `data-dg-fill-handle`, `data-dg-sticky`, `data-row-id` | Same | ☐ todo |
-| Dark variant | `@custom-variant dark` on `[data-dg-mode="dark"]` | Same | ☐ todo |
+| Dark variant | `@custom-variant dark` on `[data-dg-mode="dark"]` | Same | ☑ done (visual.spec dark baselines) |
 | `classNames` slots (16) | `root toolbar header headerCell filterCell body row cell sidebar menu overlay editor pager pinnedRow rowDragHandle fillHandle` | Same prop | ☐ todo |
 | `className` / `style` passthrough | Not a prop in React (root uses `classNames.root`) | Native `class`/`style` fall through to the root, plus `classNames` | ☐ todo |
 
@@ -544,7 +544,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 
 **New Vue-only tests:** `v-model:config` sync, every emit's payload against the React callback args, scoped slot props (`#error`, `#toolbar`, `#detail`, `#tree-label`, `#empty`, `#loading`), `defineExpose` (all 25 methods), function-prop listeners (`@cell-edit` returning a Promise), plugin install + global registration, theme provider inject, listener cleanup on unmount.
 
-**E2E (D19):** `a11y, brand*, cell-menu, editing, fill-handle, grid, grouping, header, install, landing*, master-detail, pagination, pinned-rows, row-drag, tree, visual`. Specs marked * test the docs site; the docs site mirrors React's, so they are ported as-is. Status: `brand` ☑ and `install` ☑ (ported verbatim, names swapped), `grid` ◐ (sorting, column drag ×4, resize, pin, range copy, global search, sidebar hide, export CSV, persist across reload, undo; RTL pin with the i18n page), `cell-menu` ☑, `editing` ☑, `fill-handle` ☑, `grouping` ☑, `tree` ☑, `master-detail` ☑, `row-drag` ☑, `pinned-rows` ☑, `pagination` ☑, `landing` ☐ (Phase 6 landing page); Vue-only `site.spec.ts` pins the shell (sidebar, drawer, table of contents, live examples, header/footer links, axe).
+**E2E (D19):** `a11y, brand*, cell-menu, editing, fill-handle, grid, grouping, header, install, landing*, master-detail, pagination, pinned-rows, row-drag, tree, visual`. Specs marked * test the docs site; the docs site mirrors React's, so they are ported as-is. Status: `brand` ☑ and `install` ☑ (ported verbatim, names swapped), `grid` ◐ (sorting, column drag ×4, resize, pin, range copy, global search, sidebar hide, export CSV, persist across reload, undo; RTL pin with the i18n page), `cell-menu` ☑, `editing` ☑, `fill-handle` ☑, `grouping` ☑, `tree` ☑, `master-detail` ☑, `row-drag` ☑, `pinned-rows` ☑, `pagination` ☑, `visual` ☑ (Vue baselines recorded in the CI image), `landing` ☐ (Phase 6 landing page); Vue-only `site.spec.ts` pins the shell (sidebar, drawer, table of contents, live examples, header/footer links, axe).
 
 **Edge cases and invariants pinned by these tests** (from React's tests and CLAUDE.md lessons):
 - Blank group values form one "(Blank)" group; `null` must not become `"null"`.
@@ -569,7 +569,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 
 ## 8. Playground (one page per React example)
 
-`Alignment, ApiStorage, BasicGrid, CellEditing, CellMenu, CellRange, ControlledConfig, CustomEditor, CustomTheme, DragAndDrop, EmptyLoading, ErrorHandling, Export, ExportAll, FillHandle, Filtering, GroupedColumns, HeaderMenu, Headless, Hotkeys, I18nRtl, InfiniteReactQuery (→ InfiniteVueQuery), InfiniteScroll, KitchenSink, MasterDetail, MasterDetailForm, MasterDetailSingle, MultiSort, Pagination, PerfBench, Persistence, PinnedRows, Pinning, Playground, QuickStart, Resizing, RowDrag, RowEditing, RowGroupingGrid, RowSelection, SavedViews, SelectAcrossPages, ServerFilters, ServerGroupingGrid, ServerPagination, Sidebar, SpreadsheetEditing, Theming, TreeData, TreeDataOrgChart, TreeRowDrag, UrlState, Virtualization`. That's 53 `.vue` pages sharing ported `columns.ts` + `mockApi.ts`. Status: ◐ 43/53 (BasicGrid, QuickStart, MultiSort, Virtualization, EmptyLoading, ErrorHandling, GroupedColumns, Resizing, Pinning, Alignment, DragAndDrop, HeaderMenu, Filtering, ServerFilters, RowSelection, SelectAcrossPages, CellRange, Sidebar, CellMenu, Export, ExportAll, Persistence, SavedViews, ControlledConfig, ApiStorage, UrlState, CellEditing, CustomEditor, RowEditing, SpreadsheetEditing, FillHandle, RowGroupingGrid, ServerGroupingGrid, TreeData, TreeDataOrgChart, MasterDetail, MasterDetailForm, MasterDetailSingle, RowDrag, TreeRowDrag, PinnedRows, Pagination, ServerPagination).
+`Alignment, ApiStorage, BasicGrid, CellEditing, CellMenu, CellRange, ControlledConfig, CustomEditor, CustomTheme, DragAndDrop, EmptyLoading, ErrorHandling, Export, ExportAll, FillHandle, Filtering, GroupedColumns, HeaderMenu, Headless, Hotkeys, I18nRtl, InfiniteReactQuery (→ InfiniteVueQuery), InfiniteScroll, KitchenSink, MasterDetail, MasterDetailForm, MasterDetailSingle, MultiSort, Pagination, PerfBench, Persistence, PinnedRows, Pinning, Playground, QuickStart, Resizing, RowDrag, RowEditing, RowGroupingGrid, RowSelection, SavedViews, SelectAcrossPages, ServerFilters, ServerGroupingGrid, ServerPagination, Sidebar, SpreadsheetEditing, Theming, TreeData, TreeDataOrgChart, TreeRowDrag, UrlState, Virtualization`. That's 53 `.vue` pages sharing ported `columns.ts` + `mockApi.ts`. Status: ◐ 45/53 (BasicGrid, QuickStart, MultiSort, Virtualization, EmptyLoading, ErrorHandling, GroupedColumns, Resizing, Pinning, Alignment, DragAndDrop, HeaderMenu, Filtering, ServerFilters, RowSelection, SelectAcrossPages, CellRange, Sidebar, CellMenu, Export, ExportAll, Persistence, SavedViews, ControlledConfig, ApiStorage, UrlState, CellEditing, CustomEditor, RowEditing, SpreadsheetEditing, FillHandle, RowGroupingGrid, ServerGroupingGrid, TreeData, TreeDataOrgChart, MasterDetail, MasterDetailForm, MasterDetailSingle, RowDrag, TreeRowDrag, PinnedRows, Pagination, ServerPagination, Theming, CustomTheme).
 
 ---
 

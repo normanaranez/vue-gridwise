@@ -10,6 +10,7 @@ import { GridWise } from './plugin';
 export { DataGrid, GridWise };
 export default GridWise;
 
+export { DataGridThemeProvider, provideDataGridTheme } from './theme/ThemeProvider';
 export { themes, defaultTheme, materialTheme, antdTheme, bootstrapTheme, chakraTheme, shadcnTheme } from './theme/presets';
 export type { ThemeName } from './theme/presets';
 export { defaultDensity } from './theme/tokens';
@@ -47,5 +48,6 @@ export type * from './types';
 declare module 'vue' {
   interface GlobalComponents {
     DataGrid: typeof DataGrid;
+    DataGridThemeProvider: typeof import('./theme/ThemeProvider').DataGridThemeProvider;
   }
 }

@@ -1,5 +1,6 @@
 import type { Plugin } from 'vue';
 import DataGrid from './DataGrid.vue';
+import { DataGridThemeProvider } from './theme/ThemeProvider';
 
 /**
  * Registers the grid components globally: `app.use(GridWise)`. Named imports (`import { DataGrid } from
@@ -8,5 +9,6 @@ import DataGrid from './DataGrid.vue';
 export const GridWise: Plugin = {
   install(app) {
     app.component('DataGrid', DataGrid);
+    app.component('DataGridThemeProvider', DataGridThemeProvider);
   },
 };

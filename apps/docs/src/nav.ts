@@ -53,6 +53,12 @@ export const nav: NavSection[] = [
     ],
   },
   {
+    title: 'Customization',
+    pages: [
+      { slug: 'theming', title: 'Theming', keywords: 'material antd bootstrap chakra shadcn dark mode density tokens' },
+    ],
+  },
+  {
     title: 'API Reference',
     pages: [
       { slug: 'api/config', title: 'GridConfig schema', keywords: 'version migrate persistence' },
