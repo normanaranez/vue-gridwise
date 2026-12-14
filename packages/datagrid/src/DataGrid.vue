@@ -48,6 +48,7 @@ import type {
   ExportOptions,
   GridColumnDef,
   GridConfig,
+  GridRow,
   ConfigChangeMeta,
 } from './types';
 import { useDataGrid, type UseDataGridOptions } from './core/useDataGrid';
@@ -63,6 +64,7 @@ import VirtualBody, { LOADING_MORE_ROWS } from './components/Body/VirtualBody.vu
 import ColumnDndContext from './features/dnd/HeaderDndContext.vue';
 import FilterChips from './features/filter/FilterChips.vue';
 import { createSelectionColumn } from './features/selection/SelectionColumn';
+import { createExpandColumn, detailModeOf, setAllDetails, setDetail, type DetailTable } from './features/detail/useMasterDetail';
 import Announcer, { type AnnouncerHandle } from './components/Announcer.vue';
 import Toolbar from './components/Toolbar/Toolbar.vue';
 import ColumnsSidebar from './components/Sidebar/ColumnsSidebar.vue';
@@ -123,9 +125,16 @@ const classNames = computed(() => props.classNames ?? {});
 
 /* ------------------------------ grid model ----------------------------- */
 
+// Master-detail is on with the `#detail` slot (it wins) or `renderDetail`; the core only knows `renderDetail`.
+const renderDetail = computed<((row: GridRow<TData>) => VNodeChild) | undefined>(() => {
+  const slot = slots.detail;
+  return slot ? (row) => slot({ row }) : props.renderDetail;
+});
+
 const systemColumns = computed<GridColumnDef<TData>[]>(() => {
   const cols: GridColumnDef<TData>[] = [];
   if (checkboxSelection.value && props.selectionMode !== 'none') cols.push(createSelectionColumn<TData>());
+  if (renderDetail.value && !props.treeData) cols.push(createExpandColumn<TData>());
   return cols;
 });
 
@@ -155,11 +164,17 @@ const grid = useDataGrid<TData>(
     ({
       ...props,
       ...callbacks(),
+      renderDetail: renderDetail.value,
       selectionMode: props.selectionMode,
       systemColumns: systemColumns.value,
     }) as UseDataGridOptions<TData>,
 );
 const table = grid.table;
+const detailTable = table as unknown as DetailTable<TData>;
+// React calls `onDetailExpandedChange`; here it's the `detail-expanded-change` event.
+const onDetailToggle = (row: TData, expanded: boolean) => emit('detail-expanded-change', row, expanded);
+/** Opens or closes a row's detail panel: the expand button, the hotkey and the ref all come here. */
+const toggleDetail = (row: GridRow<TData>, expanded: boolean) => setDetail(detailTable, row, expanded, detailModeOf(props), onDetailToggle);
 const locale = provideLocale(() => props.locale);
 
 /* -------------------------------- theme -------------------------------- */
@@ -810,6 +825,7 @@ useGridHotkeys(
         if (!f) return;
         if (grid.isGroupRow(f.row)) toggleGroupRow(f.row);
         else if (props.treeData && f.row.getCanExpand()) f.row.toggleExpanded();
+        else if (renderDetail.value) toggleDetail(f.row, !f.row.getIsExpanded());
       },
     },
   }),
@@ -844,12 +860,17 @@ const api: DataGridRef<TData> = {
   expandAll: () => {
     if (grid.tree) grid.tree.expandAll();
     else if (grid.grouped) table.toggleAllRowsExpanded(true);
+    else if (renderDetail.value) setAllDetails(detailTable, true, detailModeOf(props), onDetailToggle);
   },
   collapseAll: () => {
     if (grid.tree) grid.tree.collapseAll();
     else if (grid.grouped) table.toggleAllRowsExpanded(false);
+    else if (renderDetail.value) setAllDetails(detailTable, false, detailModeOf(props), onDetailToggle);
   },
-  setDetailExpanded: () => undefined,
+  setDetailExpanded: (rowId, expanded) => {
+    const row = table.getCoreRowModel().rowsById[rowId];
+    if (row && renderDetail.value && !grid.tree) toggleDetail(row, expanded);
+  },
   startEditing: (rowId, columnId) => {
     const row = table.getPrePaginatedRowModel().rowsById[rowId];
     if (!row || !editing.isEditable(row, columnId)) return;
@@ -925,6 +946,7 @@ const ctx: GridUiContextValue<TData> = {
   setFilterOpenFor: (id) => (filterOpenFor.value = id),
   autosize,
   focusCell,
+  setDetail: (row, expanded) => toggleDetail(row as GridRow<TData>, expanded),
   moveRowEditor,
   fill,
   copyRange: copySelection,

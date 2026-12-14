@@ -142,3 +142,11 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **`emptyState` and `loadingState` default to `undefined`.** `VNodeChild` includes `boolean`, so they were Boolean props reading `false` when unset, and the built-in empty text and loading skeleton never showed (found by a `ServerGrouping` twin).
 - **Size budget: 143 → 150 kB** for the full grid. Grouping UI took it to 143.44 kB, with detail rows, row drag and pinned rows still to come. Re-measured at the end of Phase 4.
 - **The group panel is a `useDroppable` target inside the header drag context**, as in React; the drag context goes `free` when the panel shows.
+
+## Phase 4.11: master-detail (2026-12-14)
+
+- **The `#detail` slot turns master-detail on like `renderDetail`, and wins when both are set.** `DataGrid.vue` hands the core one `renderDetail` derived from the slot or the prop, so the expand column, `hasDetail`, grouping-off and the "forget gone panels" watcher all see the same switch.
+- **The expand button opens panels through `ui.setDetail`** (internal `GridUiContextValue` member, not exported). In React the button calls `onDetailExpandedChange` from the props; in Vue that is the `detail-expanded-change` event, which only `DataGrid.vue` can emit. The button, the `toggleExpand` hotkey and `setDetailExpanded` all go through the same function.
+- **The panel content renders in a child functional component inside `CellErrorBoundary`**, so `onErrorCaptured` catches what the slot or `renderDetail` throws. The row goes in as a declared prop, or the panel wouldn't re-render when the row changes.
+- **Escape from a teleported popup never reaches the panel.** React's portals bubble through the React tree, so React checks `currentTarget.contains(target)`; a Vue `<Teleport>` doesn't bubble to the panel at all. The same check stays for popups rendered inside the panel.
+- **The examples' panel components are `defineComponent` + `h()` in a plain `<script>` block of the same file**, so the docs' "show source" view holds the whole example (one example = one `.vue` file, as React's one `.tsx`).

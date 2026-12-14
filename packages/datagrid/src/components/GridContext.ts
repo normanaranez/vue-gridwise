@@ -13,6 +13,7 @@ import type {
   FetchGroupsParams,
   FetchGroupsResult,
   FetchPageParams,
+  GridRow,
   FetchPageResult,
   RowDropEvent,
 } from '../types';
@@ -97,6 +98,8 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   autosize: (columnIds?: string[]) => void;
   /** Focuses a grid cell (e.g. after an editor closes). */
   focusCell: (rowId: string, columnId: string) => void;
+  /** Master-detail: opens or closes a row's detail panel (respects `hasDetail` and `detailExpandMode`, emits the change). */
+  setDetail: (row: GridRow<TData>, expanded: boolean) => void;
   /** Row editing: moves to the row's next or previous editor without saving. */
   moveRowEditor: (rowId: string, columnId: string, move: 'next' | 'previous') => void;
   /** Fill handle state (`fillHandle`). */

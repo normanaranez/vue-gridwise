@@ -46,6 +46,7 @@ export const nav: NavSection[] = [
       { slug: 'advanced/cell-editing', title: 'Cell Editing', advanced: true, keywords: 'edit editors validation paste' },
       { slug: 'advanced/fill-handle', title: 'Fill Handle', advanced: true, keywords: 'fill down drag copy spreadsheet excel' },
       { slug: 'advanced/row-grouping', title: 'Row Grouping & Aggregation', advanced: true, keywords: 'group by sum totals' },
+      { slug: 'advanced/master-detail', title: 'Master-Detail', advanced: true, keywords: 'expand detail nested grid' },
     ],
   },
   {

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/vue';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { describe, expect, test, vi } from 'vitest';
 import { act } from '../renderHook';
@@ -115,6 +115,28 @@ describe('renamed props', () => {
   test('cellSelection={false} turns cell range selection off', () => {
     const grid = renderHeadless({ cellSelection: false });
     expect(grid().table.options.enableCellSelection).toBe(false);
+  });
+
+  test('detailExpandMode and onDetailExpandedChange work like expandMode and onDetailToggle', async () => {
+    const onDetailExpandedChange = vi.fn();
+    render(
+      h(DataGrid<Item>, {
+        columns,
+        data,
+        getRowId: (r: Item) => r.id,
+        height: 300,
+        renderDetail: (row) => h('p', `Detail ${row.original.a}`),
+        detailExpandMode: 'single',
+        // Vue: the `detail-expanded-change` emit, bound as a listener prop.
+        onDetailExpandedChange,
+      }),
+    );
+    const arrowOf = (id: string) => within(document.querySelector<HTMLElement>(`[role="row"][data-row-id="${id}"]`)!).getByRole('button', { name: /Expand row|Collapse row/ });
+    await fireEvent.click(arrowOf('1'));
+    await fireEvent.click(arrowOf('2'));
+    expect(screen.queryByText('Detail A1')).toBeNull();
+    expect(screen.getByText('Detail A2')).toBeInTheDocument();
+    expect(onDetailExpandedChange.mock.calls.map(([row, open]) => `${row.id}:${open}`)).toEqual(['1:true', '1:false', '2:true']);
   });
 });
 

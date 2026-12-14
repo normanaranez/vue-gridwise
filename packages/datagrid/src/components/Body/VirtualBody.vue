@@ -9,6 +9,7 @@ import { useGridUi } from '../GridContext';
 import Row, { SkeletonRow } from './Row.vue';
 import GroupRow from '../../features/grouping/GroupRow.vue';
 import GroupStatusRow from '../../features/grouping/GroupStatusRow.vue';
+import DetailRow from '../../features/detail/DetailRow.vue';
 import { isNearEnd } from '../../features/infinite/useInfiniteRows';
 import { isServerNode } from '../../features/grouping/serverGroups';
 
@@ -72,6 +73,12 @@ const moreNode = (index: number) => {
   return isServerNode(original) && original.__dgServer === 'more' ? original : null;
 };
 
+/** The row shows its detail panel under its cells (master-detail, expanded). */
+const hasDetail = (index: number) => {
+  const row = ui.grid.rows[index];
+  return !!ui.grid.options.renderDetail && !!row && row.getCanExpand() && row.getIsExpanded();
+};
+
 const showEnd = computed(() => {
   const { data, rows } = ui.grid;
   return data.isServer && !data.hasNextPage && rows.length > 0 && data.status === 'success';
@@ -99,7 +106,12 @@ const showEnd = computed(() => {
         :index="item.index"
         :start="item.start"
         :selected="ui.grid.selection.isSelected(ui.grid.rows[item.index]!.id)"
-      />
+        :has-detail="hasDetail(item.index)"
+      >
+        <template v-if="hasDetail(item.index)" #detail>
+          <DetailRow :row="ui.grid.rows[item.index]!" :index="item.index" />
+        </template>
+      </Row>
     </template>
     <div
       v-if="showEnd"
