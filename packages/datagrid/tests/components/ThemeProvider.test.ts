@@ -75,3 +75,13 @@ test('the Element Plus preset has a dark mode from Element Plus dark tokens', ()
   expect(root(container).style.getPropertyValue('--dg-bg')).toBe('#141414');
   expect(root(container).style.getPropertyValue('--dg-text')).toBe('#cfd3dc');
 });
+
+// An inset shadow on the pinned cells drew a band down the body rows' outer edge only (cell backgrounds hide it in the
+// header and footer), so the pinned edge stays a plain line, as in the header and footer.
+test('the Element Plus preset draws no pinned-column shadow in either mode', () => {
+  for (const colorMode of ['light', 'dark'] as const) {
+    const { container, unmount } = render(() => grid({ theme: elementPlusTheme, colorMode }));
+    expect(root(container).style.getPropertyValue('--dg-pinned-shadow')).toBe('none');
+    unmount();
+  }
+});
