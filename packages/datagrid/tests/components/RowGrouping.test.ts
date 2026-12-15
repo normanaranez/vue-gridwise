@@ -310,3 +310,33 @@ describe('row grouping: Enter key', () => {
     expect(onEnter).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('group panel size and height', () => {
+  const panel = () => screen.getByRole('region', { name: 'Group by this column' });
+  const closeIcon = () => screen.getByRole('button', { name: 'Ungroup Department' }).querySelector('svg')!;
+
+  it('the group panel is small by default, at least 40px tall, and starts with a group icon', () => {
+    renderGrid();
+    expect(panel()).toHaveAttribute('data-dg-size', 'small');
+    expect(panel().style.minHeight).toBe('40px');
+    const first = panel().firstElementChild!;
+    expect(first.tagName.toLowerCase()).toBe('svg');
+    expect(first).toHaveAttribute('aria-hidden');
+    expect(closeIcon()).toHaveAttribute('width', '12');
+  });
+
+  it('groupPanelSize sets the size of the chips and their buttons', () => {
+    const { unmount } = renderGrid({ groupPanelSize: 'large' });
+    expect(panel()).toHaveAttribute('data-dg-size', 'large');
+    expect(closeIcon()).toHaveAttribute('width', '16');
+    unmount();
+    renderGrid({ groupPanelSize: 'medium' });
+    expect(panel()).toHaveAttribute('data-dg-size', 'medium');
+    expect(closeIcon()).toHaveAttribute('width', '14');
+  });
+
+  it('groupPanelHeight sets the minimum height', () => {
+    renderGrid({ groupPanelHeight: 56 });
+    expect(panel().style.minHeight).toBe('56px');
+  });
+});

@@ -160,6 +160,7 @@ This file is the project's memory. Keep it true:
 - 2026-12-15: Anything a grid always renders must not be a named landmark: the docs home page has several grids, and identical "Columns" landmarks fail axe's `landmark-unique` (`site.spec`). The sidebar is `complementary` only while a panel is open.
 - 2026-12-15: Visual snapshots allow a 1% pixel diff, so a small new control passes against stale baselines. After a UI change, re-record with `pnpm test:e2e:docker e2e/visual.spec.ts --update-snapshots=all` and look at the images.
 - 2026-12-15: A `FunctionalComponent` without a `props` option gets boolean shorthand (`<Chevron back />`) as the attribute's empty string, which is falsy: the pager's back and double chevrons never rendered. Declare `Comp.props = { flag: Boolean }` on any functional component with boolean props.
+- 2026-12-15: Vitest 5 keeps a module cache in the root `node_modules/.vitest-cache`, keyed on each file's own text. A new prop in `types.ts` didn't reach `DataGrid.vue`'s compiled runtime props (it arrived as an attr) until the cache was deleted. After changing a type an SFC's props come from, `rm -rf node_modules/.vitest-cache`.
 
 ### Inherited from react-gridwise (each one is a parity trap)
 
