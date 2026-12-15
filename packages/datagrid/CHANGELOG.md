@@ -1,5 +1,11 @@
 # @gridwise/vue
 
+## 2.0.2
+
+### Patch Changes
+
+- [#8](https://github.com/normanaranez/vue-gridwise/pull/8) [`a1a8cd0`](https://github.com/normanaranez/vue-gridwise/commit/a1a8cd055839ab90872ac858e9e34f6b0f4d8fdf) Thanks [@normanaranez](https://github.com/normanaranez)! - The pager's Previous and First page buttons now point left, and First and Last page show a double chevron, as in `@gridwise/react`. All four buttons showed a single right-pointing chevron.
+
 ## 2.0.1
 
 ### Patch Changes
