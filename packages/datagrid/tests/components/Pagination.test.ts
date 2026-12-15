@@ -242,6 +242,17 @@ describe('pagination: pager bar', () => {
   const pager = () => screen.getByRole('navigation', { name: 'Pagination' });
   const firstN = () => screen.getAllByRole('gridcell').find((c) => c.getAttribute('data-col-id') === 'n')!.textContent;
 
+  it('the back buttons point back and the first and last buttons show two chevrons', () => {
+    renderGrid();
+    const icons = (name: string) => [...screen.getByRole('button', { name }).querySelectorAll('svg')];
+    for (const name of ['First page', 'Previous page']) expect(icons(name).every((svg) => svg.classList.contains('rotate-180'))).toBe(true);
+    for (const name of ['Next page', 'Last page']) expect(icons(name).some((svg) => svg.classList.contains('rotate-180'))).toBe(false);
+    expect(icons('First page')).toHaveLength(2);
+    expect(icons('Previous page')).toHaveLength(1);
+    expect(icons('Next page')).toHaveLength(1);
+    expect(icons('Last page')).toHaveLength(2);
+  });
+
   it('the pager shows the range, the page and the rows-per-page choice', () => {
     renderGrid();
     expect(pager().textContent).toContain('1–25 of 60');
