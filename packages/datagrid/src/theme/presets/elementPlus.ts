@@ -7,6 +7,8 @@ const font = '"Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "M
  * Element Plus: #409eff primary, 4px radius, light `#ebeef5` table lines and 40px rows. Values are Element Plus's own
  * CSS variables (`theme-chalk` `base.css` and `dark/css-vars.css`) and its `el-table` sizes (small, default, large).
  * Vue only: Element Plus has no React version, so `@gridwise/react` has no such preset.
+ * No pinned-column shadow: el-table draws its fixed-column shadow outside the column while scrolled, which a box-shadow
+ * on the pinned cells can't; an inset one showed as a band down the body rows' outer edge only.
  */
 export const elementPlusTheme: GridTheme = {
   name: 'elementPlus',
@@ -31,7 +33,7 @@ export const elementPlusTheme: GridTheme = {
     font,
     fontSize: '14px',
     headerFontWeight: '600',
-    pinnedShadow: 'inset 10px 0 10px -10px rgb(0 0 0 / 15%)',
+    pinnedShadow: 'none',
     focusRing: '#409eff',
     menuBg: '#ffffff',
     menuShadow: '0px 0px 12px rgba(0, 0, 0, 0.12)',
@@ -60,7 +62,7 @@ export const elementPlusTheme: GridTheme = {
     font,
     fontSize: '14px',
     headerFontWeight: '600',
-    pinnedShadow: 'inset 10px 0 10px -10px rgb(0 0 0 / 72%)',
+    pinnedShadow: 'none',
     focusRing: '#409eff',
     menuBg: '#1d1e1f',
     menuShadow: '0px 0px 12px rgba(0, 0, 0, 0.72)',
