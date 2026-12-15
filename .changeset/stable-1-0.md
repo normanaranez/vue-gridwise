@@ -18,4 +18,4 @@
   <DataGrid :sidebar="{ filters: true, views: true }" />
   ```
 
-  If you pass `sidebar.tabs`, the tabs you list stay on. With every tab off there is no sidebar and no toggle. See [Columns Sidebar](https://normanaranez.github.io/vue-gridwise/features/sidebar).
+  The Views tab also shows the toolbar's **Views** button. If you pass `sidebar.tabs`, the tabs you list stay on (with only one, there is no tab strip). With every tab off there is no sidebar and no toggle. See [Columns Sidebar](https://normanaranez.github.io/vue-gridwise/features/sidebar).

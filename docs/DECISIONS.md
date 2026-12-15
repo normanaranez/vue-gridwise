@@ -231,3 +231,4 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
   - The performance page lists Vue's reasons (rows kept out of deep reactivity) in place of React's memoized cells, and names `packages/datagrid/bench/run.ts`.
   - The headless page drops React's note about helpers removed in 1.0: the Vue package never exported them.
   - Pages without a grid get a whole-article axe scan in `site.spec.ts` (React's a11y spec scans only grids); `/playground` and `/api/ref` joined the a11y spec's grid list.
+- **Upgrade notes say what the sidebar flags really restore** (whole-branch review, 2026-12-15): `views: true` also shows the toolbar's Views button, which a default 0.1 grid didn't have; React behaves the same, so only the wording changed. Feature pages that mention toolbar buttons say how to turn them on.

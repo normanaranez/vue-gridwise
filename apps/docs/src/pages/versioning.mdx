@@ -40,4 +40,4 @@ The sidebar now shows only the **Columns** tab, without a tab strip. Turn the **
 <DataGrid :sidebar="{ filters: true, views: true }" />
 ```
 
-If you already pass `sidebar.tabs`, nothing changes: a tab listed there stays on. A `defaultTab` that isn't shown falls back to the first tab.
+The Views tab now also shows the toolbar's **Views** button, which 0.1 showed only with `storage`, `views` or a `tabs` list naming `'views'`. If you already pass `sidebar.tabs`, a tab listed there stays on; with only one listed, the tab strip (and its `tablist`/`tabpanel` roles) is hidden. A `defaultTab` that isn't shown falls back to the first tab.
