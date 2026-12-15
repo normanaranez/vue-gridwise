@@ -11,6 +11,8 @@ const Chevron: FunctionalComponent<{ back?: boolean; double?: boolean }> = ({ ba
   const one = () => h(IconChevronRight, { width: 14, height: 14, class: back ? 'rotate-180 rtl:rotate-0' : 'rtl:rotate-180' });
   return h('span', { 'aria-hidden': 'true', class: double ? 'flex -space-x-2' : 'flex' }, double ? [one(), one()] : [one()]);
 };
+// Declared so `<Chevron back />` casts to `true`: an undeclared prop arrives as the attribute's empty string, which is falsy.
+Chevron.props = { back: Boolean, double: Boolean };
 
 /** The pager bar under the grid (`pagination`): page size, the rows shown, the page, and the page buttons. */
 const ui = useGridUi();
