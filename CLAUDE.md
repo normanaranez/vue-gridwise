@@ -157,6 +157,8 @@ This file is the project's memory. Keep it true:
 - 2026-12-15: MDX output imports `@mdx-js/vue`, resolved from the *source file's* folder: rendering `packages/datagrid/CHANGELOG.md` in the docs failed to build until `resolve.dedupe: ['@mdx-js/vue']`. Import optional files with `import.meta.glob` (empty when missing), not `import`.
 - 2026-12-15: A brand-new package takes about 5 minutes to appear on npm after `changeset publish` reports success; poll the registry before calling a publish failed. Changesets makes a GitHub release only from a CHANGELOG entry, so a publish without changesets gets a tag but no release.
 - 2026-12-15: pnpm 12 asks before a dependency installs agent `skills` (`@tanstack/vue-table`, `vue-hotkeys`). They're denied under `permissions` in `pnpm-workspace.yaml`; deny new ones the same way (`pnpm approve '!<pkg>'`).
+- 2026-12-15: Anything a grid always renders must not be a named landmark: the docs home page has several grids, and identical "Columns" landmarks fail axe's `landmark-unique` (`site.spec`). The sidebar is `complementary` only while a panel is open.
+- 2026-12-15: Visual snapshots allow a 1% pixel diff, so a small new control passes against stale baselines. After a UI change, re-record with `pnpm test:e2e:docker e2e/visual.spec.ts --update-snapshots=all` and look at the images.
 
 ### Inherited from react-gridwise (each one is a parity trap)
 

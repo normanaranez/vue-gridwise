@@ -555,7 +555,7 @@ export type GridHotkeyAction =
 
 /** Sidebar settings (the `sidebar` prop). */
 export interface SidebarOptions {
-  /** Whether the sidebar (and its toolbar toggle) is available. It starts closed unless `initialConfig.sidebarOpen` is true. @default true */
+  /** Whether the sidebar (its button strip and its toolbar toggle) is available. It starts closed unless `initialConfig.sidebarOpen` is true. @default true */
   enabled?: boolean;
   /** Which side of the grid the sidebar opens on. @default 'right' */
   position?: 'left' | 'right';
@@ -565,7 +565,7 @@ export interface SidebarOptions {
   filters?: boolean;
   /** Shows the Views tab (saved views). Default: off, unless `tabs` lists it. */
   views?: boolean;
-  /** The order of the tabs. A tab listed here is on unless its flag is `false`; tabs turned on by a flag but not listed come after. With only one tab, the tab strip is hidden; with none, there is no sidebar. @default ['columns', 'filters', 'views'] */
+  /** The order of the tabs. A tab listed here is on unless its flag is `false`; tabs turned on by a flag but not listed come after. Each tab gets a button in the sidebar's strip; with none, there is no sidebar. @default ['columns', 'filters', 'views'] */
   tabs?: SidebarTab[];
   /** The tab shown first. Default: the first tab shown. */
   defaultTab?: SidebarTab;
