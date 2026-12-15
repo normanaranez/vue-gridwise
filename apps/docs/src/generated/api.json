@@ -3558,6 +3558,54 @@
         "type": "(label: string) => string",
         "optional": false,
         "description": ""
+      },
+      {
+        "name": "groupChipRoleDescription",
+        "type": "string",
+        "optional": false,
+        "description": "Screen readers call a group panel chip this instead of \"button\" (`aria-roledescription`)."
+      },
+      {
+        "name": "groupChipInstructions",
+        "type": "string",
+        "optional": false,
+        "description": "Read when a group panel chip gets focus: how to move it with the keyboard."
+      },
+      {
+        "name": "groupChipPickedUp",
+        "type": "(label: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "groupChipMoved",
+        "type": "(label: string, position: number, total: number) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "groupChipOutside",
+        "type": "(label: string) => string",
+        "optional": false,
+        "description": "Read while a dragged chip is outside the group panel, where letting go removes the group."
+      },
+      {
+        "name": "groupChipDropped",
+        "type": "(label: string, position: number, total: number) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "groupChipRemoved",
+        "type": "(label: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "groupChipCancelled",
+        "type": "(label: string) => string",
+        "optional": false,
+        "description": ""
       }
     ]
   },

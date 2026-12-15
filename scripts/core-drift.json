@@ -1,5 +1,5 @@
 {
-  "react": "a54d184",
+  "react": "c87a63e",
   "substitutions": [
     [
       "@tanstack/react-table",
@@ -28,6 +28,7 @@
     "src/features/fill/planFill.ts": "same",
     "src/features/filter/filterFns.ts": "same",
     "src/features/grouping/aggregations.ts": "same",
+    "src/features/grouping/groupInsertIndex.ts": "same",
     "src/features/grouping/groupSelection.ts": "same",
     "src/features/grouping/serverGroups.ts": "same",
     "src/features/grouping/toggleGroup.ts": "same",
@@ -73,6 +74,7 @@
     "tests/unit/editingSurface.test.ts": "same",
     "tests/unit/export.test.ts": "same",
     "tests/unit/filterFns.test.ts": "same",
+    "tests/unit/groupInsertIndex.test.ts": "same",
     "tests/unit/locale.test.ts": "same",
     "tests/unit/misc.test.ts": "same",
     "tests/unit/pastePlan.test.ts": "same",

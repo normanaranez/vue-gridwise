@@ -136,6 +136,12 @@
   .dg-row[aria-selected='true'] > div > .dg-cell {
     background-color: var(--dg-row-selected);
   }
+  /* Group panel chips: the theme's text colour as a tint, darker than the panel in light themes, lighter in dark ones. */
+  .dg-group-chip {
+    border-color: color-mix(in srgb, var(--dg-text) 20%, transparent);
+    background-color: color-mix(in srgb, var(--dg-text) 7%, transparent);
+  }
+  .dg-group-chip:hover { background-color: color-mix(in srgb, var(--dg-text) 12%, transparent); }
   .dg-pinned-start {
     box-shadow: var(--dg-pinned-shadow);
   }

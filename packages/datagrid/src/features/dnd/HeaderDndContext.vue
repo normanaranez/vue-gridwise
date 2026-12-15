@@ -1,6 +1,14 @@
 <script lang="ts">
 import { SortableKeyboardPlugin } from '@dnd-kit/dom/sortable';
 
+/** Where a dragged item was let go, for drop zones that care where (the group panel). */
+export interface DropRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 export interface ColumnDragData {
   parentId: string | null;
   kind: 'header' | 'sidebar';
@@ -40,7 +48,7 @@ import type { DragEndEvent, DragStartEvent } from '@dnd-kit/dom';
  * allowed; the screen-reader announcement then says the move was cancelled.
  */
 const props = defineProps<{
-  onMove: (activeId: string, overId: string) => boolean;
+  onMove: (activeId: string, overId: string, dropRect?: DropRect | null) => boolean;
   getLabel: (id: string) => string;
   axis: 'horizontal' | 'vertical' | 'free';
 }>();
@@ -110,7 +118,7 @@ const onDragEnd = (e: DragEndEvent) => {
   activeId.value = null;
   const { source, target } = e.operation;
   if (e.canceled || !source || !target || source.id === target.id) return;
-  props.onMove(String(source.id), String(target.id));
+  props.onMove(String(source.id), String(target.id), e.operation.shape?.current.boundingRectangle ?? null);
 };
 </script>
 

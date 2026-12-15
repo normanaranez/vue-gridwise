@@ -52,3 +52,71 @@ test('server: arrow keys open a group and its rows load', async ({ page }) => {
   await expect(department).toHaveAttribute('aria-expanded', 'false');
   await expect(grid.locator('[role="row"][aria-level="3"]')).toHaveCount(0);
 });
+
+test.describe('group panel chips', () => {
+  async function panel(page: Page) {
+    await page.goto('/advanced/row-grouping');
+    const section = exampleSection(page, 'GroupPanelSizes');
+    const bar = section.getByRole('region', { name: 'Group by this column' });
+    await bar.scrollIntoViewIfNeeded();
+    await expect(bar.locator('[data-dg-group-chip]')).toHaveCount(2);
+    return { section, bar, grid: section.locator('[role="grid"], [role="treegrid"]') };
+  }
+  const order = (bar: Locator) => bar.locator('[data-dg-group-chip]').evaluateAll((els) => els.map((e) => e.getAttribute('data-dg-group-chip')));
+  const handle = (bar: Locator, name: string) => bar.getByRole('button', { name, exact: true });
+
+  test('chips stand out from the panel', async ({ page }) => {
+    const { bar, section } = await panel(page);
+    const chipBg = await bar.locator('[data-dg-group-chip]').first().evaluate((e) => getComputedStyle(e).backgroundColor);
+    const rootBg = await section.locator('.dg-root').evaluate((e) => getComputedStyle(e).backgroundColor);
+    // Paint the panel, then the (translucent) chip over it, and compare relative luminance: the old chip colour
+    // (#f8fafc on white) was a 1.04 ratio, which nobody can see.
+    const ratio = await page.evaluate(([chip, root]) => {
+      const ctx = document.createElement('canvas').getContext('2d')!;
+      const lum = (fill: string[]) => {
+        ctx.clearRect(0, 0, 1, 1);
+        for (const f of fill) {
+          ctx.fillStyle = f;
+          ctx.fillRect(0, 0, 1, 1);
+        }
+        const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      const [a, b] = [lum([root]), lum([root, chip])];
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    }, [chipBg, rootBg]);
+    expect(ratio).toBeGreaterThan(1.1);
+  });
+
+  test('dragging a chip onto another reorders the groups', async ({ page }) => {
+    const { bar } = await panel(page);
+    expect(await order(bar)).toEqual(['department', 'country']);
+    await drag(page, handle(bar, 'Country'), handle(bar, 'Department'), 0.1);
+    await expect.poll(() => order(bar)).toEqual(['country', 'department']);
+  });
+
+  test('the keyboard reorders a chip: Space, an arrow, Space', async ({ page }) => {
+    const { bar } = await panel(page);
+    await handle(bar, 'Country').focus();
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(100);
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForTimeout(100);
+    await page.keyboard.press('Space');
+    await expect.poll(() => order(bar)).toEqual(['country', 'department']);
+  });
+
+  test('dragging a chip out of the panel removes its group', async ({ page }) => {
+    const { bar, grid } = await panel(page);
+    await drag(page, handle(bar, 'Department'), grid.locator('[role="row"]').nth(4), 0.5);
+    await expect.poll(() => order(bar)).toEqual(['country']);
+  });
+
+  test('a header dropped before the first chip becomes the first group', async ({ page }) => {
+    const { section, grid } = await open(page, 'RowGroupingGrid');
+    const bar = section.getByRole('region', { name: 'Group by this column' });
+    await expect.poll(() => order(bar)).toEqual(['department']);
+    await drag(page, header(grid, 'country'), bar, 0.01);
+    await expect.poll(() => order(bar)).toEqual(['country', 'department']);
+  });
+});
