@@ -1114,7 +1114,7 @@ const onScrollFocus = (e: FocusEvent) => {
       </button>
     </div>
     <div class="flex min-h-0 flex-1">
-      <ColumnsSidebar v-if="showSidebar && sidebarLeft" :options="props.sidebar ?? {}" :tabs="sidebarTabs" />
+      <ColumnsSidebar v-if="sidebarEnabled && sidebarLeft" :options="props.sidebar ?? {}" :tabs="sidebarTabs" :open="showSidebar" />
       <div
         ref="scrollRef"
         :role="grid.tree || grid.grouped ? 'treegrid' : 'grid'"
@@ -1167,7 +1167,7 @@ const onScrollFocus = (e: FocusEvent) => {
         </div>
         <FooterTotals v-else-if="props.showFooterTotals" />
       </div>
-      <ColumnsSidebar v-if="showSidebar && !sidebarLeft" :options="props.sidebar ?? {}" :tabs="sidebarTabs" />
+      <ColumnsSidebar v-if="sidebarEnabled && !sidebarLeft" :options="props.sidebar ?? {}" :tabs="sidebarTabs" :open="showSidebar" />
     </div>
     </ColumnDndContext>
     <Pager />

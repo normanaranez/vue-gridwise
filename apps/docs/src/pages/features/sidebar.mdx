@@ -8,13 +8,13 @@ The sidebar shows the column tree. From it you can:
 - drag to reorder, with the same rules as the headers,
 - group rows: with `showGroupPanel`, each column has a **Group by** toggle, and a **Row groups** section at the top lists the grouped columns, to reorder or remove from the keyboard ([Row Grouping](/advanced/row-grouping)).
 
-It can also show **Filters** and **Views** tabs. Toggle it with the toolbar button (`:toolbar-controls="{ sidebarToggle: true }"`, see [Toolbar](/features/toolbar)) or <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>B</Kbd>.
+It can also show **Filters** and **Views** panels. Like AG Grid's side bar, a strip of buttons sits on the grid's edge, one per panel: click a button to open its panel, click it again to close it, or click another to switch. The open panel has a header with its name and a close button. <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>B</Kbd> and the toolbar button (`:toolbar-controls="{ sidebarToggle: true }"`, see [Toolbar](/features/toolbar)) open the last panel you chose. In the strip, the arrow keys (and Home and End) move between buttons and switch the panel while it's open; Enter or Space opens a button's panel, or closes it if it's the open one.
 
-## Tabs
+## Panels
 
-Only the **Columns** tab is on by default. Turn the others on one by one:
+Only the **Columns** panel is on by default. Turn the others on one by one:
 
-| Key | Tab | Default |
+| Key | Panel | Default |
 | --- | --- | --- |
 | `columns` | Column tree | `true` |
 | `filters` | Every column's filter in one list | `false` |
@@ -24,7 +24,7 @@ Only the **Columns** tab is on by default. Turn the others on one by one:
 <DataGrid :sidebar="{ filters: true, views: true }" />
 ```
 
-With only one tab on, the sidebar shows its panel without a tab strip. With every tab off, there is no sidebar and no toggle. `tabs` sets the order (`tabs: ['views', 'columns']`); a tab listed there is on unless its flag is `false`. The examples in these docs turn every tab on.
+Each panel that's on gets a button in the strip, even when it's the only one. With every panel off, there is no sidebar and no toggle. `tabs` sets the order of the buttons (`tabs: ['views', 'columns']`); a panel listed there is on unless its flag is `false`. `defaultTab` is the panel that opens first; after that, the grid reopens the last one chosen (this isn't saved in the stored layout). The examples in these docs turn every panel on.
 
 <Example name="Sidebar" />
 

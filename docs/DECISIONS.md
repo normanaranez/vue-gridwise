@@ -232,3 +232,10 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
   - The headless page drops React's note about helpers removed in 1.0: the Vue package never exported them.
   - Pages without a grid get a whole-article axe scan in `site.spec.ts` (React's a11y spec scans only grids); `/playground` and `/api/ref` joined the a11y spec's grid list.
 - **Upgrade notes say what the sidebar flags really restore** (whole-branch review, 2026-12-15): `views: true` also shows the toolbar's Views button, which a default 0.1 grid didn't have; React behaves the same, so only the wording changed. Feature pages that mention toolbar buttons say how to turn them on.
+
+## Sidebar panels, AG Grid style (user, 2026-12-15; React 4.0 / Vue 2.0)
+
+- **Ported from the same change in React** (`feat/sidebar-panels`, spec `react-gridwise/docs/superpowers/specs/2026-12-15-sidebar-panels-design.md`): an always-shown vertical button strip, one panel at a time with a header and close button, a raised surface (`shadow-dg-menu`). Twins of React's updated and new `SidebarTabs` tests, same names.
+- **No animation**: a slide-in/out was built, then removed at the user's request ("use the original animation"); the panel appears and disappears at once, as before.
+- **The sidebar is a `complementary` landmark only while a panel is open**: the always-shown strip on every grid gave the docs home page several identical "Columns" landmarks (`landmark-unique`, caught by `site.spec`). Fixed in React too.
+- **Template order matches React's DOM order** (strip on the outer edge, then the panel), by looping over `['strip', 'panel']` instead of CSS `order`, so keyboard order is the same in both ports.

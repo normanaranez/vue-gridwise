@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 import { useDebouncer } from '@tanstack/vue-pacer';
 import type { SidebarOptions, SidebarTab } from '../../types';
 import { useGridUi } from '../GridContext';
@@ -8,15 +8,22 @@ import FiltersPanel from './FiltersPanel.vue';
 import ViewsPanel from './ViewsPanel.vue';
 import RowGroupsSection from './RowGroupsSection.vue';
 import { inputClass } from '../../features/filter/filters/shared';
+import { IconClose, IconColumns, IconFilter, IconViews } from '../Icons';
 
-/** Tool panel with Columns, Filters and Views tabs; with one tab, just its panel. */
-const props = defineProps<{ options: SidebarOptions; tabs: SidebarTab[] }>();
+const icons = { columns: IconColumns, filters: IconFilter, views: IconViews } satisfies Record<SidebarTab, unknown>;
+
+/**
+ * AG Grid-style sidebar: a vertical strip with a button per tool panel (Columns, Filters, Views), always
+ * shown, and the open panel beside it. A button opens its panel; the open panel's button closes it.
+ * Which panel is open is session state; the config only stores whether the sidebar is open.
+ */
+const props = defineProps<{ options: SidebarOptions; tabs: SidebarTab[]; open: boolean }>();
 const ui = useGridUi();
 const t = computed(() => ui.grid.locale);
+const uid = useId();
 const selected = ref<SidebarTab | undefined>(props.options.defaultTab);
 // A tab that isn't shown (an old defaultTab, or one turned off later) falls back to the first.
 const tab = computed<SidebarTab>(() => (selected.value && props.tabs.includes(selected.value) ? selected.value : (props.tabs[0] ?? 'columns')));
-const single = computed(() => props.tabs.length === 1);
 const searchInput = ref('');
 const search = ref('');
 const debounced = useDebouncer(
@@ -26,15 +33,34 @@ const debounced = useDebouncer(
   { wait: 200 },
 );
 const labels = computed<Record<SidebarTab, string>>(() => ({ columns: t.value.columns, filters: t.value.filters, views: t.value.views }));
+const start = computed(() => props.options.position === 'left');
+const tabId = (id: SidebarTab) => `${uid}-tab-${id}`;
+const panelId = `${uid}-panel`;
 
+// The close button goes away with the panel; hand focus to the panel's button rather than <body>.
+const closePanel = () => {
+  document.getElementById(tabId(tab.value))?.focus();
+  ui.grid.actions.toggleSidebar(false);
+};
+const choose = (id: SidebarTab) => {
+  if (props.open && tab.value === id) {
+    ui.grid.actions.toggleSidebar(false);
+    return;
+  }
+  selected.value = id;
+  if (!props.open) ui.grid.actions.toggleSidebar(true);
+};
 const onTabKey = (e: KeyboardEvent) => {
   const list = props.tabs;
   const i = list.indexOf(tab.value);
-  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-    const next = list[(i + (e.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length] as SidebarTab;
-    selected.value = next;
-    ((e.currentTarget as HTMLElement).parentElement?.querySelector(`#dg-tab-${next}`) as HTMLElement | null)?.focus();
-  }
+  const step = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+  const to = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : step ? (i + step + list.length) % list.length : -1;
+  if (to < 0) return;
+  e.preventDefault();
+  const next = list[to] as SidebarTab;
+  // Moving selects the panel to show; a closed sidebar stays closed until Enter, Space or a click.
+  selected.value = next;
+  ((e.currentTarget as HTMLElement).parentElement?.querySelector(`#${CSS.escape(tabId(next))}`) as HTMLElement | null)?.focus();
 };
 const onSearch = (e: Event) => {
   searchInput.value = (e.target as HTMLInputElement).value;
@@ -43,40 +69,77 @@ const onSearch = (e: Event) => {
 </script>
 
 <template>
-  <aside
-    :aria-label="t.columns"
-    :class="`flex w-80 shrink-0 flex-col border-dg-border bg-dg-bg ${options.position === 'left' ? 'border-e' : 'border-s'} ${ui.classNames.sidebar ?? ''}`"
+  <!-- A landmark only while a panel is open: many grids on one page would otherwise each add a "Columns" landmark. -->
+  <div
+    :role="open ? 'complementary' : undefined"
+    :aria-label="open ? t.columns : undefined"
+    data-dg-sidebar=""
+    :class="`relative flex shrink-0 bg-dg-bg ${ui.classNames.sidebar ?? ''}`"
   >
-    <div v-if="!single" role="tablist" :aria-label="t.columns" class="flex border-b border-dg-border">
-      <button
-        v-for="id in tabs"
-        :id="`dg-tab-${id}`"
-        :key="id"
-        type="button"
-        role="tab"
-        :aria-selected="tab === id"
-        :aria-controls="`dg-panel-${id}`"
-        :tabindex="tab === id ? 0 : -1"
-        :class="`flex-1 px-3 py-2 ${tab === id ? 'border-b-2 border-dg-accent font-semibold text-dg-accent' : 'text-dg-muted'}`"
-        @click="selected = id"
-        @keydown="onTabKey"
+    <!-- Same DOM order as React: the strip sits on the outer edge, the panel next to the grid. -->
+    <template v-for="part in start ? ['strip', 'panel'] : ['panel', 'strip']" :key="part">
+      <div
+        v-if="part === 'panel' && open"
+        :id="panelId"
+        role="tabpanel"
+        :aria-labelledby="tabId(tab)"
+        :class="`relative z-10 flex w-80 min-w-0 flex-col border-dg-border bg-dg-bg shadow-dg-menu ${start ? 'border-e' : 'border-s'}`"
       >
-        {{ labels[id] }}
-      </button>
-    </div>
-    <div v-bind="single ? {} : { role: 'tabpanel', id: `dg-panel-${tab}`, 'aria-labelledby': `dg-tab-${tab}` }" class="min-h-0 flex-1 overflow-auto">
-      <div v-if="tab === 'columns'" class="flex flex-col gap-2 p-2">
-        <RowGroupsSection v-if="ui.grid.groupingEnabled && ui.props.showGroupPanel" />
-        <div class="flex gap-1">
-          <input type="search" :class="inputClass" :placeholder="t.searchColumns" :aria-label="t.searchColumns" :value="searchInput" @input="onSearch" />
-          <button type="button" class="shrink-0 rounded-dg px-2 text-xs text-dg-accent hover:bg-dg-hover" @click="ui.grid.actions.resetColumns()">
-            {{ t.resetColumns }}
+        <div class="flex items-center justify-between gap-2 border-b border-dg-border bg-dg-header px-3 py-2">
+          <span data-dg-sidebar-title="" class="truncate text-sm font-semibold text-dg-header-text">{{ labels[tab] }}</span>
+          <button
+            type="button"
+            :aria-label="t.close"
+            :title="t.close"
+            class="inline-flex size-7 shrink-0 items-center justify-center rounded-dg text-dg-muted hover:bg-dg-hover hover:text-dg-text"
+            @click="closePanel"
+          >
+            <IconClose />
           </button>
         </div>
-        <SidebarTree :search="search" />
+        <div class="min-h-0 flex-1 overflow-auto">
+          <div v-if="tab === 'columns'" class="flex flex-col gap-2 p-2">
+            <RowGroupsSection v-if="ui.grid.groupingEnabled && ui.props.showGroupPanel" />
+            <div class="flex gap-1">
+              <input type="search" :class="inputClass" :placeholder="t.searchColumns" :aria-label="t.searchColumns" :value="searchInput" @input="onSearch" />
+              <button type="button" class="shrink-0 rounded-dg px-2 text-xs text-dg-accent hover:bg-dg-hover" @click="ui.grid.actions.resetColumns()">
+                {{ t.resetColumns }}
+              </button>
+            </div>
+            <SidebarTree :search="search" />
+          </div>
+          <FiltersPanel v-else-if="tab === 'filters'" />
+          <ViewsPanel v-else />
+        </div>
       </div>
-      <FiltersPanel v-else-if="tab === 'filters'" />
-      <ViewsPanel v-else />
-    </div>
-  </aside>
+      <div
+        v-else-if="part === 'strip'"
+        role="tablist"
+        :aria-label="t.columns"
+        aria-orientation="vertical"
+        data-dg-sidebar-strip=""
+        :class="`flex w-9 shrink-0 flex-col gap-1 bg-dg-header py-2 ${start ? 'border-e' : 'border-s'} border-dg-border`"
+      >
+        <button
+          v-for="id in tabs"
+          :id="tabId(id)"
+          :key="id"
+          type="button"
+          role="tab"
+          :aria-selected="open && tab === id"
+          :aria-controls="open && tab === id ? panelId : undefined"
+          :tabindex="tab === id ? 0 : -1"
+          :title="labels[id]"
+          :class="`flex flex-col items-center gap-2 py-3 text-xs ${start ? 'border-e-2' : 'border-s-2'} ${
+            open && tab === id ? 'border-dg-accent bg-dg-bg font-semibold text-dg-accent' : 'border-transparent text-dg-muted hover:bg-dg-hover hover:text-dg-text'
+          }`"
+          @click="choose(id)"
+          @keydown="onTabKey"
+        >
+          <component :is="icons[id]" />
+          <span class="[writing-mode:vertical-rl]">{{ labels[id] }}</span>
+        </button>
+      </div>
+    </template>
+  </div>
 </template>

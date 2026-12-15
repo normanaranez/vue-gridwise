@@ -18,6 +18,15 @@ A minor release can add a locale key, which is a type error for a full translati
 
 From 1.0, a renamed prop or value keeps working, marked `@deprecated` so your editor strikes it through, until the next major release. Each changelog entry lists what was renamed.
 
+## Upgrading to 2.0
+
+The sidebar works like AG Grid's side bar, as in `@gridwise/react` 4.0: a strip of buttons (one per panel) always sits on the grid's edge, and each button opens its own panel, which has a header with a close button. Before, the sidebar appeared only when opened, with a tab strip on top.
+
+- Every grid with the sidebar enabled (the default) now shows the button strip, even while closed. To hide it, turn the sidebar off with `:sidebar="{ enabled: false }"`.
+- A single panel now gets its button too; 1.0 hid the tab strip when only one tab was on.
+- `classNames.sidebar` now styles the whole sidebar, strip and panel together, and is rendered while closed too; it is a `div`, not an `aside`. Widen the panel with a selector on its `[role="tabpanel"]` rather than a width on the slot.
+- Props, events, `GridConfig` and the shortcuts are unchanged. Which panel is open isn't saved; `sidebarOpen` still is.
+
 ## Upgrading to 1.0
 
 Two defaults changed, so a grid shows less until you turn things on. Nothing else changed, and saved configs keep working.
@@ -34,7 +43,7 @@ Their keyboard shortcuts work either way, and a grid with `:show-toolbar="false"
 
 ### The sidebar shows only the Columns tab
 
-The sidebar now shows only the **Columns** tab, without a tab strip. Turn the **Filters** and **Views** tabs back on with the new [flags](/features/sidebar#tabs):
+The sidebar now shows only the **Columns** tab, without a tab strip. Turn the **Filters** and **Views** tabs back on with the new [flags](/features/sidebar#panels):
 
 ```vue
 <DataGrid :sidebar="{ filters: true, views: true }" />
