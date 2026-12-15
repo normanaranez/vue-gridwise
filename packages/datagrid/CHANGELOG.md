@@ -1,5 +1,11 @@
 # @gridwise/vue
 
+## 2.0.1
+
+### Patch Changes
+
+- [#6](https://github.com/normanaranez/vue-gridwise/pull/6) [`192d738`](https://github.com/normanaranez/vue-gridwise/commit/192d7382c6a1954236f4906572df97c04d0bfaa2) Thanks [@normanaranez](https://github.com/normanaranez)! - The README (shown on the npm page) now has animated demos of the live 10,000-row grid and the sidebar panels, a feature comparison with the free tiers of AG Grid, Element Plus and TanStack Table, and screenshots of styled grids. No code changes.
+
 ## 2.0.0
 
 ### Major Changes
