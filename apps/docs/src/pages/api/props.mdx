@@ -1,0 +1,26 @@
+# Props
+
+All props of `<DataGrid>`. Only `columns` and `getRowId` are required, plus one data source: `data`, `fetchPage` or `dataSource`. In a template, write them in kebab-case (`:get-row-id`, `selection-mode="multiple"`, `checkbox-selection`).
+
+<PropsTable of="DataGridProps" exclude={["onConfigChange","onPaginationChange","onRowDrop","onRowClick","onRowDoubleClick","onCellClick","onSortChange","onFilterChange","onColumnOrderChange","onColumnSizingChange","onColumnPinningChange","onColumnVisibilityChange","onSelectionChange","onScrollEnd","onExport","onRenderError","onDetailExpandedChange"]} />
+
+## Events instead of callback props
+
+React's notification callbacks (`onConfigChange`, `onRowClick`, `onSelectionChange`, …) are [events](/api/events) in Vue, with the same arguments: `@config-change`, `@row-click`, `@selection-change`. They are left out of the table above. `config` also works with `v-model:config`.
+
+Three callbacks stay props, because the grid waits for them or checks whether you passed one: `onCellEdit` and `onCellsEdit` (the grid awaits the returned promise to save) and `onCellContextMenu`. You can still bind them as `@cell-edit`, `@cells-edit` and `@cell-context-menu`.
+
+## Slots
+
+Every render prop also has a slot; when you pass both, the slot wins.
+
+<PropsTable of="DataGridSlots" />
+
+```vue
+<DataGrid :columns="columns" :data="rows" :get-row-id="(r) => r.id">
+  <template #empty>No people match.</template>
+  <template #detail="{ row }">
+    <PersonDetail :person="row.original" />
+  </template>
+</DataGrid>
+```

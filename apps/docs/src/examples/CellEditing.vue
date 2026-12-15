@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue';
 import { DataGrid, type CellEditParams, type GridColumnDef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { currency, people, savePerson, type Person } from './mockApi';
 
 const usd = currency();
@@ -52,5 +53,5 @@ const onCellEdit = async ({ rowId, columnId, newValue }: CellEditParams<Person>)
 </script>
 
 <template>
-  <DataGrid :columns="columns" :data="rows" :get-row-id="(r) => r.id" :height="420" :on-cell-edit="onCellEdit" />
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="columns" :data="rows" :get-row-id="(r) => r.id" :height="420" :on-cell-edit="onCellEdit" />
 </template>

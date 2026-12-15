@@ -71,6 +71,20 @@ test('a live example switches between the preview and its source', async ({ page
   await expect(example.getByRole('grid')).toHaveCount(0);
 });
 
+test('the grid theme picker restyles the examples and is remembered', async ({ page }) => {
+  // The header shows the picker from the 2xl breakpoint (1536px).
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/getting-started');
+  const grid = page.getByRole('region', { name: 'BasicGrid' }).getByRole('grid', { name: 'Data grid', exact: true });
+  const accent = () => grid.evaluate((el) => getComputedStyle(el).getPropertyValue('--dg-accent').trim().toLowerCase());
+  await expect.poll(accent).toBe('#016bf8');
+  await page.getByRole('combobox', { name: 'Grid theme for examples' }).selectOption({ label: 'Material' });
+  await expect.poll(accent).toBe('#1976d2');
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'Grid theme for examples' })).toHaveValue('material');
+  await expect.poll(accent).toBe('#1976d2');
+});
+
 test('every internal header and footer link opens a real page', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto('/');
@@ -93,5 +107,18 @@ for (const path of ['/', '/getting-started', '/contributing']) {
     await expect(page.getByRole('banner')).toBeVisible();
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} × ${v.help}`)).toEqual([]);
+  });
+}
+
+// Pages without a grid (the a11y spec scans the grids): the generated props tables, changelog and upgrade notes.
+for (const path of ['/api/props', '/api/events', '/api/column-def', '/headless', '/performance', '/changelog', '/versioning']) {
+  test(`the page ${path} has no axe violations`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(path);
+    await expect(page.locator('article h1')).toBeVisible();
+    await page.waitForTimeout(500);
+    // An example's title is an h3 (React's LiveExample markup), so a page that opens with an example skips h2.
+    const results = await new AxeBuilder({ page }).include('article').disableRules(['heading-order']).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} × ${v.help} — ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
   });
 }

@@ -13,14 +13,14 @@ export interface NavSection {
   pages: NavPage[];
 }
 
-// Same sections, titles and keywords as React's nav. A page is listed once it exists:
-// feature pages arrive with their feature slices, the rest in Phase 6.
+// Same sections, titles and keywords as React's nav (a few keywords name Vue's tools instead).
 export const nav: NavSection[] = [
   {
     title: 'Getting Started',
     pages: [
       { slug: '', title: 'Overview', keywords: 'features kitchen sink demo', layout: 'full' },
       { slug: 'getting-started', title: 'Getting Started', keywords: 'install tailwind css vite nuxt setup' },
+      { slug: 'playground', title: 'Playground', keywords: 'try toggles code generator' },
     ],
   },
   {
@@ -44,6 +44,7 @@ export const nav: NavSection[] = [
       { slug: 'features/row-drag', title: 'Row Drag', keywords: 'drag drop reorder move rows priority tree re-parent' },
       { slug: 'features/alignment', title: 'Alignment', keywords: 'left center right' },
       { slug: 'features/sidebar', title: 'Columns Sidebar', keywords: 'tool panel visibility' },
+      { slug: 'features/toolbar', title: 'Toolbar', keywords: 'toolbar controls search undo redo density export shortcuts sidebar toggle buttons' },
       { slug: 'features/persistence', title: 'Config Persistence', keywords: 'save layout undo redo localStorage' },
       { slug: 'features/saved-views', title: 'Saved Views', keywords: 'views layouts' },
       { slug: 'features/error-handling', title: 'Error Handling', keywords: 'error boundary retry' },
@@ -59,11 +60,16 @@ export const nav: NavSection[] = [
       { slug: 'theming', title: 'Theming', keywords: 'material antd bootstrap chakra shadcn dark mode density tokens' },
       { slug: 'features/i18n-rtl', title: 'i18n & RTL', keywords: 'locale translation arabic hebrew' },
       { slug: 'hotkeys', title: 'Hotkeys', keywords: 'keyboard shortcuts' },
+      { slug: 'headless', title: 'Headless', keywords: 'useDataGrid custom markup' },
     ],
   },
   {
     title: 'API Reference',
     pages: [
+      { slug: 'api/props', title: 'Props' },
+      { slug: 'api/column-def', title: 'ColumnDef & meta', keywords: 'columns meta align filterType' },
+      { slug: 'api/events', title: 'Events', keywords: 'callbacks onRowClick onConfigChange' },
+      { slug: 'api/ref', title: 'Ref methods', keywords: 'imperative getConfig exportData' },
       { slug: 'api/config', title: 'GridConfig schema', keywords: 'version migrate persistence' },
       { slug: 'api/storage', title: 'Storage adapter', keywords: 'localStorage api backend' },
     ],
@@ -77,14 +83,12 @@ export const nav: NavSection[] = [
   {
     title: 'Guides',
     pages: [
+      { slug: 'performance', title: 'Performance', keywords: 'benchmark fps' },
       { slug: 'contributing', title: 'Contributing & Support', keywords: 'bugs issues reproduction' },
+      { slug: 'changelog', title: 'Changelog', keywords: 'releases versions' },
+      { slug: 'versioning', title: 'Versioning & Upgrading', keywords: 'semver deprecated breaking migration 1.0 rename' },
     ],
   },
 ];
 
 export const allPages = nav.flatMap((s) => s.pages);
-
-const slugs = new Set(allPages.map((p) => p.slug));
-
-/** True when `to` (an internal path like `/getting-started`) is a page that exists yet. */
-export const hasPage = (to: string) => slugs.has(to.replace(/^\/|\/$/g, ''));

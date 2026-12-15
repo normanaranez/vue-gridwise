@@ -110,6 +110,8 @@ With `edit-mode="row"`, editing a cell opens every editable cell of that row. <K
 
 <Example name="CustomEditor" />
 
+<PropsTable of="CellEditorProps" />
+
 ## From code
 
 `grid.value.startEditing(rowId, columnId)` (on the template ref) opens an editor, and `stopEditing()` saves it (`stopEditing({ cancel: true })` discards it). The headless `useDataGrid` exposes everything as `grid.editing`.
@@ -118,3 +120,5 @@ With `edit-mode="row"`, editing a cell opens every editable cell of that row. <K
 
 - The editor input has the `classNames.editor` slot and the `.dg-editor` class. Editing cells have `data-editing`, saving cells `data-edit-status="saving"`, and failed ones `data-edit-error`.
 - All text is in the locale: `editCell`, `editSaving`, `editSaveFailed`, `editInvalid`, `pasteSkipped` and `cellsCleared`.
+
+<PropsTable of="GridEditingApi" />

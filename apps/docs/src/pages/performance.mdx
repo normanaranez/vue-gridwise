@@ -1,0 +1,15 @@
+# Performance
+
+Run the benchmark below on your machine. It mounts 100,000 rows and scrolls through them for two seconds.
+
+<Example name="PerfBench" />
+
+## What makes it fast
+
+- Rows **and** columns are virtualized.
+- Rows are kept out of Vue's deep reactivity: the grid copies them into a shallow ref, so 100,000 rows aren't made into proxies.
+- Column resizing updates are throttled to one per frame.
+- Filtering, quick search and persistence are debounced.
+- The Excel writer is only loaded when someone exports.
+
+The repository's `packages/datagrid/bench/run.ts` (`pnpm --filter @gridwise/vue bench`) runs the same scenarios headlessly in CI and fails the build when they get slower than the budget.

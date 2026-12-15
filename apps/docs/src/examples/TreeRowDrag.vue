@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue';
 import { DataGrid, type GridColumnDef, type RowDropEvent } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 interface Node {
   id: string;
@@ -36,7 +37,7 @@ const nodes = shallowRef(initial);
 
 <!-- Drop on the middle of a folder to move a row inside it. Files can't contain anything. -->
 <template>
-  <DataGrid
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
     :columns="columns"
     :data="nodes"
     :get-row-id="(r) => r.id"

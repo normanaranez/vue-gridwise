@@ -1,0 +1,23 @@
+# Events
+
+Events fire after the grid's state has changed. Every layout change also emits `config-change` with the new config and a description of the change. They are React's callback props (`onConfigChange`, `onRowClick`, …) as Vue events, with the same arguments.
+
+```vue
+<DataGrid
+  :columns="columns"
+  :data="rows"
+  :get-row-id="(r) => r.id"
+  @row-click="(row) => open(row.original)"
+  @config-change="(config, change) => save(config)"
+/>
+```
+
+<PropsTable of="DataGridEmits" events />
+
+`onCellEdit`, `onCellsEdit` and `onCellContextMenu` are props, not events: the grid awaits the edit callbacks and checks whether a context-menu handler was passed. Bind them as `@cell-edit`, `@cells-edit` and `@cell-context-menu` all the same.
+
+<PropsTable of="DataGridProps" only={["onCellContextMenu","onCellEdit","onCellsEdit"]} />
+
+## Cell events
+
+<PropsTable of="CellEventParams" />

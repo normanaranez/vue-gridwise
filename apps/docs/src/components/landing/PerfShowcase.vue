@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { GridColumnDef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from '../../examples/toolbar';
 
 interface Tick {
   id: number;
@@ -172,7 +173,7 @@ const stats = computed(() => {
       </Reveal>
       <Reveal :delay="1" class="relative">
         <ExampleFrame v-if="data">
-          <DataGrid ref="grid" :columns="columns" :data="data" :get-row-id="(r) => String(r.id)" :height="460" aria-label="Performance test grid" />
+          <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" ref="grid" :columns="columns" :data="data" :get-row-id="(r) => String(r.id)" :height="460" aria-label="Performance test grid" />
         </ExampleFrame>
         <div v-else class="gw-card flex h-[460px] flex-col items-center justify-center gap-2 p-6 text-center">
           <p class="font-display text-lg font-bold text-heading">No rows yet</p>

@@ -72,6 +72,7 @@ import { formatValue } from './core/format';
 import { createExpandColumn, detailModeOf, setAllDetails, setDetail, type DetailTable } from './features/detail/useMasterDetail';
 import Announcer, { type AnnouncerHandle } from './components/Announcer.vue';
 import Toolbar from './components/Toolbar/Toolbar.vue';
+import { resolveSidebarTabs } from './components/Sidebar/sidebarTabs';
 import ColumnsSidebar from './components/Sidebar/ColumnsSidebar.vue';
 import ShortcutsDialog from './components/Overlay/ShortcutsDialog.vue';
 import CellMenu, { type CellMenuTarget } from './features/menu/CellMenu.vue';
@@ -125,7 +126,9 @@ const emit = defineEmits<DataGridEmits<TData>>();
 const slots = defineSlots<DataGridSlots<TData>>();
 
 const checkboxSelection = computed(() => props.checkboxSelection ?? props.selectionMode === 'multiple');
-const sidebarEnabled = computed(() => props.sidebar?.enabled ?? true);
+const sidebarTabs = computed(() => resolveSidebarTabs(props.sidebar));
+// With every tab off there is nothing to show, so there is no sidebar or toggle.
+const sidebarEnabled = computed(() => (props.sidebar?.enabled ?? true) && sidebarTabs.value.length > 0);
 const isRtl = computed(() => props.dir === 'rtl');
 const classNames = computed(() => props.classNames ?? {});
 
@@ -1057,10 +1060,10 @@ const RenderNode: FunctionalComponent<{ node?: unknown }> = (p) => p.node as VNo
 
 const showSidebar = computed(() => sidebarEnabled.value && !!grid.config.sidebarOpen);
 const sidebarLeft = computed(() => props.sidebar?.position === 'left');
-const viewsEnabled = computed(() => !!props.storage || !!props.views?.length || (props.sidebar?.tabs?.includes('views') ?? false));
+const viewsEnabled = computed(() => !!props.storage || !!props.views?.length || sidebarTabs.value.includes('views'));
 /** The built-in toolbar, handed to the `toolbar` slot or prop (renders nothing with `showToolbar: false`). */
 const DefaultToolbar: FunctionalComponent = () =>
-  props.showToolbar ? h(Toolbar, { sidebarEnabled: sidebarEnabled.value, viewsEnabled: viewsEnabled.value }) : null;
+  props.showToolbar ? h(Toolbar, { controls: props.toolbarControls, sidebarEnabled: sidebarEnabled.value, viewsEnabled: viewsEnabled.value }) : null;
 const toolbarNode = (): VNodeChild =>
   slots.toolbar ? slots.toolbar({ defaultToolbar: DefaultToolbar }) : props.toolbar ? props.toolbar(h(DefaultToolbar)) : h(DefaultToolbar);
 
@@ -1111,7 +1114,7 @@ const onScrollFocus = (e: FocusEvent) => {
       </button>
     </div>
     <div class="flex min-h-0 flex-1">
-      <ColumnsSidebar v-if="showSidebar && sidebarLeft" :options="props.sidebar ?? {}" />
+      <ColumnsSidebar v-if="showSidebar && sidebarLeft" :options="props.sidebar ?? {}" :tabs="sidebarTabs" />
       <div
         ref="scrollRef"
         :role="grid.tree || grid.grouped ? 'treegrid' : 'grid'"
@@ -1164,7 +1167,7 @@ const onScrollFocus = (e: FocusEvent) => {
         </div>
         <FooterTotals v-else-if="props.showFooterTotals" />
       </div>
-      <ColumnsSidebar v-if="showSidebar && !sidebarLeft" :options="props.sidebar ?? {}" />
+      <ColumnsSidebar v-if="showSidebar && !sidebarLeft" :options="props.sidebar ?? {}" :tabs="sidebarTabs" />
     </div>
     </ColumnDndContext>
     <Pager />

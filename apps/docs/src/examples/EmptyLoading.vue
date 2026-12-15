@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { DataGrid } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { personColumns } from './columns';
 import { createFetchPeople, people, type Person } from './mockApi';
 
@@ -23,7 +24,7 @@ const source = computed<{ data: Person[] } | { fetchPage: typeof slowFetch }>(()
         <input v-model="mode" type="radio" name="empty-mode" :value="m" /> {{ m }}
       </label>
     </div>
-    <DataGrid :key="mode" :columns="personColumns" v-bind="source" :get-row-id="(r) => r.id" :height="360">
+    <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :key="mode" :columns="personColumns" v-bind="source" :get-row-id="(r) => r.id" :height="360">
       <template #empty>
         <p>No people here yet. Invite your team to get started.</p>
       </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue';
 import { DataGrid, type SelectionState } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { personColumns } from './columns';
 import { fetchPeople } from './mockApi';
 
@@ -12,7 +13,7 @@ const selection = shallowRef<SelectionState | null>(null);
 
 <template>
   <div>
-    <DataGrid
+    <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
       :columns="personColumns"
       :fetch-page="fetchPeople"
       :get-row-id="(r) => r.id"

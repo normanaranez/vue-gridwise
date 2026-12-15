@@ -40,7 +40,7 @@ Default branch: `master` (not `main`). Releases come from Changesets via `.githu
 10. **Official Vue libraries only.** Use each dependency's official Vue package; bridge a gap with a thin wrapper on top of it, never by swapping it for the core package or a hand-written copy. If it can't match React's behaviour even with a wrapper, stop and report.
 11. **Vite for everything** (library, docs, repro template). No VitePress or Nuxt.
 12. **Parity is the product.** Every change keeps `docs/FEATURE_PARITY.md` true. A behaviour React doesn't have, or a deliberate difference, needs a `docs/DECISIONS.md` entry.
-13. **Releases** (user, 2026-12-14): `@gridwise/vue` 0.1.0 is public on npm (parity with React 1.3.1). Every push to `master` publishes a version not yet on npm, so a user-visible change needs a changeset (`pnpm changeset`) and ships through the "Version Packages" PR, not by editing `version`. Before pushing a release, run CI's steps in a fresh clone and check `gh run list`. Until 1.0, breaking changes are minor bumps; React's 2.0/3.0 features (toolbarControls, sidebar tabs) are next, as 0.2.0.
+13. **Releases** (user, 2026-12-15): `@gridwise/vue` is public on npm; 1.0.0 (parity with React 3.0) makes the API stable, so only a major release may break anything. Every push to `master` publishes a version not yet on npm, so a user-visible change needs a changeset (`pnpm changeset`) and ships through the "Version Packages" PR, not by editing `version`. Before pushing a release, run CI's steps in a fresh clone and check `gh run list`. New React features are ported against a moved pin (`react` in `scripts/core-drift.json`).
 
 ## Commands
 
@@ -154,6 +154,9 @@ This file is the project's memory. Keep it true:
 - 2026-12-14: Hiding storage reads from the server isn't enough: a sync read while *hydrating* renders a different layout (mismatches). Gate browser-only state on `useClientReady()` (hydrating = `vnode.el` already set in setup), pinned in `tests/ssr/hydration.test.ts`.
 - 2026-12-14: A local `dist/` hides CI failures: `@gridwise/vue` resolves through the package's exports to `dist`, which CI's typecheck runs before building. CI was red from Phase 3 until this was caught. Map the package names to `src` in each tsconfig (`paths`), and before a release run CI's steps in a fresh clone (`git clone` + `pnpm install`, `REACT_DIR` for drift) and check `gh run list`.
 - 2026-12-14: `vue-demi` (pulled in by `@tanstack/vue-pacer`) is denied in `allowBuilds`; its shipped build is already Vue 3. Don't allow its postinstall.
+- 2026-12-15: MDX output imports `@mdx-js/vue`, resolved from the *source file's* folder: rendering `packages/datagrid/CHANGELOG.md` in the docs failed to build until `resolve.dedupe: ['@mdx-js/vue']`. Import optional files with `import.meta.glob` (empty when missing), not `import`.
+- 2026-12-15: A brand-new package takes about 5 minutes to appear on npm after `changeset publish` reports success; poll the registry before calling a publish failed. Changesets makes a GitHub release only from a CHANGELOG entry, so a publish without changesets gets a tag but no release.
+- 2026-12-15: pnpm 12 asks before a dependency installs agent `skills` (`@tanstack/vue-table`, `vue-hotkeys`). They're denied under `permissions` in `pnpm-workspace.yaml`; deny new ones the same way (`pnpm approve '!<pkg>'`).
 
 ### Inherited from react-gridwise (each one is a parity trap)
 

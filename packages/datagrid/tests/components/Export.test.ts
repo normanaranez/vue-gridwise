@@ -70,7 +70,7 @@ describe('export emit', () => {
   });
 
   it('the toolbar export menu exports the selected rows and emits scope "selected"', async () => {
-    const { onExport } = renderGrid({ selectionMode: 'multiple' });
+    const { onExport } = renderGrid({ selectionMode: 'multiple', toolbarControls: { export: true } });
     await fireEvent.click(document.querySelector('[data-row-id="b"] [data-col-id="name"]')!);
     await fireEvent.click(screen.getByRole('button', { name: 'Export' }));
     const dialog = screen.getByRole('dialog', { name: 'Export' });

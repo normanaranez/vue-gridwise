@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataGrid, type GridColumnDef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import '@gridwise/vue/styles.css';
 
 type Employee = {
@@ -34,5 +35,5 @@ const rows: Employee[] = [
 </script>
 
 <template>
-  <DataGrid :columns="columns" :data="rows" :get-row-id="(row) => row.id" selection-mode="multiple" checkbox-selection :height="420" />
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="columns" :data="rows" :get-row-id="(row) => row.id" selection-mode="multiple" checkbox-selection :height="420" />
 </template>

@@ -1,0 +1,29 @@
+# Toolbar
+
+The toolbar sits above the grid. By default it shows only the search box. Turn on the other controls with `toolbar-controls`:
+
+| Key | Control | Default |
+| --- | --- | --- |
+| `search` | Quick search across every column | `true` |
+| `undoRedo` | Undo and redo buttons | `false` |
+| `density` | Density picker: compact, standard, comfortable | `false` |
+| `export` | Export button and menu (CSV, Excel) | `false` |
+| `shortcuts` | Keyboard shortcuts button | `false` |
+| `sidebarToggle` | Sidebar toggle (also needs `sidebar.enabled`, on by default) | `false` |
+
+```vue
+<DataGrid
+  :columns="columns"
+  :data="rows"
+  :get-row-id="(r) => r.id"
+  :toolbar-controls="{ undoRedo: true, density: true, export: true, shortcuts: true, sidebarToggle: true }"
+/>
+```
+
+A hidden control's [shortcut](/hotkeys) still works: <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>Z</Kbd> still undoes, and the export shortcut still opens the export menu. The **Views** button follows `views`, `storage` and the sidebar's Views tab, not this prop. Hide the whole toolbar with `:show-toolbar="false"`, or wrap or replace it with the `#toolbar` slot (it receives `defaultToolbar`).
+
+The examples in these docs turn every control on.
+
+<Example name="ToolbarControls" />
+
+<PropsTable of="ToolbarControls" />

@@ -6,6 +6,8 @@ Each header has a menu (the ⋮ button, <Kbd>Shift</Kbd>+<Kbd>F10</Kbd>, or the 
 
 <Example name="HeaderMenu" />
 
+<PropsTable of="ContextMenuItem" />
+
 ## Cell menu
 
 Add `cellContextMenu` and right-clicking a cell (or <Kbd>Shift</Kbd>+<Kbd>F10</Kbd> or the context-menu key on the focused cell) opens a menu with:
@@ -18,3 +20,5 @@ Add `cellContextMenu` and right-clicking a cell (or <Kbd>Shift</Kbd>+<Kbd>F10</K
 <Example name="CellMenu" />
 
 `getContextMenuItems` is called for this menu too, with `kind: 'cell'`, the `row` and the cell's `value`. Without `cellContextMenu` the browser's own menu opens, and `onCellContextMenu` still fires in both cases. <Kbd>Escape</Kbd> closes the menu and returns focus to the cell.
+
+<PropsTable of="ContextMenuParams" />

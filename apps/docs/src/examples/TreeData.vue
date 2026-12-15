@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { DataGrid, type GridColumnDef, type DataGridRef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 interface FileRow {
   id: string;
@@ -49,7 +50,7 @@ const grid = ref<DataGridRef<FileRow> | null>(null);
       <button type="button" class="rounded border px-2 py-1 text-sm" @click="grid?.expandAll()">Expand all</button>
       <button type="button" class="rounded border px-2 py-1 text-sm" @click="grid?.collapseAll()">Collapse all</button>
     </div>
-    <DataGrid
+    <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
       ref="grid"
       :columns="columns"
       :data="files"

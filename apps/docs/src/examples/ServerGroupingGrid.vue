@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataGrid, type GridColumnDef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { currency, fetchPeople, mockFetchGroups, type Person } from './mockApi';
 
 const usd = currency();
@@ -26,7 +27,7 @@ const columns: GridColumnDef<Person>[] = [
 </script>
 
 <template>
-  <DataGrid
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
     :columns="columns"
     :fetch-page="fetchPeople"
     :fetch-groups="mockFetchGroups"

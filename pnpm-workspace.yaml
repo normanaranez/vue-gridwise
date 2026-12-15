@@ -11,3 +11,8 @@ minimumReleaseAgeExclude:
   - write-excel-file@4.1.10
   - '@tanstack/hotkeys@0.50.0'
   - '@tanstack/vue-hotkeys@0.37.0'
+permissions:
+  '@tanstack/vue-hotkeys':
+    skills: false
+  '@tanstack/vue-table':
+    skills: false

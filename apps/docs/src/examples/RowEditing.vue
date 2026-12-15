@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue';
 import { DataGrid, type CellEditParams, type GridColumnDef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { people, type Person } from './mockApi';
 
 const STATUSES = [
@@ -37,7 +38,7 @@ const onCellsEdit = (edits: CellEditParams<Person>[]) => {
 
 <template>
   <div style="display: grid; gap: 8px">
-    <DataGrid :columns="columns" :data="rows" :get-row-id="(r) => r.id" :height="380" edit-mode="row" :on-cells-edit="onCellsEdit" />
+    <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="columns" :data="rows" :get-row-id="(r) => r.id" :height="380" edit-mode="row" :on-cells-edit="onCellsEdit" />
     <p style="margin: 0; font-size: 13px" aria-live="polite">
       {{ last ? `Last saved row: ${last}` : 'Edit a row and press Enter to save it.' }}
     </p>

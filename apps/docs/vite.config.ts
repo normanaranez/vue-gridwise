@@ -30,7 +30,11 @@ export default defineConfig({
         remarkPlugins: [remarkGfm],
         rehypePlugins: [
           rehypeSlug,
-          [rehypeShiki, { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: 'light' }],
+          [
+            rehypeShiki,
+            // github-light's orange (#e36209: SFC props, parameters) is 3.9:1 on white and fails axe; CodeBlock.vue swaps it too.
+            { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: 'light', colorReplacements: { '#e36209': '#b54708' } },
+          ],
         ],
       }),
     },
@@ -39,6 +43,8 @@ export default defineConfig({
     tailwindcss(),
   ],
   resolve: {
+    // MDX output imports the provider; resolve it from the docs even for packages/datagrid/CHANGELOG.md (changelog page).
+    dedupe: ['@mdx-js/vue'],
     alias: [
       { find: /^@gridwise\/vue\/styles\.css$/, replacement: lib('styles.css') },
       { find: /^@gridwise\/vue\/headless$/, replacement: lib('headless.ts') },

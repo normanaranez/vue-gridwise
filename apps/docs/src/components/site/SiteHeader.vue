@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { hasPage } from '../../nav';
 import RepoLinks from '../RepoLinks.vue';
 import BrandLogo from './BrandLogo.vue';
 import CoffeeButton from './CoffeeButton.vue';
@@ -11,13 +10,12 @@ import ThemeToggle from './ThemeToggle.vue';
 defineProps<{ menuOpen: boolean }>();
 const emit = defineEmits<{ 'open-menu': [] }>();
 
-// React's header links; each shows once its page exists.
 const LINKS = [
   { to: '/getting-started', label: 'Docs' },
   { to: '/playground', label: 'Playground' },
   { to: '/api/props', label: 'API' },
   { to: '/theming', label: 'Theming' },
-].filter((l) => hasPage(l.to));
+];
 
 const version = __LIB_VERSION__;
 </script>

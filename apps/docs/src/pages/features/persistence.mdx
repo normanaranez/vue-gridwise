@@ -6,7 +6,7 @@ Give the grid a `storageKey` and its layout (order, sizes, visibility, pinning, 
 
 ## Undo and redo
 
-Layout changes are kept in a history of up to 50 steps. Use <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>Z</Kbd> and <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>Shift</Kbd>+<Kbd>Z</Kbd>, the toolbar buttons, or `ref.undo()` and `ref.redo()`. A drag that resizes a column counts as one step.
+Layout changes are kept in a history of up to 50 steps. Use <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>Z</Kbd> and <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>Shift</Kbd>+<Kbd>Z</Kbd>, the toolbar buttons (`:toolbar-controls="{ undoRedo: true }"`), or `ref.undo()` and `ref.redo()`. A drag that resizes a column counts as one step.
 
 ## Controlled
 

@@ -43,8 +43,8 @@ what was decided or found while building it.
 ## Docs site (2026-12-14)
 
 - **Shell ported in Phase 1** (spec: "the docs-site shell, so examples have a home from the start"): header, footer, sidebar, drawer, table of contents, theme toggle, install tabs and live examples match React's markup and classes. Settings use `provide`/`inject` (`provideDocsSettings`) instead of a React context.
-- **Only real pages are linked.** React's header and footer link Playground, API, Theming, Recipes and Changelog; the Vue site shows each link once its page exists (`hasPage` in `nav.ts`), so nothing leads to "Page not found".
-- **Landing hero, pre-release.** The badge says "Pre-release" instead of announcing a feature, there is no Playground button, and the frame shows the basic grid instead of the live market until the Phase 6 landing page.
+- **Only real pages are linked.** Until every page existed, the header and footer showed a link only once its page did (`hasPage`). Since 1.0 every page is ported, so they list React's links as React does and `hasPage` is gone.
+- **Landing hero.** The badge announces the release instead of a feature; the playground button is back since 1.0 (see Docs landing page).
 - **Axe scans of whole pages run with reduced motion**, as React's landing scans do: pages fade in (`gw-page-in`) and a mid-fade scan fails colour contrast.
 
 ## Phase 1 spike (2026-12-14)
@@ -198,7 +198,7 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 ## Docs landing page (2026-12-14)
 
 - **The home page is React's whole landing page**, ported from the pinned commit ahead of Phase 6 because the grid features it shows were done: the live market hero, bento cards, performance showcase, code-to-result, two styled grids, comparison, features list, the "everything on" grid (`KitchenSink`), sponsors and community. `brand/gridTheme.ts` and `brand/sponsors.ts` are ported as React has them.
-- **Differences:** the hero keeps a pre-release badge and has no playground button until the playground page exists (Phase 6); the bento card shows Vue's measured bundle sizes (147.1 / 44.8 / 3.7 kB), not React's; `MiniDemos` is one component with a `demo` prop (one SFC per file); the comparison caption says "other data grids" (MUI X has no Vue version) and links "Open an issue" to this repo.
+- **Differences:** the hero badge announces the release (the playground button returned with the playground page in 1.0); the bento card shows Vue's measured bundle sizes (147.1 / 44.8 / 3.7 kB), not React's; `MiniDemos` is one component with a `demo` prop (one SFC per file); the comparison caption says "other data grids" (MUI X has no Vue version) and links "Open an issue" to this repo.
 - **`landing.spec` adds a Vue-only test that the hero's prices really stream and that Pause stops them**, which React's spec never checks.
 
 ## Element Plus (user, 2026-12-14)
@@ -212,3 +212,23 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **`@gridwise/vue/vue-query`**: `useGridInfiniteQuery` on `@tanstack/vue-query` (optional peer `>=5.0.0`), React's adapter line for line. As the spec says, it returns `dataSource` as a `ComputedRef` and `query` as a `Ref`; destructured at the top of `<script setup>`, templates unwrap them (`:data-source="dataSource" v-bind="gridProps"`). It needs `app.use(VueQueryPlugin)`, as React's needs a `QueryClientProvider`. The `ReactQueryAdapter` twin keeps React's file name; three Vue-only tests pin the sort/filter requery, `totalCount`/error and the in-flight `fetchNextPage` guard.
 - **`@gridwise/vue/style.css`** is exported as an alias of `styles.css` (D4, D8).
 - **0.1.0 is public on npm** (user, 2026-12-14: "Finish, then 0.1.0"). Every React test at 47b1c58 (743) has a passing Vue twin of the same name, so the parity rows that waited on twins are done. Still open, none of them in the package: React's `bench/run.ts`, the docs' API reference tables, headless, performance, playground, changelog and versioning pages, and the docs theme picker (Phase 6). The packed tarball was installed into a fresh Vite app and type-checked (`skipLibCheck: false`) and built before publishing.
+
+## 1.0: React 2.0/3.0 parity and the stable release (user, 2026-12-15: "finalize all the phases … so we can release stable version")
+
+- **`toolbarControls` and the sidebar tab flags (`sidebar.columns/filters/views`) are ported as React 2.0/3.0 have them**: same names, defaults and JSDoc in `types.ts`, `sidebarTabs.ts` copied byte-identical, and the 16 new React tests have Vue twins of the same names. The user approved this API in React; the Vue port takes it unchanged, as parity requires (Rule 1 is met by React's approved signatures).
+- **The React pin moves to `2b78929` (`@gridwise/react` 3.0.0).** The drift check passes there; only line offsets moved in the `types.ts` patch.
+- **Both breaking defaults ship in one release, 1.0.0**, rather than as 0.2 then 0.3: before 1.0 a breaking change is a minor bump anyway, and 1.0 is where the API is promised stable, so users upgrade once.
+- **A Vue-only test (`Export.test` "the toolbar export menu …") now opts into `toolbarControls.export`**, as React adjusted its own tests that click a hidden-by-default button.
+- **The docs theme picker and `ExampleFrame`'s `DataGridThemeProvider` are ported** (they waited on theming), with a Vue-only e2e test (`site.spec`), since React has none.
+- **`bench/run.ts` is copied** (drift `patch`: only the package name in its comment) and runs with `tsx`, as React's does.
+- **`@tanstack/vue-table` and `@tanstack/vue-hotkeys` may not install their agent `skills`** (`permissions` in `pnpm-workspace.yaml`): the package doesn't need them, and it keeps third-party agent instructions out of the repo and installs quiet.
+- **The remaining docs pages are ported** (props, events, ref, column-def, headless, performance, playground, changelog, versioning), with `PropsTable` and `scripts/generate-api.ts` and every `<PropsTable>` React's pages have. Differences:
+  - `generate-api.ts` runs on Node's own type stripping (`node scripts/generate-api.ts`, Node 24 in CI) instead of `tsx`, so the docs need no new dependency; it imports `typescript` (the docs pin 5.9 for `vue-tsc`) where React needs a `typescript5` alias.
+  - `PropsTable` takes a Vue-only `events` flag: the events page lists `DataGridEmits` as `@name` with its arguments. The props page leaves the emitted callbacks out of `DataGridProps` and adds `DataGridSlots`; `onCellEdit`, `onCellsEdit` and `onCellContextMenu` are listed as the props they are.
+  - `PropsTable` is loaded asynchronously, so the 110 kB API JSON stays out of the docs' main chunk.
+  - The changelog page renders `packages/datagrid/CHANGELOG.md` (written by Changesets from 1.0.0) when it exists, through MDX (`PackageChangelog.vue`, `resolve.dedupe: ['@mdx-js/vue']`), above hand-written 0.1.0 and alpha entries. React's page is all hand-written.
+  - The versioning page has Vue's history: 1.0 notes (toolbar and sidebar defaults) in place of React's 1.x–3.0 notes and the package rename, which Vue users never had.
+  - The performance page lists Vue's reasons (rows kept out of deep reactivity) in place of React's memoized cells, and names `packages/datagrid/bench/run.ts`.
+  - The headless page drops React's note about helpers removed in 1.0: the Vue package never exported them.
+  - Pages without a grid get a whole-article axe scan in `site.spec.ts` (React's a11y spec scans only grids); `/playground` and `/api/ref` joined the a11y spec's grid list.
+- **Upgrade notes say what the sidebar flags really restore** (whole-branch review, 2026-12-15): `views: true` also shows the toolbar's Views button, which a default 0.1 grid didn't have; React behaves the same, so only the wording changed. Feature pages that mention toolbar buttons say how to turn them on.

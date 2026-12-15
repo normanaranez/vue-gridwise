@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataGrid, type GridView } from '@gridwise/vue';
+import { allToolbarControls } from './toolbar';
 import { personColumns } from './columns';
 import { people } from './mockApi';
 
@@ -42,6 +43,7 @@ const views: GridView[] = [
     :height="460"
     :views="views"
     storage-key="views-example"
+    :toolbar-controls="allToolbarControls"
     :sidebar="{ tabs: ['views', 'columns', 'filters'], defaultTab: 'views' }"
     :initial-config="{ sidebarOpen: true }"
   />

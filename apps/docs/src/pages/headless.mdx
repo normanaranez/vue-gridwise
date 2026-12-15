@@ -1,0 +1,22 @@
+# Headless
+
+`useDataGrid` from `@gridwise/vue/headless` is the grid without its UI. You get the TanStack table, the rows, the config with persistence, undo and redo, selection, views and all the column actions, and you render whatever markup you like.
+
+<Example name="Headless" />
+
+<PropsTable of="DataGridInstance" />
+
+<PropsTable of="GridActions" />
+
+## Undo and redo
+
+`grid.history` is the same timeline the built-in grid uses: cell edits and layout changes, in the order they happened.
+
+```vue
+<button :disabled="!grid.history.canUndo" @click="grid.history.undo">Undo</button>
+<button :disabled="!grid.history.canRedo" @click="grid.history.redo">Redo</button>
+```
+
+## Helpers
+
+The headless entry also exports the pure helpers: filter matching (`matchFilter`, `matchGlobal`, …), row selection helpers, CSV and TSV writers (`toCsv`, `toTsv`, `parseTsv`), `configsEqual` and the storage adapters. Every type on the instance (`GridConfigApi`, `RowSelectionApi`, `TreeState`, …) is exported too.

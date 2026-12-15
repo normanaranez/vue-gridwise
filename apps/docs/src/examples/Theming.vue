@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { DataGrid, themes, type ColorMode, type Density, type ThemeName } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { personColumns } from './columns';
 import { people } from './mockApi';
 
@@ -32,7 +33,7 @@ const density = ref<Density>('standard');
         <option>comfortable</option>
       </select>
     </div>
-    <DataGrid
+    <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
       :key="density"
       :columns="personColumns"
       :data="data"
