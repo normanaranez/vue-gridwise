@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataGrid, localStorageAdapter } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { groupedPersonColumns } from './columns';
 import { fetchAllPeople, fetchPeople, getFilterOptions } from './mockApi';
 
@@ -10,7 +11,7 @@ const storage = localStorageAdapter('docs');
 </script>
 
 <template>
-  <DataGrid
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
     aria-label="Employees"
     :columns="groupedPersonColumns"
     :fetch-page="fetchPeople"

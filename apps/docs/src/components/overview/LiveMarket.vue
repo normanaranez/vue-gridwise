@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { defineComponent, h, onBeforeUnmount, onMounted, ref, shallowRef, watch, type PropType } from 'vue';
 import { DataGrid, type GridColumnDef, type ThemeOverrides } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from '../../examples/toolbar';
 import { gridwiseTheme } from '../../brand/gridTheme';
 import { useDocsSettings } from '../docsSettings';
 import { CELLS_PER_CHANGE, createQuotes, tick, type Quote } from './market';
@@ -276,7 +277,7 @@ onBeforeUnmount(() => {
         </div>
       </dl>
     </div>
-    <DataGrid
+    <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
       :columns="columns"
       :data="quotes"
       :get-row-id="(q) => q.id"

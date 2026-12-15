@@ -1,0 +1,21 @@
+# Ref methods
+
+Pass a template ref to control the grid from outside.
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { DataGrid, type DataGridRef } from '@gridwise/vue';
+
+const grid = ref<DataGridRef<Person> | null>(null);
+</script>
+
+<template>
+  <DataGrid ref="grid" :columns="columns" :data="rows" :get-row-id="(r) => r.id" />
+  <button @click="grid?.exportData({ format: 'xlsx' })">Export</button>
+</template>
+```
+
+<PropsTable of="DataGridRef" />
+
+<Example name="Export" title="Calling the ref" />

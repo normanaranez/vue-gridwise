@@ -1,6 +1,7 @@
 <script lang="ts">
 import { defineComponent, h, onBeforeUnmount, ref, watch, type PropType } from 'vue';
 import { DataGrid, type GridColumnDef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { currency, fetchOrders, type Order, type Person } from './mockApi';
 
 const usd = currency();
@@ -44,6 +45,8 @@ const CustomerDetail = defineComponent({
           : list.length === 0
             ? h('p', { style: { margin: 0, fontSize: '13px' } }, 'No orders yet.')
             : h(DataGrid<Order>, {
+                toolbarControls: allToolbarControls,
+                sidebar: allSidebarTabs,
                 'aria-label': `Orders of ${p.firstName} ${p.lastName}`,
                 columns: orderColumns,
                 data: list,
@@ -75,7 +78,7 @@ const columns: GridColumnDef<Person>[] = [
   panel, and Escape brings you back to the row. The panel can hold anything, here a nested grid.
 -->
 <template>
-  <DataGrid :columns="columns" :data="customers" :get-row-id="(r) => r.id" :height="480">
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="columns" :data="customers" :get-row-id="(r) => r.id" :height="480">
     <template #detail="{ row }">
       <CustomerDetail :person="row.original" />
     </template>

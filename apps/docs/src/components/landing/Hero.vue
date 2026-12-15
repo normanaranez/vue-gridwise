@@ -6,7 +6,7 @@ import { ArrowRightIcon } from '../site/Icons';
 const version = __LIB_VERSION__;
 </script>
 
-<!-- React's hero. No playground button until the playground page exists (Phase 6). -->
+<!-- React's hero. -->
 <template>
   <section class="ov-hero" aria-labelledby="hero-title">
     <div class="ov-container flex flex-col items-center text-center">
@@ -21,6 +21,7 @@ const version = __LIB_VERSION__;
       </p>
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <RouterLink to="/getting-started" class="ov-btn gw-btn-primary">Get started <ArrowRightIcon /></RouterLink>
+        <RouterLink to="/playground" class="ov-btn ov-btn-secondary">Try the playground</RouterLink>
       </div>
       <InstallTabs class="mt-8 w-full max-w-lg text-start" />
     </div>

@@ -1,0 +1,43 @@
+# Versioning & Upgrading
+
+GridWise follows [semantic versioning](https://semver.org). From 1.0 the API is stable: only a major release (1.x → 2.0) breaks anything, a minor release adds features and a patch release fixes bugs. Before 1.0, a minor release could change the API (0.1 → 1.0 did).
+
+`@gridwise/vue` tracks [`@gridwise/react`](https://github.com/normanaranez/react-gridwise): same features and the same props. The version numbers are the Vue package's own. 0.1.0 matched React 1.3.1; 1.0 adds React 2.0's `toolbarControls` and React 3.0's sidebar tab flags.
+
+## What counts as the public API
+
+Anything the package exports: `DataGridProps` and the events (`DataGridEmits`) and slots (`DataGridSlots`) of `<DataGrid>`, the ref methods (`DataGridRef`), column `meta`, `GridConfig`, locale keys, CSS variables, `classNames` slots, the default shortcuts, and the headless `useDataGrid` instance. Internal module paths and markup structure (beyond roles and ARIA) are not.
+
+A minor release can add a locale key, which is a type error for a full translation typed as `GridLocale`. Build translations from the English one (`{ ...en, ...yours }`) or pass only the keys you change to `locale` (it accepts a partial), and new keys fall back to English.
+
+## Saved configs
+
+`GridConfig` carries a `schemaVersion`. When the grid reads an older config, from storage, a saved view, or an import, it upgrades it first, so stored layouts keep working across releases. Your own `configVersion` and `migrate` run after that, for changes to your columns.
+
+## Deprecations
+
+From 1.0, a renamed prop or value keeps working, marked `@deprecated` so your editor strikes it through, until the next major release. Each changelog entry lists what was renamed.
+
+## Upgrading to 1.0
+
+Two defaults changed, so a grid shows less until you turn things on. Nothing else changed, and saved configs keep working.
+
+### The toolbar shows only search
+
+The undo/redo buttons, density picker, export button, shortcuts button and sidebar toggle are off until you turn them on with the new [`toolbar-controls`](/features/toolbar) prop. To keep the 0.1 toolbar:
+
+```vue
+<DataGrid :toolbar-controls="{ undoRedo: true, density: true, export: true, shortcuts: true, sidebarToggle: true }" />
+```
+
+Their keyboard shortcuts work either way, and a grid with `:show-toolbar="false"` looks the same as before.
+
+### The sidebar shows only the Columns tab
+
+The sidebar now shows only the **Columns** tab, without a tab strip. Turn the **Filters** and **Views** tabs back on with the new [flags](/features/sidebar#tabs):
+
+```vue
+<DataGrid :sidebar="{ filters: true, views: true }" />
+```
+
+If you already pass `sidebar.tabs`, nothing changes: a tab listed there stays on. A `defaultTab` that isn't shown falls back to the first tab.

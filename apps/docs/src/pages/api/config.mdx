@@ -2,6 +2,8 @@
 
 `GridConfig` is the grid's whole layout as plain JSON: column order, sizes, visibility, pinning, sorting, filters, alignment and density. It is what gets persisted, what saved views store, and what `config-change` (and `v-model:config`) gives you.
 
+<PropsTable of="GridConfig" />
+
 ## Versions and migration
 
 Each saved config has two version numbers. `schemaVersion` is the grid's own: when a GridWise update changes the stored format, old configs are upgraded automatically and you do nothing. `version` is yours: when you change your columns in a way old configs can't follow, raise `configVersion` and pass `migrate`:

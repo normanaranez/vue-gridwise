@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataGrid, type GridColumnDef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 interface Employee {
   id: string;
@@ -36,7 +37,7 @@ const columns: GridColumnDef<Employee>[] = [
 </script>
 
 <template>
-  <DataGrid
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
     :columns="columns"
     :data="employees"
     :get-row-id="(r) => r.id"

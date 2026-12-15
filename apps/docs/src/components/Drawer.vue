@@ -67,7 +67,7 @@ onBeforeUnmount(teardown);
         <RepoLinks />
         <SponsorButton />
       </div>
-      <ExampleSettings />
+      <ExampleSettings show-label />
       <SideNav @navigate="emit('close')" />
     </div>
   </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataGrid, type GridColumnDef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { personColumns } from './columns';
 import { createFetchPeople, type Person } from './mockApi';
 
@@ -21,7 +22,7 @@ const columns: GridColumnDef<Person>[] = [
 </script>
 
 <template>
-  <DataGrid
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
     :columns="columns"
     :fetch-page="flakyFetch"
     :get-row-id="(r) => r.id"

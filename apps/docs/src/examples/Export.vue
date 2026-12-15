@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { DataGrid, type DataGridRef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { groupedPersonColumns } from './columns';
 import { people, type Person } from './mockApi';
 
@@ -19,6 +20,6 @@ const button = 'rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-z
       <button type="button" :class="button" @click="void grid?.exportData({ format: 'csv', fileName: 'people' })">Download CSV</button>
       <button type="button" :class="button" @click="void grid?.exportData({ format: 'xlsx', fileName: 'people' })">Download Excel</button>
     </div>
-    <DataGrid ref="grid" :columns="groupedPersonColumns" :data="data" :get-row-id="(r) => r.id" :height="400" selection-mode="multiple" />
+    <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" ref="grid" :columns="groupedPersonColumns" :data="data" :get-row-id="(r) => r.id" :height="400" selection-mode="multiple" />
   </div>
 </template>

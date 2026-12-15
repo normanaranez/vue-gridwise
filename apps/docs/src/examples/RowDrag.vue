@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue';
 import { DataGrid, type GridColumnDef, type RowDropEvent } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 interface Item {
   id: string;
@@ -33,5 +34,5 @@ const items = shallowRef(initial);
 
 <!-- Drag the grip on the left, or focus a cell, press Shift+Tab to reach its grip, then Space and the arrow keys. -->
 <template>
-  <DataGrid :columns="columns" :data="items" :get-row-id="(r) => r.id" :height="420" row-drag @row-drop="(e) => (items = moveRow(items, e))" />
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="columns" :data="items" :get-row-id="(r) => r.id" :height="420" row-drag @row-drop="(e) => (items = moveRow(items, e))" />
 </template>

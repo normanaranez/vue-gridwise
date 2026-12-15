@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router';
 import { DataGrid, type GridConfig } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { personColumns } from './columns';
 import { people } from './mockApi';
 
@@ -31,7 +32,7 @@ const onConfigChange = (config: GridConfig) =>
 </script>
 
 <template>
-  <DataGrid
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
     :columns="personColumns"
     :data="data"
     :get-row-id="(r) => r.id"

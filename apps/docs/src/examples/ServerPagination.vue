@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataGrid, type FetchPageParams } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { personColumns } from './columns';
 import { fetchPeople } from './mockApi';
 
@@ -9,5 +10,5 @@ const fetchByPage = (params: FetchPageParams) => fetchPeople({ ...params, pagePa
 </script>
 
 <template>
-  <DataGrid :columns="personColumns" :fetch-page="fetchByPage" :get-row-id="(r) => r.id" :height="460" pagination :page-size="50" />
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="personColumns" :fetch-page="fetchByPage" :get-row-id="(r) => r.id" :height="460" pagination :page-size="50" />
 </template>

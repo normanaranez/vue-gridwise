@@ -1,6 +1,7 @@
 <script lang="ts">
 import { gridThemeFor, type DocsThemeName } from '../../brand/gridTheme';
 import { themes, type GridColumnDef, type ThemeName } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from '../../examples/toolbar';
 import { currency, people, type Person } from '../../examples/mockApi';
 
 /* ---------------- 100,000 rows, virtualized ---------------- */
@@ -177,7 +178,7 @@ const theme = ref<DocsThemeName>('gridwise');
   </ExampleFrame>
 
   <ExampleFrame v-else>
-    <DataGrid
+    <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
       :columns="rangeColumns"
       :data="team"
       :get-row-id="(r) => r.id"

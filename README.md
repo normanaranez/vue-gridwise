@@ -26,8 +26,9 @@ options and look, written as idiomatic Vue: props and events, slots, `v-model:co
 [Theming](https://normanaranez.github.io/vue-gridwise/theming) ·
 [Hotkeys](https://normanaranez.github.io/vue-gridwise/hotkeys)
 
-> **Status:** 0.1, the first release. It has every feature of `@gridwise/react` 1.3.1. Until 1.0, a minor release may
-> change the API; each change is listed in the [release notes](https://github.com/normanaranez/vue-gridwise/releases).
+> **Status:** 1.0, stable. It has every feature of `@gridwise/react` 3.0. From here on only a major release breaks
+> anything; see the [changelog](https://normanaranez.github.io/vue-gridwise/changelog) and
+> [Versioning & Upgrading](https://normanaranez.github.io/vue-gridwise/versioning).
 
 ## Features
 
@@ -37,7 +38,9 @@ options and look, written as idiomatic Vue: props and events, slots, `v-model:co
 - **Sorting and filtering**: multi-column sort; text, number, date and set filters; floating filters and a quick
   search; on the client or the server.
 - **Columns**: grouped headers, drag to reorder, resize, pin left or right, show and hide, per-column alignment, a
-  header menu and a columns and filters sidebar.
+  header menu and a sidebar with columns, filters and saved views tabs.
+- **Toolbar**: quick search by default; turn on undo/redo, density, export, shortcuts and the sidebar toggle with
+  `toolbarControls`.
 - **Selection**: single or multiple row selection with checkboxes, select-all across pages, cell range selection and
   clipboard copy.
 - **Tree data**: rows from paths (`getDataPath`), nested `getChildren` or `getParentId`, with parent aggregates,

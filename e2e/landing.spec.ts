@@ -6,11 +6,11 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://api.github.com/**', (r) => r.fulfill({ json: { stargazers_count: 12 } }));
 });
 
-// Vue: no playground link until the playground page (Phase 6); DECISIONS, docs site.
 test('the hero has the headline, both calls to action and a live, sortable grid', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The fast, flexible Vue data grid');
   await expect(page.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', /\/getting-started$/);
+  await expect(page.getByRole('link', { name: 'Try the playground' })).toHaveAttribute('href', /\/playground$/);
   const grid = page.getByRole('grid', { name: 'Live market prices (mock data)' });
   await expect(grid).toBeVisible();
   const header = grid.getByRole('columnheader', { name: /^Price/ });

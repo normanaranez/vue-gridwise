@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataGrid } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { personColumns } from './columns';
 import { people } from './mockApi';
 
@@ -10,7 +11,7 @@ const data = people(2000);
 </script>
 
 <template>
-  <DataGrid
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
     :columns="personColumns"
     :data="data"
     :get-row-id="(r) => r.id"

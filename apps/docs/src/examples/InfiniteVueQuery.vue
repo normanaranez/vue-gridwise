@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataGrid } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { useGridInfiniteQuery } from '@gridwise/vue/vue-query';
 import { personColumns } from './columns';
 import { fetchPeople } from './mockApi';
@@ -15,5 +16,5 @@ const { dataSource, gridProps } = useGridInfiniteQuery({
 </script>
 
 <template>
-  <DataGrid :columns="personColumns" :data-source="dataSource" v-bind="gridProps" :get-row-id="(r) => r.id" :height="460" />
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="personColumns" :data-source="dataSource" v-bind="gridProps" :get-row-id="(r) => r.id" :height="460" />
 </template>

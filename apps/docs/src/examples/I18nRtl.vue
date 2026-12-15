@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataGrid, type GridLocale } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { personColumns } from './columns';
 import { people } from './mockApi';
 
@@ -20,7 +21,7 @@ const ar: Partial<GridLocale> = {
   and resize handles flip sides.
 -->
 <template>
-  <DataGrid
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
     :columns="personColumns"
     :data="data"
     :get-row-id="(r) => r.id"

@@ -4,11 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "dev": "pnpm api && vite",
+    "build": "pnpm api && vue-tsc -b && vite build",
     "typecheck": "vue-tsc -b",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "api": "node scripts/generate-api.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

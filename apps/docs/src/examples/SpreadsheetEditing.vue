@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue';
 import { DataGrid, type CellEditParams, type GridColumnDef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 interface Line {
   id: string;
@@ -46,5 +47,5 @@ const onCellsEdit = (edits: CellEditParams<Line>[]) => {
 </script>
 
 <template>
-  <DataGrid :columns="columns" :data="rows" :get-row-id="(r) => r.id" :height="420" cell-selection :on-cells-edit="onCellsEdit" />
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="columns" :data="rows" :get-row-id="(r) => r.id" :height="420" cell-selection :on-cells-edit="onCellsEdit" />
 </template>

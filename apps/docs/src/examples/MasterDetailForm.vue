@@ -51,6 +51,7 @@ const EditPanel = defineComponent({
 <script setup lang="ts">
 import { shallowRef } from 'vue';
 import { DataGrid, type GridColumnDef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { people } from './mockApi';
 
 const columns: GridColumnDef<Person>[] = [
@@ -66,7 +67,7 @@ const save = (next: Person) => (rows.value = rows.value.map((r) => (r.id === nex
 
 <!-- A form in the panel. Typing here never triggers grid shortcuts, and Escape returns to the row. -->
 <template>
-  <DataGrid :columns="columns" :data="rows" :get-row-id="(r) => r.id" :height="420">
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="columns" :data="rows" :get-row-id="(r) => r.id" :height="420">
     <template #detail="{ row }">
       <EditPanel :person="row.original" @save="save" />
     </template>

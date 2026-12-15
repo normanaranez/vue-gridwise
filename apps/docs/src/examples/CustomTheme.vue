@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataGrid, themes, type ThemeOverrides } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { personColumns } from './columns';
 import { people } from './mockApi';
 
@@ -17,5 +18,5 @@ const brand: ThemeOverrides = {
 </script>
 
 <template>
-  <DataGrid :columns="personColumns" :data="data" :get-row-id="(r) => r.id" :height="420" :theme="brand" selection-mode="multiple" checkbox-selection />
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="personColumns" :data="data" :get-row-id="(r) => r.id" :height="420" :theme="brand" selection-mode="multiple" checkbox-selection />
 </template>

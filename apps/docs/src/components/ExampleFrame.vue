@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { DataGridThemeProvider } from '@gridwise/vue';
+import { gridThemeFor } from '../brand/gridTheme';
 import { useDocsSettings } from './docsSettings';
 
-// Applies the docs settings to every example. The grid theme provider wraps this
-// once the library's theming is ported.
-const { dir } = useDocsSettings();
+/** Applies the docs theme switcher to every grid inside. */
+const { themeName, colorMode, dir } = useDocsSettings();
+const theme = computed(() => gridThemeFor(themeName.value));
 </script>
 
 <template>
-  <div :dir="dir"><slot /></div>
+  <DataGridThemeProvider :theme="theme" :color-mode="colorMode">
+    <div :dir="dir"><slot /></div>
+  </DataGridThemeProvider>
 </template>

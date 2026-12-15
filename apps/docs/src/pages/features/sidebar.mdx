@@ -8,6 +8,24 @@ The sidebar shows the column tree. From it you can:
 - drag to reorder, with the same rules as the headers,
 - group rows: with `showGroupPanel`, each column has a **Group by** toggle, and a **Row groups** section at the top lists the grouped columns, to reorder or remove from the keyboard ([Row Grouping](/advanced/row-grouping)).
 
-It also has **Filters** and **Views** tabs. Toggle it with the toolbar button or <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>B</Kbd>.
+It can also show **Filters** and **Views** tabs. Toggle it with the toolbar button (`:toolbar-controls="{ sidebarToggle: true }"`, see [Toolbar](/features/toolbar)) or <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>B</Kbd>.
+
+## Tabs
+
+Only the **Columns** tab is on by default. Turn the others on one by one:
+
+| Key | Tab | Default |
+| --- | --- | --- |
+| `columns` | Column tree | `true` |
+| `filters` | Every column's filter in one list | `false` |
+| `views` | [Saved views](/features/saved-views); also shows the toolbar's **Views** button | `false` |
+
+```vue
+<DataGrid :sidebar="{ filters: true, views: true }" />
+```
+
+With only one tab on, the sidebar shows its panel without a tab strip. With every tab off, there is no sidebar and no toggle. `tabs` sets the order (`tabs: ['views', 'columns']`); a tab listed there is on unless its flag is `false`. The examples in these docs turn every tab on.
 
 <Example name="Sidebar" />
+
+<PropsTable of="SidebarOptions" />

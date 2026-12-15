@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataGrid, localStorageAdapter } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { personColumns } from './columns';
 import { people } from './mockApi';
 
@@ -11,5 +12,5 @@ const storage = localStorageAdapter('docs');
 </script>
 
 <template>
-  <DataGrid :columns="personColumns" :data="data" :get-row-id="(r) => r.id" :height="420" :storage="storage" storage-key="persistence-example" />
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="personColumns" :data="data" :get-row-id="(r) => r.id" :height="420" :storage="storage" storage-key="persistence-example" />
 </template>

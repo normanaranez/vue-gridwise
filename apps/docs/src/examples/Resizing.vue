@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { DataGrid, type DataGridRef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { groupedPersonColumns } from './columns';
 import { people, type Person } from './mockApi';
 
@@ -20,6 +21,6 @@ const grid = ref<DataGridRef<Person> | null>(null);
     >
       Autosize all columns
     </button>
-    <DataGrid ref="grid" :columns="groupedPersonColumns" :data="data" :get-row-id="(r) => r.id" :height="400" />
+    <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" ref="grid" :columns="groupedPersonColumns" :data="data" :get-row-id="(r) => r.id" :height="400" />
   </div>
 </template>

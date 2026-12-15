@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { DataGrid, type GridColumnDef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { currency, ordersFor, people, type Person } from './mockApi';
 
 const usd = currency();
@@ -20,7 +21,7 @@ const onChange = (r: Row, open: boolean) => (last.value = `${open ? 'Opened' : '
 <!-- One panel at a time, only for people with orders, at a fixed height that scrolls inside. -->
 <template>
   <div style="display: grid; gap: 8px">
-    <DataGrid
+    <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
       :columns="columns"
       :data="rows"
       :get-row-id="(r) => r.id"

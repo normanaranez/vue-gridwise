@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { defineComponent, h, shallowRef } from 'vue';
 import { DataGrid, type CellEditorProps, type CellEditParams, type GridColumnDef } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { people, type Person } from './mockApi';
 
 /** A 0–5 rating slider. Enter saves, Escape cancels, Tab saves and moves on. */
@@ -57,5 +58,5 @@ const onCellEdit = ({ rowId, columnId, newValue }: CellEditParams<Person>) => {
 </script>
 
 <template>
-  <DataGrid :columns="columns" :data="rows" :get-row-id="(r) => r.id" :height="380" :on-cell-edit="onCellEdit" />
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="columns" :data="rows" :get-row-id="(r) => r.id" :height="380" :on-cell-edit="onCellEdit" />
 </template>

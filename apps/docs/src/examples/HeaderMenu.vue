@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataGrid, type ContextMenuItem, type ContextMenuParams } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { personColumns } from './columns';
 import { people, type Person } from './mockApi';
 
@@ -21,7 +22,7 @@ function getContextMenuItems(params: ContextMenuParams<Person>): ContextMenuItem
 </script>
 
 <template>
-  <DataGrid
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
     :columns="personColumns"
     :data="data"
     :get-row-id="(r) => r.id"

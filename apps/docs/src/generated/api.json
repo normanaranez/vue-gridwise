@@ -1,0 +1,3648 @@
+{
+  "CellEditorProps": {
+    "description": "Props passed to a custom cell editor (`meta.editor` set to a component).",
+    "members": [
+      {
+        "name": "value",
+        "type": "unknown",
+        "optional": false,
+        "description": "The current draft value."
+      },
+      {
+        "name": "row",
+        "type": "unknown",
+        "optional": false,
+        "description": "The app's source row object, without edits applied."
+      },
+      {
+        "name": "columnId",
+        "type": "string",
+        "optional": false,
+        "description": "Id of the column being edited."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: unknown) => void",
+        "optional": false,
+        "description": "Updates the draft value."
+      },
+      {
+        "name": "onCommit",
+        "type": "(move?: EditMove) => void",
+        "optional": false,
+        "description": "Commits the current draft. `move` says where focus goes next, as Enter or Tab would."
+      },
+      {
+        "name": "onCancel",
+        "type": "() => void",
+        "optional": false,
+        "description": "Discards the draft and closes the editor."
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "optional": true,
+        "description": "Validation or save error to show."
+      },
+      {
+        "name": "options",
+        "type": "ReadonlyArray<{ label: string; value: unknown }>",
+        "optional": true,
+        "description": "`meta.editorOptions`, for select-like editors."
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string",
+        "optional": false,
+        "description": "Accessible name for the input, e.g. \"Edit Price\". Put it on the focusable element."
+      },
+      {
+        "name": "initialText",
+        "type": "string",
+        "optional": true,
+        "description": "Text that started the edit when the user typed a character; the editor should start with it."
+      }
+    ]
+  },
+  "GridColumnMeta": {
+    "description": "Extra options a grid column understands, stored on `columnDef.meta`.",
+    "members": [
+      {
+        "name": "align",
+        "type": "Align",
+        "optional": true,
+        "description": "Cell content alignment. Numbers default to right, text to left."
+      },
+      {
+        "name": "headerAlign",
+        "type": "Align",
+        "optional": true,
+        "description": "Header label alignment. Independent from `align` and from parent groups."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true,
+        "description": "Plain-text label used in menus, the sidebar and exports when `header` is a function."
+      },
+      {
+        "name": "pinnable",
+        "type": "boolean",
+        "optional": true,
+        "description": "Set to `false` to stop users pinning the column (header menu, sidebar, shortcut, or dragging it into a pinned area).",
+        "defaultValue": "true"
+      },
+      {
+        "name": "movable",
+        "type": "boolean",
+        "optional": true,
+        "description": "Set to `false` to stop users dragging the column to a new position. Others can still be dropped next to it; use `lockPosition` to prevent that too.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "resizable",
+        "type": "boolean",
+        "optional": true,
+        "description": "Set to `false` to stop users resizing or autosizing the column.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "sortable",
+        "type": "boolean",
+        "optional": true,
+        "description": "Set to `false` to stop users sorting by the column.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "filterable",
+        "type": "boolean",
+        "optional": true,
+        "description": "Set to `false` to hide the column's filter.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "filterType",
+        "type": "FilterType",
+        "optional": true,
+        "description": "Which filter the column shows. Default: `'number'` or `'date'` from `dataType`, otherwise `'text'`."
+      },
+      {
+        "name": "filterOptions",
+        "type": "ReadonlyArray<string>",
+        "optional": true,
+        "description": "Static options for the set filter. Client grids derive them from data when omitted."
+      },
+      {
+        "name": "hideable",
+        "type": "boolean",
+        "optional": true,
+        "description": "Set to `false` to stop users hiding the column.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "lockPosition",
+        "type": "boolean",
+        "optional": true,
+        "description": "Keeps the column at its position: it cannot be dragged and others cannot be dropped past it."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "optional": true,
+        "description": "Set to `false` to leave the column out of CSV/Excel exports and copied rows.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "valueFormatter",
+        "type": "BivariantFn<[value: unknown, row: unknown], string>",
+        "optional": true,
+        "description": "Formats the value for display, copy and export."
+      },
+      {
+        "name": "exportValue",
+        "type": "BivariantFn<[value: unknown, row: unknown], ExportCellValue>",
+        "optional": true,
+        "description": "Overrides the value written to CSV/Excel."
+      },
+      {
+        "name": "dataType",
+        "type": "'text' | 'number' | 'date' | 'boolean'",
+        "optional": true,
+        "description": "Marks the value as numeric for default alignment, filters and Excel output."
+      },
+      {
+        "name": "editable",
+        "type": "boolean | BivariantFn<[row: unknown], boolean>",
+        "optional": true,
+        "description": "Lets users edit this column's cells. A function decides per row (it gets the app's source row). Group rows,\nauto-created tree parents and server group rows are never editable."
+      },
+      {
+        "name": "editor",
+        "type": "'text' | 'number' | 'select' | 'date' | 'checkbox' | CellEditorComponent",
+        "optional": true,
+        "description": "Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date',\nboolean → 'checkbox', otherwise 'text')."
+      },
+      {
+        "name": "editorOptions",
+        "type": "ReadonlyArray<{ label: string; value: unknown }>",
+        "optional": true,
+        "description": "Choices for the 'select' editor (also passed to custom editors as `options`)."
+      },
+      {
+        "name": "validate",
+        "type": "BivariantFn<[value: unknown, row: unknown], string | null | undefined>",
+        "optional": true,
+        "description": "Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value."
+      },
+      {
+        "name": "valueParser",
+        "type": "BivariantFn<[text: string, row: unknown], unknown>",
+        "optional": true,
+        "description": "Turns pasted or typed text into the column's value. Default: by editor type (numbers accept `1234.5` and the locale's format)."
+      },
+      {
+        "name": "aggregation",
+        "type": "AggregationKind | BivariantFn<[values: unknown[]], unknown>",
+        "optional": true,
+        "description": "How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in\nkind, or a function that gets the values and returns the summary."
+      }
+    ]
+  },
+  "SortItem": {
+    "description": "One sorted column. The order of items in a sort list is the sort priority.",
+    "members": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": "The column id."
+      },
+      {
+        "name": "desc",
+        "type": "boolean",
+        "optional": false,
+        "description": "`true` sorts descending, `false` ascending."
+      }
+    ]
+  },
+  "FilterItem": {
+    "description": "One column filter: the column id and its filter value.",
+    "members": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": "The column id."
+      },
+      {
+        "name": "value",
+        "type": "ColumnFilterValue",
+        "optional": false,
+        "description": "The filter, e.g. `{ kind: 'text', op: 'contains', value: 'ada' }`."
+      }
+    ]
+  },
+  "AlignmentConfig": {
+    "description": "A column's alignment as the user set it, overriding the column definition.",
+    "members": [
+      {
+        "name": "align",
+        "type": "Align",
+        "optional": true,
+        "description": "Cell content alignment."
+      },
+      {
+        "name": "headerAlign",
+        "type": "Align",
+        "optional": true,
+        "description": "Header label alignment."
+      }
+    ]
+  },
+  "GridConfig": {
+    "description": "Serializable grid layout: everything a user can change about the grid.",
+    "members": [
+      {
+        "name": "version",
+        "type": "number",
+        "optional": false,
+        "description": "Your app's config version (`configVersion`); a stored config with an older one goes through `migrate`."
+      },
+      {
+        "name": "schemaVersion",
+        "type": "number",
+        "optional": true,
+        "description": "The grid's own format version, set by the grid. Stored configs without it are read as version 1 and upgraded\nautomatically, so a grid update never needs your `migrate`. Leave it out when you build a config by hand."
+      },
+      {
+        "name": "columnOrder",
+        "type": "string[]",
+        "optional": false,
+        "description": "Leaf column ids in display order."
+      },
+      {
+        "name": "columnSizing",
+        "type": "Record<string, number>",
+        "optional": false,
+        "description": "Column id → width in pixels, for columns the user resized."
+      },
+      {
+        "name": "columnVisibility",
+        "type": "Record<string, boolean>",
+        "optional": false,
+        "description": "Column id → whether it's shown. Columns not listed are shown."
+      },
+      {
+        "name": "columnPinning",
+        "type": "{ left: string[]; right: string[] }",
+        "optional": false,
+        "description": "Column ids pinned to each side."
+      },
+      {
+        "name": "sorting",
+        "type": "SortItem[]",
+        "optional": false,
+        "description": "Sorted columns, in priority order."
+      },
+      {
+        "name": "columnFilters",
+        "type": "FilterItem[]",
+        "optional": false,
+        "description": "Active column filters."
+      },
+      {
+        "name": "globalFilter",
+        "type": "string",
+        "optional": false,
+        "description": "The quick search text; `''` when empty."
+      },
+      {
+        "name": "alignment",
+        "type": "Record<string, AlignmentConfig>",
+        "optional": false,
+        "description": "Column id → alignment the user chose."
+      },
+      {
+        "name": "grouping",
+        "type": "string[]",
+        "optional": false,
+        "description": "Grouped column ids, outermost first."
+      },
+      {
+        "name": "sidebarOpen",
+        "type": "boolean",
+        "optional": false,
+        "description": "Whether the sidebar is open."
+      },
+      {
+        "name": "density",
+        "type": "Density",
+        "optional": false,
+        "description": "Row spacing."
+      }
+    ]
+  },
+  "StorageAdapter": {
+    "description": "Key-value storage used for config and saved views. May be sync or async.",
+    "members": [
+      {
+        "name": "get",
+        "type": "(key: string) => string | null | Promise<string | null>",
+        "optional": false,
+        "description": "Returns the stored string, or `null` when there is none."
+      },
+      {
+        "name": "set",
+        "type": "(key: string, value: string) => void | Promise<void>",
+        "optional": false,
+        "description": "Stores a string under `key`."
+      },
+      {
+        "name": "remove",
+        "type": "(key: string) => void | Promise<void>",
+        "optional": false,
+        "description": "Deletes `key`."
+      }
+    ]
+  },
+  "GridView": {
+    "description": "A saved view: a named grid layout the user can switch to.",
+    "members": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": "Unique id."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": "Name shown in the views list."
+      },
+      {
+        "name": "config",
+        "type": "GridConfigInput",
+        "optional": false,
+        "description": "The layout applied when the view is chosen."
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "optional": true,
+        "description": "Built-in views passed through the `views` prop are read-only."
+      }
+    ]
+  },
+  "ViewsState": {
+    "description": "Saved views and which one is in use.",
+    "members": [
+      {
+        "name": "views",
+        "type": "GridView[]",
+        "optional": false,
+        "description": "Built-in views first, then the user's own."
+      },
+      {
+        "name": "activeViewId",
+        "type": "string | null",
+        "optional": false,
+        "description": "The view currently applied, or null."
+      },
+      {
+        "name": "defaultViewId",
+        "type": "string | null",
+        "optional": false,
+        "description": "The view applied when the grid loads, or null."
+      }
+    ]
+  },
+  "FetchPageParams": {
+    "description": "What `fetchPage` receives: which page to load and the grid's current sort, filters and grouping.",
+    "members": [
+      {
+        "name": "pageParam",
+        "type": "TCursor | undefined",
+        "optional": false,
+        "description": "`undefined` for the first page, then the previous page's `nextCursor`."
+      },
+      {
+        "name": "pageIndex",
+        "type": "number",
+        "optional": false,
+        "description": "Zero-based number of the page wanted: the page shown with `pagination`, otherwise how many pages have loaded."
+      },
+      {
+        "name": "pageSize",
+        "type": "number",
+        "optional": false,
+        "description": "How many rows to return (the `pageSize` prop)."
+      },
+      {
+        "name": "sorting",
+        "type": "SortItem[]",
+        "optional": false,
+        "description": "Sorted columns, in priority order."
+      },
+      {
+        "name": "columnFilters",
+        "type": "FilterItem[]",
+        "optional": false,
+        "description": "Active column filters."
+      },
+      {
+        "name": "globalFilter",
+        "type": "string",
+        "optional": false,
+        "description": "The quick search text; `''` when empty."
+      },
+      {
+        "name": "grouping",
+        "type": "string[]",
+        "optional": false,
+        "description": "Grouped column ids, outermost first."
+      },
+      {
+        "name": "groupKeys",
+        "type": "string[]",
+        "optional": false,
+        "description": "Server grouping: the path of the opened group whose rows are wanted, e.g. `['France', 'Sales']`.\n`[]` when the grid isn't grouped on the server."
+      },
+      {
+        "name": "signal",
+        "type": "AbortSignal",
+        "optional": false,
+        "description": "Aborted when the request is no longer needed (for example, the sort or filters changed)."
+      }
+    ]
+  },
+  "FetchPageResult": {
+    "description": "What `fetchPage` returns: one page of rows and the cursor for the next one.",
+    "members": [
+      {
+        "name": "rows",
+        "type": "TData[]",
+        "optional": false,
+        "description": "The page's rows."
+      },
+      {
+        "name": "nextCursor",
+        "type": "TCursor | null",
+        "optional": true,
+        "description": "`null` or `undefined` means there are no more pages."
+      },
+      {
+        "name": "totalCount",
+        "type": "number",
+        "optional": true,
+        "description": "Total rows matching the current filters, if known. Shown in the footer and used to count \"select all\" across pages."
+      }
+    ]
+  },
+  "GroupResult": {
+    "description": "One group returned by `fetchGroups`.",
+    "members": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "description": "Stable and unique among its siblings; sent back in `groupKeys` when the group is opened."
+      },
+      {
+        "name": "value",
+        "type": "unknown",
+        "optional": true,
+        "description": "Shown in the group row, formatted by the grouped column. Defaults to `key`."
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "optional": false,
+        "description": "Rows in the group, shown as \"(n)\"."
+      },
+      {
+        "name": "aggregates",
+        "type": "Record<string, unknown>",
+        "optional": true,
+        "description": "Column id → aggregated value, shown in that column of the group row."
+      }
+    ]
+  },
+  "FetchGroupsParams": {
+    "description": "What `fetchGroups` receives: which level and page of groups to load, plus the current sort and filters.",
+    "members": [
+      {
+        "name": "grouping",
+        "type": "string[]",
+        "optional": false,
+        "description": "Every grouped column id, in order."
+      },
+      {
+        "name": "groupKeys",
+        "type": "string[]",
+        "optional": false,
+        "description": "Path of the parent group; `[]` for the top level."
+      },
+      {
+        "name": "pageParam",
+        "type": "TCursor | undefined",
+        "optional": false,
+        "description": "`undefined` for the first page of groups, then the previous page's `nextCursor`."
+      },
+      {
+        "name": "pageIndex",
+        "type": "number",
+        "optional": false,
+        "description": "Zero-based number of the page of groups wanted: how many pages of this level have loaded."
+      },
+      {
+        "name": "pageSize",
+        "type": "number",
+        "optional": false,
+        "description": "How many groups to return (the `pageSize` prop)."
+      },
+      {
+        "name": "sorting",
+        "type": "SortItem[]",
+        "optional": false,
+        "description": "Sorted columns, in priority order."
+      },
+      {
+        "name": "columnFilters",
+        "type": "FilterItem[]",
+        "optional": false,
+        "description": "Active column filters."
+      },
+      {
+        "name": "globalFilter",
+        "type": "string",
+        "optional": false,
+        "description": "The quick search text; `''` when empty."
+      },
+      {
+        "name": "signal",
+        "type": "AbortSignal",
+        "optional": false,
+        "description": "Aborted when the request is no longer needed."
+      }
+    ]
+  },
+  "FetchGroupsResult": {
+    "description": "What `fetchGroups` returns: one page of groups at the requested level.",
+    "members": [
+      {
+        "name": "groups",
+        "type": "GroupResult[]",
+        "optional": false,
+        "description": "The groups on this page."
+      },
+      {
+        "name": "nextCursor",
+        "type": "TCursor | null",
+        "optional": true,
+        "description": "More groups at this level. `null` or `undefined` means there are no more."
+      }
+    ]
+  },
+  "FetchAllParams": {
+    "description": "What `fetchAllForExport` receives: the current sort and filters, plus a way to report progress.",
+    "members": [
+      {
+        "name": "sorting",
+        "type": "SortItem[]",
+        "optional": false,
+        "description": "Sorted columns, in priority order."
+      },
+      {
+        "name": "columnFilters",
+        "type": "FilterItem[]",
+        "optional": false,
+        "description": "Active column filters."
+      },
+      {
+        "name": "globalFilter",
+        "type": "string",
+        "optional": false,
+        "description": "The quick search text; `''` when empty."
+      },
+      {
+        "name": "signal",
+        "type": "AbortSignal",
+        "optional": false,
+        "description": "Aborted when the user cancels the export."
+      },
+      {
+        "name": "onProgress",
+        "type": "(loaded: number, total?: number) => void",
+        "optional": false,
+        "description": "Call as rows arrive to update the export progress shown to the user."
+      }
+    ]
+  },
+  "ExternalDataSource": {
+    "description": "Rows supplied by an external loader such as Vue Query's `useInfiniteQuery`.\nSee `useGridInfiniteQuery` in the `vue-query` entry.",
+    "members": [
+      {
+        "name": "rows",
+        "type": "TData[]",
+        "optional": false,
+        "description": "Every loaded row, in order."
+      },
+      {
+        "name": "hasNextPage",
+        "type": "boolean",
+        "optional": false,
+        "description": "Whether there are more rows to load when the user scrolls near the end."
+      },
+      {
+        "name": "isFetching",
+        "type": "boolean",
+        "optional": false,
+        "description": "A request is in flight (shows the loading-more rows)."
+      },
+      {
+        "name": "isLoading",
+        "type": "boolean",
+        "optional": false,
+        "description": "The first page is loading (shows the loading state)."
+      },
+      {
+        "name": "error",
+        "type": "unknown",
+        "optional": false,
+        "description": "The last error, or a falsy value. A truthy value shows the error state."
+      },
+      {
+        "name": "fetchNextPage",
+        "type": "() => void",
+        "optional": false,
+        "description": "Loads the next page. Called when the user scrolls near the end."
+      },
+      {
+        "name": "retry",
+        "type": "() => void",
+        "optional": false,
+        "description": "Reloads after an error; also used by `ref.refresh()`."
+      },
+      {
+        "name": "totalCount",
+        "type": "number",
+        "optional": true,
+        "description": "Total rows on the server, if known."
+      }
+    ]
+  },
+  "CellEventParams": {
+    "description": "What `onCellClick` and `onCellContextMenu` receive.",
+    "members": [
+      {
+        "name": "row",
+        "type": "GridRow<TData>",
+        "optional": false,
+        "description": "The row of the cell."
+      },
+      {
+        "name": "columnId",
+        "type": "string",
+        "optional": false,
+        "description": "The column id of the cell."
+      },
+      {
+        "name": "value",
+        "type": "unknown",
+        "optional": false,
+        "description": "The cell's value."
+      },
+      {
+        "name": "event",
+        "type": "MouseEvent",
+        "optional": false,
+        "description": "The original mouse event."
+      }
+    ]
+  },
+  "ContextMenuItem": {
+    "description": "One entry of a column menu, as `getContextMenuItems` receives and returns it.",
+    "members": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": "Unique id. Built-in items keep their icon and checked state when you return them with the same id."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": false,
+        "description": "Text shown in the menu."
+      },
+      {
+        "name": "onSelect",
+        "type": "() => void",
+        "optional": false,
+        "description": "Runs when the user chooses the item."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows the item but stops it being chosen."
+      },
+      {
+        "name": "shortcut",
+        "type": "string",
+        "optional": true,
+        "description": "Keyboard shortcut text shown next to the label (display only)."
+      },
+      {
+        "name": "separatorBefore",
+        "type": "boolean",
+        "optional": true,
+        "description": "Draws a separator line above the item."
+      }
+    ]
+  },
+  "ContextMenuParams": {
+    "description": "What `getContextMenuItems` receives.",
+    "members": [
+      {
+        "name": "kind",
+        "type": "'header' | 'cell'",
+        "optional": false,
+        "description": "Which menu is opening: the column header menu (`'header'`) or the cell menu (`'cell'`, with `cellContextMenu`)."
+      },
+      {
+        "name": "columnId",
+        "type": "string",
+        "optional": false,
+        "description": "The column the menu belongs to."
+      },
+      {
+        "name": "row",
+        "type": "GridRow<TData>",
+        "optional": true,
+        "description": "The row, for a cell menu."
+      },
+      {
+        "name": "value",
+        "type": "unknown",
+        "optional": true,
+        "description": "The cell's value, for a cell menu."
+      },
+      {
+        "name": "defaultItems",
+        "type": "ContextMenuItem[]",
+        "optional": false,
+        "description": "The grid's own items. Return them (filtered, reordered or extended) to keep them."
+      }
+    ]
+  },
+  "ExportOptions": {
+    "description": "Options for `ref.exportData`, also passed to `onExport`.",
+    "members": [
+      {
+        "name": "format",
+        "type": "ExportFormat",
+        "optional": false,
+        "description": "File format."
+      },
+      {
+        "name": "scope",
+        "type": "ExportScope",
+        "optional": true,
+        "description": "Which rows to export. Default: `'all'` for client data, `'loaded'` for server data."
+      },
+      {
+        "name": "fileName",
+        "type": "string",
+        "optional": true,
+        "description": "File name without the extension.",
+        "defaultValue": "'export'"
+      },
+      {
+        "name": "includeHeaders",
+        "type": "boolean",
+        "optional": true,
+        "description": "Whether the file starts with the column headers.",
+        "defaultValue": "true"
+      }
+    ]
+  },
+  "RowDropEvent": {
+    "description": "Where a dragged row was dropped, as `onRowDrop` and `canDropRow` receive it.",
+    "members": [
+      {
+        "name": "row",
+        "type": "TData",
+        "optional": false,
+        "description": "The dragged row's source object."
+      },
+      {
+        "name": "rowId",
+        "type": "string",
+        "optional": false,
+        "description": "The dragged row's id."
+      },
+      {
+        "name": "targetRow",
+        "type": "TData",
+        "optional": false,
+        "description": "The row it was dropped on."
+      },
+      {
+        "name": "targetRowId",
+        "type": "string",
+        "optional": false,
+        "description": "The id of the row it was dropped on."
+      },
+      {
+        "name": "position",
+        "type": "'before' | 'after' | 'inside'",
+        "optional": false,
+        "description": "Before or after the target row, or (tree data only) inside it as its last child."
+      }
+    ]
+  },
+  "CellEditParams": {
+    "description": "One changed cell, as `onCellEdit` and `onCellsEdit` receive it.",
+    "members": [
+      {
+        "name": "row",
+        "type": "TData",
+        "optional": false,
+        "description": "The app's source row object, without edits applied."
+      },
+      {
+        "name": "rowId",
+        "type": "string",
+        "optional": false,
+        "description": "The row's id (from `getRowId`)."
+      },
+      {
+        "name": "columnId",
+        "type": "string",
+        "optional": false,
+        "description": "The edited column's id."
+      },
+      {
+        "name": "oldValue",
+        "type": "unknown",
+        "optional": false,
+        "description": "The value before the edit."
+      },
+      {
+        "name": "newValue",
+        "type": "unknown",
+        "optional": false,
+        "description": "The value after the edit."
+      },
+      {
+        "name": "source",
+        "type": "'editor' | 'paste' | 'clear' | 'undo' | 'redo' | 'row' | 'fill'",
+        "optional": false,
+        "description": "What caused the edit."
+      }
+    ]
+  },
+  "HotkeysOptions": {
+    "description": "Keyboard shortcut settings (the `hotkeys` prop).",
+    "members": [
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "Set to `false` to turn off the grid's keyboard handling: shortcuts and arrow-key navigation.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "bindings",
+        "type": "Partial<Record<GridHotkeyAction, string | null>>",
+        "optional": true,
+        "description": "Override or disable (`null`) individual shortcuts by action id."
+      }
+    ]
+  },
+  "SidebarOptions": {
+    "description": "Sidebar settings (the `sidebar` prop).",
+    "members": [
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "Whether the sidebar (and its toolbar toggle) is available. It starts closed unless `initialConfig.sidebarOpen` is true.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "position",
+        "type": "'left' | 'right'",
+        "optional": true,
+        "description": "Which side of the grid the sidebar opens on.",
+        "defaultValue": "'right'"
+      },
+      {
+        "name": "columns",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows the Columns tab. Default: on, unless `tabs` is given and leaves it out."
+      },
+      {
+        "name": "filters",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows the Filters tab. Default: off, unless `tabs` lists it."
+      },
+      {
+        "name": "views",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows the Views tab (saved views). Default: off, unless `tabs` lists it."
+      },
+      {
+        "name": "tabs",
+        "type": "SidebarTab[]",
+        "optional": true,
+        "description": "The order of the tabs. A tab listed here is on unless its flag is `false`; tabs turned on by a flag but not listed come after. With only one tab, the tab strip is hidden; with none, there is no sidebar.",
+        "defaultValue": "['columns', 'filters', 'views']"
+      },
+      {
+        "name": "defaultTab",
+        "type": "SidebarTab",
+        "optional": true,
+        "description": "The tab shown first. Default: the first tab shown."
+      }
+    ]
+  },
+  "ToolbarControls": {
+    "description": "Which built-in controls the toolbar shows (the `toolbarControls` prop). A key you leave out keeps its default.",
+    "members": [
+      {
+        "name": "search",
+        "type": "boolean",
+        "optional": true,
+        "description": "The quick search box.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "undoRedo",
+        "type": "boolean",
+        "optional": true,
+        "description": "The undo and redo buttons. Their shortcuts work either way.",
+        "defaultValue": "false"
+      },
+      {
+        "name": "density",
+        "type": "boolean",
+        "optional": true,
+        "description": "The density picker (compact, standard, comfortable).",
+        "defaultValue": "false"
+      },
+      {
+        "name": "export",
+        "type": "boolean",
+        "optional": true,
+        "description": "The export button and menu. Its shortcut works either way.",
+        "defaultValue": "false"
+      },
+      {
+        "name": "shortcuts",
+        "type": "boolean",
+        "optional": true,
+        "description": "The keyboard shortcuts button. Its shortcut works either way.",
+        "defaultValue": "false"
+      },
+      {
+        "name": "sidebarToggle",
+        "type": "boolean",
+        "optional": true,
+        "description": "The sidebar toggle. Also needs the sidebar enabled (`sidebar.enabled`). Its shortcut works either way.",
+        "defaultValue": "false"
+      }
+    ]
+  },
+  "PaginationState": {
+    "description": "Which page is shown and how many rows a page holds (`pagination`).",
+    "members": [
+      {
+        "name": "pageIndex",
+        "type": "number",
+        "optional": false,
+        "description": "Zero-based page number."
+      },
+      {
+        "name": "pageSize",
+        "type": "number",
+        "optional": false,
+        "description": "Rows per page."
+      }
+    ]
+  },
+  "GridPaginationApi": {
+    "description": "Pagination state and actions, returned by `useDataGrid` as `grid.pagination` (null without `pagination`).",
+    "members": [
+      {
+        "name": "pageCount",
+        "type": "number | undefined",
+        "optional": false,
+        "description": "Number of pages, when known (client data, or `fetchPage` returned `totalCount`)."
+      },
+      {
+        "name": "rowCount",
+        "type": "number | undefined",
+        "optional": false,
+        "description": "Rows across all pages, when known."
+      },
+      {
+        "name": "canPreviousPage",
+        "type": "boolean",
+        "optional": false,
+        "description": "Whether there is a page before this one."
+      },
+      {
+        "name": "canNextPage",
+        "type": "boolean",
+        "optional": false,
+        "description": "Whether there is a page after this one."
+      },
+      {
+        "name": "setPagination",
+        "type": "(next: Partial<PaginationState>) => void",
+        "optional": false,
+        "description": "Goes to a page and/or changes the page size."
+      }
+    ]
+  },
+  "DataGridProps": {
+    "description": "Props of `<DataGrid>`. Also the options of `useDataGrid`, minus the display-only ones.",
+    "members": [
+      {
+        "name": "columns",
+        "type": "ReadonlyArray<GridColumnDef<TData>>",
+        "optional": false,
+        "description": "Column definitions. Nest `columns` inside a definition to make a header group."
+      },
+      {
+        "name": "data",
+        "type": "ReadonlyArray<TData>",
+        "optional": true,
+        "description": "Client-side rows. Mutually exclusive with `fetchPage` and `dataSource`."
+      },
+      {
+        "name": "fetchPage",
+        "type": "FetchPage<TData>",
+        "optional": true,
+        "description": "Server-side infinite loading."
+      },
+      {
+        "name": "dataSource",
+        "type": "ExternalDataSource<TData>",
+        "optional": true,
+        "description": "Rows loaded by an external loader such as Vue Query."
+      },
+      {
+        "name": "fetchAllForExport",
+        "type": "(params: FetchAllParams) => Promise<TData[]>",
+        "optional": true,
+        "description": "Server data: loads every row matching the current sort and filters for an `'all'` export. Without it, an `'all'`\nexport of server data includes only the loaded rows."
+      },
+      {
+        "name": "getFilterOptions",
+        "type": "( columnId: string, context: { signal: AbortSignal; columnFilters: FilterItem[]; globalFilter: string }, ) => Promise<string[]> | string[]",
+        "optional": true,
+        "description": "Server data: the distinct values a set filter offers for a column. Called when the filter opens. `signal` aborts\nwhen it closes; `columnFilters` are the *other* columns' filters (so a user can still re-pick values this column's\nown filter hides) and `globalFilter` is the quick search. One-argument functions still work."
+      },
+      {
+        "name": "pageSize",
+        "type": "number",
+        "optional": true,
+        "description": "Rows per `fetchPage` request and groups per `fetchGroups` request; with `pagination`, rows per page.",
+        "defaultValue": "100 (25 with `pagination`)"
+      },
+      {
+        "name": "pagination",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows rows one page at a time, with a pager under the grid, instead of scrolling through them all. Works with\n`data` and `fetchPage`; ignored (with a development warning) with `fetchGroups` or `dataSource`."
+      },
+      {
+        "name": "pageSizeOptions",
+        "type": "number[]",
+        "optional": true,
+        "description": "Page sizes offered in the pager.",
+        "defaultValue": "[10, 25, 50, 100]"
+      },
+      {
+        "name": "onPaginationChange",
+        "type": "(state: PaginationState) => void",
+        "optional": true,
+        "description": "Called when the page or the page size changes."
+      },
+      {
+        "name": "pinnedTopRows",
+        "type": "TData[]",
+        "optional": true,
+        "description": "Rows kept above the scrolling rows. Rendered with the columns' renderers; not sorted, filtered, paged, selected,\nedited or exported."
+      },
+      {
+        "name": "pinnedBottomRows",
+        "type": "TData[]",
+        "optional": true,
+        "description": "Rows kept below the scrolling rows (above the footer totals). Same rules as `pinnedTopRows`."
+      },
+      {
+        "name": "cellContextMenu",
+        "type": "boolean",
+        "optional": true,
+        "description": "Right-clicking a cell (or the ContextMenu key / Shift+F10 on the focused cell) opens the grid's cell menu.\nExtend it with `getContextMenuItems` (`kind: 'cell'`). Default false: the browser's menu."
+      },
+      {
+        "name": "rowDrag",
+        "type": "boolean",
+        "optional": true,
+        "description": "Adds a grip to each row for dragging it to a new place (pointer, or Space and the arrow keys on the grip). The grid\ndoesn't move the row: it calls `onRowDrop` and you update `data`. Disabled while sorted or grouped.",
+        "defaultValue": "false"
+      },
+      {
+        "name": "onRowDrop",
+        "type": "(event: RowDropEvent<TData>) => void",
+        "optional": true,
+        "description": "Called when a dragged row is dropped. Move the row in your data (with tree data, `'inside'` makes it a child)."
+      },
+      {
+        "name": "canDropRow",
+        "type": "BivariantFn<[event: RowDropEvent<TData>], boolean>",
+        "optional": true,
+        "description": "Return `false` to refuse a drop position. A tree row can never be dropped on itself or its descendants. Default: every drop allowed."
+      },
+      {
+        "name": "fillHandle",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows a fill handle at the corner of the selected cells: drag it to copy their values into neighbouring cells, like\na spreadsheet. `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`.",
+        "defaultValue": "false"
+      },
+      {
+        "name": "loadMoreThreshold",
+        "type": "number",
+        "optional": true,
+        "description": "Infinite loading: how many rows before the end the next page is requested.",
+        "defaultValue": "10"
+      },
+      {
+        "name": "getRowId",
+        "type": "(row: TData, index: number) => string",
+        "optional": false,
+        "description": "Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id."
+      },
+      {
+        "name": "manualSorting",
+        "type": "boolean",
+        "optional": true,
+        "description": "Sorting runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set."
+      },
+      {
+        "name": "manualFiltering",
+        "type": "boolean",
+        "optional": true,
+        "description": "Filtering runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set."
+      },
+      {
+        "name": "rowHeight",
+        "type": "number",
+        "optional": true,
+        "description": "Row height in pixels. Default: the theme's height for the current density."
+      },
+      {
+        "name": "dynamicRowHeight",
+        "type": "boolean",
+        "optional": true,
+        "description": "Measure each row's real height (variable row heights)."
+      },
+      {
+        "name": "overscan",
+        "type": "number",
+        "optional": true,
+        "description": "Rows rendered above and below the visible area, for smoother scrolling.",
+        "defaultValue": "8"
+      },
+      {
+        "name": "columnOverscan",
+        "type": "number",
+        "optional": true,
+        "description": "Columns rendered beyond each side of the visible area.",
+        "defaultValue": "2"
+      },
+      {
+        "name": "height",
+        "type": "number | string",
+        "optional": true,
+        "description": "Grid height: a number in pixels or any CSS length (e.g. `'100%'`).",
+        "defaultValue": "480"
+      },
+      {
+        "name": "defaultColumn",
+        "type": "Partial<GridColumnDef<TData>>",
+        "optional": true,
+        "description": "Options applied to every column; each column's own definition overrides them."
+      },
+      {
+        "name": "selectionMode",
+        "type": "SelectionMode",
+        "optional": true,
+        "description": "Row selection: none, one row, or many rows.",
+        "defaultValue": "'none'"
+      },
+      {
+        "name": "checkboxSelection",
+        "type": "boolean",
+        "optional": true,
+        "description": "Adds a checkbox column for selecting rows. When set to `true`, clicking a row no longer selects it. Left unset, the\ncheckbox column shows when `selectionMode` is `'multiple'` and clicking a row still selects it."
+      },
+      {
+        "name": "isRowSelectable",
+        "type": "(row: TData) => boolean",
+        "optional": true,
+        "description": "Return `false` for rows the user can't select; their checkbox is disabled. Default: every row."
+      },
+      {
+        "name": "cellSelection",
+        "type": "boolean",
+        "optional": true,
+        "description": "Cell range selection (click and drag, Shift+click, Shift+arrows) and copying it.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "copyHeaders",
+        "type": "boolean",
+        "optional": true,
+        "description": "Copying cells or rows puts the column headers on the first line.",
+        "defaultValue": "false"
+      },
+      {
+        "name": "floatingFilters",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows a row of filters under the column headers.",
+        "defaultValue": "false"
+      },
+      {
+        "name": "showToolbar",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows the toolbar above the grid. Choose its controls with `toolbarControls`.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "toolbarControls",
+        "type": "ToolbarControls",
+        "optional": true,
+        "description": "Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and the sidebar's Views tab.",
+        "defaultValue": "{ search: true }"
+      },
+      {
+        "name": "theme",
+        "type": "ThemeInput",
+        "optional": true,
+        "description": "Theme overrides for this grid. Takes precedence over a surrounding `ThemeProvider`."
+      },
+      {
+        "name": "colorMode",
+        "type": "ColorMode",
+        "optional": true,
+        "description": "Light or dark colors. Default: the surrounding `ThemeProvider`'s mode, otherwise `'light'`."
+      },
+      {
+        "name": "locale",
+        "type": "Partial<GridLocale>",
+        "optional": true,
+        "description": "Replaces some or all of the built-in English UI text."
+      },
+      {
+        "name": "dir",
+        "type": "'ltr' | 'rtl'",
+        "optional": true,
+        "description": "Text direction. `'rtl'` mirrors the layout and the arrow keys."
+      },
+      {
+        "name": "classNames",
+        "type": "Partial<Record<ClassNameSlot, string>>",
+        "optional": true,
+        "description": "Extra CSS classes for parts of the grid."
+      },
+      {
+        "name": "sidebar",
+        "type": "SidebarOptions",
+        "optional": true,
+        "description": "Sidebar settings: whether it's available, its side and its tabs."
+      },
+      {
+        "name": "initialConfig",
+        "type": "Partial<GridConfig>",
+        "optional": true,
+        "description": "Starting layout when the grid manages its own config. A config loaded from `storage` replaces it."
+      },
+      {
+        "name": "config",
+        "type": "GridConfigInput",
+        "optional": true,
+        "description": "Controlled layout. The grid shows this config and reports every change through `onConfigChange`; update it there."
+      },
+      {
+        "name": "onConfigChange",
+        "type": "(config: GridConfig, change: ConfigChangeMeta) => void",
+        "optional": true,
+        "description": "Called after every layout change (and when a stored config loads), with the new config and what changed."
+      },
+      {
+        "name": "storage",
+        "type": "StorageAdapter",
+        "optional": true,
+        "description": "Saves the layout and the user's views, and loads them on mount. Use it to keep the layout between visits."
+      },
+      {
+        "name": "storageKey",
+        "type": "string",
+        "optional": true,
+        "description": "Prefix of the storage keys (`<key>:config`, `<key>:views`). Give each grid its own.",
+        "defaultValue": "'datagrid'"
+      },
+      {
+        "name": "configVersion",
+        "type": "number",
+        "optional": true,
+        "description": "Your app's config version. Raise it when stored configs need `migrate`.",
+        "defaultValue": "1"
+      },
+      {
+        "name": "migrate",
+        "type": "(config: Record<string, unknown>, fromVersion: number) => Partial<GridConfig>",
+        "optional": true,
+        "description": "Upgrades a stored config saved under an older `configVersion`. Returns the fields to change."
+      },
+      {
+        "name": "views",
+        "type": "GridView[]",
+        "optional": true,
+        "description": "Built-in saved views, listed before the user's own. They are read-only."
+      },
+      {
+        "name": "hotkeys",
+        "type": "HotkeysOptions",
+        "optional": true,
+        "description": "Keyboard shortcut settings: turn them off, or change or disable single shortcuts."
+      },
+      {
+        "name": "onRowClick",
+        "type": "(row: GridRow<TData>, event: MouseEvent) => void",
+        "optional": true,
+        "description": "Called when a row is clicked."
+      },
+      {
+        "name": "onRowDoubleClick",
+        "type": "(row: GridRow<TData>, event: MouseEvent) => void",
+        "optional": true,
+        "description": "Called when a row is double-clicked."
+      },
+      {
+        "name": "onCellClick",
+        "type": "(params: CellEventParams<TData>) => void",
+        "optional": true,
+        "description": "Called when a cell is clicked."
+      },
+      {
+        "name": "onCellContextMenu",
+        "type": "(params: CellEventParams<TData>) => void",
+        "optional": true,
+        "description": "Called when a cell is right-clicked. When set, the browser's own context menu is suppressed."
+      },
+      {
+        "name": "onSortChange",
+        "type": "(sorting: SortItem[]) => void",
+        "optional": true,
+        "description": "Called when the sorting changes, with the sorted columns in priority order."
+      },
+      {
+        "name": "onFilterChange",
+        "type": "(filters: FilterItem[], globalFilter: string) => void",
+        "optional": true,
+        "description": "Called when a column filter or the quick search changes, with all column filters and the search text."
+      },
+      {
+        "name": "onColumnOrderChange",
+        "type": "(columnOrder: string[], meta: { columnId: string }) => void",
+        "optional": true,
+        "description": "Called after a column is moved, with the new order of every leaf column id."
+      },
+      {
+        "name": "onColumnSizingChange",
+        "type": "(columnSizing: Record<string, number>) => void",
+        "optional": true,
+        "description": "Called (debounced) after columns are resized, with every column's width."
+      },
+      {
+        "name": "onColumnPinningChange",
+        "type": "( columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide | false }, ) => void",
+        "optional": true,
+        "description": "Called after a column is pinned or unpinned, with the whole pinning and what changed."
+      },
+      {
+        "name": "onColumnVisibilityChange",
+        "type": "(visibility: Record<string, boolean>) => void",
+        "optional": true,
+        "description": "Called when columns are shown or hidden, with every column's visibility."
+      },
+      {
+        "name": "onSelectionChange",
+        "type": "(selection: SelectionState, selectedRows: TData[]) => void",
+        "optional": true,
+        "description": "Called when the selection changes, with the selection state and the selected rows. With `mode: 'all'` on the\nserver, `selectedRows` holds only the loaded ones."
+      },
+      {
+        "name": "onScrollEnd",
+        "type": "() => void",
+        "optional": true,
+        "description": "Called once when the user scrolls to the last row and there are no more pages to load."
+      },
+      {
+        "name": "onExport",
+        "type": "(options: ExportOptions) => void",
+        "optional": true,
+        "description": "Called after an export file is written, with the options used (including the resolved `scope`)."
+      },
+      {
+        "name": "onRenderError",
+        "type": "(error: unknown, info: { rowId: string; columnId: string }) => void",
+        "optional": true,
+        "description": "Called when a custom cell renderer throws. The cell shows an error mark instead; the rest of the grid keeps working."
+      },
+      {
+        "name": "getContextMenuItems",
+        "type": "(params: ContextMenuParams<TData>) => ContextMenuItem[]",
+        "optional": true,
+        "description": "Changes the items of a column's header menu. Gets the built-in items and returns the items to show."
+      },
+      {
+        "name": "emptyState",
+        "type": "VNodeChild",
+        "optional": true,
+        "description": "Shown when there are no rows to display."
+      },
+      {
+        "name": "loadingState",
+        "type": "VNodeChild",
+        "optional": true,
+        "description": "Shown instead of the built-in loading state while the first rows load."
+      },
+      {
+        "name": "errorState",
+        "type": "(error: unknown, retry: () => void) => VNodeChild",
+        "optional": true,
+        "description": "Renders the error state when loading fails. `retry` loads again."
+      },
+      {
+        "name": "toolbar",
+        "type": "(defaultToolbar: VNode) => VNodeChild",
+        "optional": true,
+        "description": "Renders the toolbar. Gets the built-in toolbar, so you can wrap it, add to it or replace it."
+      },
+      {
+        "name": "onCellEdit",
+        "type": "(params: CellEditParams<TData>) => Promise<void> | void",
+        "optional": true,
+        "description": "Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and\nshow an error (the Error's message, or the locale's `editSaveFailed`)."
+      },
+      {
+        "name": "onCellsEdit",
+        "type": "(edits: CellEditParams<TData>[]) => Promise<void> | void",
+        "optional": true,
+        "description": "Called once for a batch: a paste, a range clear, an undo/redo, or a saved row. When omitted, batches call\n`onCellEdit` once per cell. Rejecting fails the whole batch."
+      },
+      {
+        "name": "editMode",
+        "type": "'cell' | 'row'",
+        "optional": true,
+        "description": "'cell' edits one cell at a time; 'row' edits every editable cell of a row together and saves them as one batch.",
+        "defaultValue": "'cell'"
+      },
+      {
+        "name": "renderDetail",
+        "type": "(row: GridRow<TData>) => VNodeChild",
+        "optional": true,
+        "description": "Renders a detail panel under a row when it's expanded (master-detail). Adds an expand column. Ignored with\n`treeData`, and turns row grouping off."
+      },
+      {
+        "name": "hasDetail",
+        "type": "BivariantFn<[row: TData], boolean>",
+        "optional": true,
+        "description": "Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row."
+      },
+      {
+        "name": "detailHeight",
+        "type": "'auto' | number",
+        "optional": true,
+        "description": "Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls.",
+        "defaultValue": "'auto'"
+      },
+      {
+        "name": "detailExpandMode",
+        "type": "'single' | 'multiple'",
+        "optional": true,
+        "description": "`'single'` keeps at most one detail panel open.",
+        "defaultValue": "'multiple'"
+      },
+      {
+        "name": "onDetailExpandedChange",
+        "type": "BivariantFn<[row: TData, expanded: boolean], void>",
+        "optional": true,
+        "description": "Called when a detail panel opens or closes, by the user or from code."
+      },
+      {
+        "name": "showGroupPanel",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows the group panel above the headers, where users drop columns to group rows by them."
+      },
+      {
+        "name": "showFooterTotals",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows."
+      },
+      {
+        "name": "fetchGroups",
+        "type": "FetchGroups",
+        "optional": true,
+        "description": "Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows\nthrough `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows."
+      },
+      {
+        "name": "groupDefaultExpanded",
+        "type": "number",
+        "optional": true,
+        "description": "Levels of groups open at first: 0 none (default), n levels, -1 all. On the server, last-level groups never open by themselves."
+      },
+      {
+        "name": "treeData",
+        "type": "TreeDataOptions<TData>",
+        "optional": true,
+        "description": "Show rows as a tree (like AG Grid's tree data). Give one of `getDataPath`,\n`getChildren` or `getParentId`. Not combined with `renderDetail` or row grouping."
+      },
+      {
+        "name": "aria-label",
+        "type": "string",
+        "optional": true,
+        "description": "Accessible name of the grid. Default: the locale's `grid` text."
+      }
+    ]
+  },
+  "TreeDataCommonOptions": {
+    "description": "Options shared by every way of describing a tree.",
+    "members": [
+      {
+        "name": "column",
+        "type": "{ /** Header text. Default: the locale's `treeColumn` (\"Group\"). */ header?: string; /** Column width in pixels. */ size?: number; /** Smallest width the user can resize the column to. */ minSize?: number; /** Show the number of children after a parent's label. */ showChildCount?: boolean; /** Custom label content; indentation and the expand button are added around it. */ renderLabel?: (row: GridRow<TData>, label: string) => VNodeChild; }",
+        "optional": true,
+        "description": "The automatic tree column (id `dg-tree`)."
+      },
+      {
+        "name": "defaultExpanded",
+        "type": "number",
+        "optional": true,
+        "description": "How many levels start expanded: 0 = none (default), 1 = top level, -1 = all."
+      },
+      {
+        "name": "isOpenByDefault",
+        "type": "(row: TData, depth: number) => boolean",
+        "optional": true,
+        "description": "Decide per row whether it starts expanded. Overrides `defaultExpanded`."
+      },
+      {
+        "name": "excludeChildrenWhenFiltering",
+        "type": "boolean",
+        "optional": true,
+        "description": "By default, when a parent matches a filter all of its children are shown.\nSet this to show only the children that match too (ancestors of matches are always kept)."
+      },
+      {
+        "name": "selectDescendants",
+        "type": "boolean",
+        "optional": true,
+        "description": "Selecting a parent selects all its descendants. Default true."
+      }
+    ]
+  },
+  "DataGridEmits": {
+    "description": "Events of `<DataGrid>`: React's notification callbacks, with the same arguments. Listen with `@config-change`,\n`@selection-change` and so on; an `onConfigChange` prop works too, as for any Vue event.",
+    "members": [
+      {
+        "name": "config-change",
+        "type": "[config: GridConfig, change: ConfigChangeMeta]",
+        "optional": false,
+        "description": "The layout changed (sort, filters, columns, …). Emitted after `update:config`."
+      },
+      {
+        "name": "update:config",
+        "type": "[config: GridConfig]",
+        "optional": false,
+        "description": "`v-model:config`: the new layout."
+      },
+      {
+        "name": "pagination-change",
+        "type": "[state: PaginationState]",
+        "optional": false,
+        "description": "The page or the page size changed."
+      },
+      {
+        "name": "row-drop",
+        "type": "[event: RowDropEvent<TData>]",
+        "optional": false,
+        "description": "A dragged row was dropped. Move the row in your data."
+      },
+      {
+        "name": "row-click",
+        "type": "[row: GridRow<TData>, event: MouseEvent]",
+        "optional": false,
+        "description": "A row was clicked."
+      },
+      {
+        "name": "row-double-click",
+        "type": "[row: GridRow<TData>, event: MouseEvent]",
+        "optional": false,
+        "description": "A row was double-clicked."
+      },
+      {
+        "name": "cell-click",
+        "type": "[params: CellEventParams<TData>]",
+        "optional": false,
+        "description": "A cell was clicked."
+      },
+      {
+        "name": "sort-change",
+        "type": "[sorting: SortItem[]]",
+        "optional": false,
+        "description": "The sort changed."
+      },
+      {
+        "name": "filter-change",
+        "type": "[filters: FilterItem[], globalFilter: string]",
+        "optional": false,
+        "description": "The column filters or the quick search changed."
+      },
+      {
+        "name": "column-order-change",
+        "type": "[columnOrder: string[], meta: { columnId: string }]",
+        "optional": false,
+        "description": "A column was moved."
+      },
+      {
+        "name": "column-sizing-change",
+        "type": "[columnSizing: Record<string, number>]",
+        "optional": false,
+        "description": "Column widths changed (debounced while dragging)."
+      },
+      {
+        "name": "column-pinning-change",
+        "type": "[columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide | false }]",
+        "optional": false,
+        "description": "Columns were pinned or unpinned."
+      },
+      {
+        "name": "column-visibility-change",
+        "type": "[visibility: Record<string, boolean>]",
+        "optional": false,
+        "description": "Columns were shown or hidden."
+      },
+      {
+        "name": "selection-change",
+        "type": "[selection: SelectionState, selectedRows: TData[]]",
+        "optional": false,
+        "description": "The row selection changed."
+      },
+      {
+        "name": "scroll-end",
+        "type": "[]",
+        "optional": false,
+        "description": "Infinite loading: the last row was reached and there is nothing more to load."
+      },
+      {
+        "name": "export",
+        "type": "[options: ExportOptions]",
+        "optional": false,
+        "description": "An export finished, with its resolved scope."
+      },
+      {
+        "name": "render-error",
+        "type": "[error: unknown, info: { rowId: string; columnId: string }]",
+        "optional": false,
+        "description": "A custom cell renderer threw; the cell shows an error mark."
+      },
+      {
+        "name": "detail-expanded-change",
+        "type": "[row: TData, expanded: boolean]",
+        "optional": false,
+        "description": "A detail panel was opened or closed."
+      }
+    ]
+  },
+  "DataGridSlots": {
+    "description": "Slots of `<DataGrid>`. Each replaces the render prop of the same purpose; a slot wins over the prop.",
+    "members": [
+      {
+        "name": "empty",
+        "type": "() => VNodeChild",
+        "optional": true,
+        "description": "Shown when there are no rows (replaces `emptyState`)."
+      },
+      {
+        "name": "loading",
+        "type": "() => VNodeChild",
+        "optional": true,
+        "description": "Shown while the first rows load (replaces `loadingState`)."
+      },
+      {
+        "name": "error",
+        "type": "(props: { error: unknown; retry: () => void }) => VNodeChild",
+        "optional": true,
+        "description": "Shown when loading failed (replaces `errorState`)."
+      },
+      {
+        "name": "toolbar",
+        "type": "(props: { defaultToolbar: Component }) => VNodeChild",
+        "optional": true,
+        "description": "Replaces the toolbar; render the built-in one with `<component :is=\"defaultToolbar\" />` (replaces `toolbar`)."
+      },
+      {
+        "name": "detail",
+        "type": "(props: { row: GridRow<TData> }) => VNodeChild",
+        "optional": true,
+        "description": "A row's detail panel; turns master-detail on (replaces `renderDetail`)."
+      },
+      {
+        "name": "tree-label",
+        "type": "(props: { row: GridRow<TData>; label: string }) => VNodeChild",
+        "optional": true,
+        "description": "The tree column's label (replaces `treeData.column.renderLabel`)."
+      }
+    ]
+  },
+  "GridHistory": {
+    "description": "",
+    "members": [
+      {
+        "name": "undo",
+        "type": "() => void",
+        "optional": false,
+        "description": "Undoes the latest step, an edit or a layout change."
+      },
+      {
+        "name": "redo",
+        "type": "() => void",
+        "optional": false,
+        "description": "Redoes the latest undone step."
+      },
+      {
+        "name": "canUndo",
+        "type": "boolean",
+        "optional": false,
+        "description": "Whether there is a step to undo."
+      },
+      {
+        "name": "canRedo",
+        "type": "boolean",
+        "optional": false,
+        "description": "Whether there is a step to redo."
+      }
+    ]
+  },
+  "DataGridRef": {
+    "description": "Imperative API available through `ref`.",
+    "members": [
+      {
+        "name": "getConfig",
+        "type": "() => GridConfig",
+        "optional": false,
+        "description": "Returns the current layout."
+      },
+      {
+        "name": "setConfig",
+        "type": "(config: Partial<GridConfig>) => void",
+        "optional": false,
+        "description": "Applies the given layout fields; the others stay as they are. Can be undone."
+      },
+      {
+        "name": "resetConfig",
+        "type": "() => void",
+        "optional": false,
+        "description": "Restores the starting layout (`initialConfig` and the column definitions). The sidebar stays open or closed. Can be undone."
+      },
+      {
+        "name": "exportConfig",
+        "type": "() => string",
+        "optional": false,
+        "description": "Returns the current layout as a JSON string, e.g. to download or share."
+      },
+      {
+        "name": "importConfig",
+        "type": "(json: string) => void",
+        "optional": false,
+        "description": "Applies a layout from `exportConfig` JSON. Invalid JSON is ignored."
+      },
+      {
+        "name": "undo",
+        "type": "() => void",
+        "optional": false,
+        "description": "Undoes the latest edit or layout change."
+      },
+      {
+        "name": "redo",
+        "type": "() => void",
+        "optional": false,
+        "description": "Redoes the latest undone step."
+      },
+      {
+        "name": "canUndo",
+        "type": "() => boolean",
+        "optional": false,
+        "description": "Whether `undo` has a step to undo, as of the last render (call it after Vue has re-rendered)."
+      },
+      {
+        "name": "canRedo",
+        "type": "() => boolean",
+        "optional": false,
+        "description": "Whether `redo` has a step to redo, as of the last render."
+      },
+      {
+        "name": "getSelectedRows",
+        "type": "() => TData[]",
+        "optional": false,
+        "description": "Returns the selected rows' data. With server data, only the loaded rows."
+      },
+      {
+        "name": "getSelectionState",
+        "type": "() => SelectionState",
+        "optional": false,
+        "description": "Returns the selection by row id; `mode: 'all'` means every row except `excludedIds`."
+      },
+      {
+        "name": "clearSelection",
+        "type": "() => void",
+        "optional": false,
+        "description": "Deselects every row."
+      },
+      {
+        "name": "selectAll",
+        "type": "(options?: { acrossPages?: boolean }) => void",
+        "optional": false,
+        "description": "Selects every row. `acrossPages` (server data) selects rows that aren't loaded yet too."
+      },
+      {
+        "name": "exportData",
+        "type": "(options: ExportOptions) => Promise<void>",
+        "optional": false,
+        "description": "Downloads a CSV or Excel file. Resolves when the file is written."
+      },
+      {
+        "name": "copySelection",
+        "type": "() => Promise<string>",
+        "optional": false,
+        "description": "Copies the selected cell range, or else the selected rows, or else the focused cell, as tab-separated text.\nResolves with the copied text (empty when there was nothing to copy)."
+      },
+      {
+        "name": "autosizeColumns",
+        "type": "(columnIds?: string[]) => void",
+        "optional": false,
+        "description": "Fits columns to their content. Default: every resizable column."
+      },
+      {
+        "name": "setPagination",
+        "type": "(next: Partial<PaginationState>) => void",
+        "optional": false,
+        "description": "Pagination: goes to a page and/or changes the page size."
+      },
+      {
+        "name": "scrollToRow",
+        "type": "(index: number) => void",
+        "optional": false,
+        "description": "Scrolls so the row at this display index is at the top."
+      },
+      {
+        "name": "refresh",
+        "type": "() => void",
+        "optional": false,
+        "description": "Server data: reloads the rows from the first page. Does nothing for client data."
+      },
+      {
+        "name": "focus",
+        "type": "() => void",
+        "optional": false,
+        "description": "Moves keyboard focus to the grid."
+      },
+      {
+        "name": "expandAll",
+        "type": "() => void",
+        "optional": false,
+        "description": "Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only)."
+      },
+      {
+        "name": "collapseAll",
+        "type": "() => void",
+        "optional": false,
+        "description": "Closes every row group, tree parent, or detail panel."
+      },
+      {
+        "name": "setDetailExpanded",
+        "type": "(rowId: string, expanded: boolean) => void",
+        "optional": false,
+        "description": "Master-detail: opens or closes a row's detail panel. Respects `hasDetail` and `detailExpandMode`."
+      },
+      {
+        "name": "startEditing",
+        "type": "(rowId: string, columnId: string) => void",
+        "optional": false,
+        "description": "Opens the editor on a cell (cell mode) or on the cell's row (row mode). No-op when the cell isn't editable."
+      },
+      {
+        "name": "stopEditing",
+        "type": "(options?: { cancel?: boolean }) => void",
+        "optional": false,
+        "description": "Closes the open editor: commits by default, or discards with `{ cancel: true }`."
+      }
+    ]
+  },
+  "GridEditingApi": {
+    "description": "Editing state and actions, returned by `useDataGrid` as `grid.editing` for headless editors.",
+    "members": [
+      {
+        "name": "mode",
+        "type": "'cell' | 'row'",
+        "optional": false,
+        "description": "The `editMode` in use."
+      },
+      {
+        "name": "active",
+        "type": "{ rowId: string; columnId: string } | null",
+        "optional": false,
+        "description": "The cell whose editor has focus, or null."
+      },
+      {
+        "name": "activeRowId",
+        "type": "string | null",
+        "optional": false,
+        "description": "Row mode: the row being edited, or null."
+      },
+      {
+        "name": "isEditable",
+        "type": "(row: GridRow<TData>, columnId: string) => boolean",
+        "optional": false,
+        "description": "Whether the user may edit this cell (`meta.editable`; never group or filler rows)."
+      },
+      {
+        "name": "start",
+        "type": "(rowId: string, columnId: string, initialText?: string) => void",
+        "optional": false,
+        "description": "Opens the editor on a cell (or its row in row mode). `initialText` starts the draft with typed text."
+      },
+      {
+        "name": "stop",
+        "type": "(options?: { cancel?: boolean }) => void",
+        "optional": false,
+        "description": "Closes the editor: commits by default, or discards with `{ cancel: true }`."
+      },
+      {
+        "name": "commit",
+        "type": "(move?: EditMove) => void",
+        "optional": false,
+        "description": "Commits the draft, then moves focus as Enter or Tab would (`move`)."
+      },
+      {
+        "name": "getDraft",
+        "type": "(rowId: string, columnId: string) => unknown",
+        "optional": false,
+        "description": "The draft value of a cell being edited."
+      },
+      {
+        "name": "setDraft",
+        "type": "(rowId: string, columnId: string, value: unknown) => void",
+        "optional": false,
+        "description": "Updates the draft value of a cell being edited."
+      },
+      {
+        "name": "getError",
+        "type": "(rowId: string, columnId: string) => string | undefined",
+        "optional": false,
+        "description": "Validation or save error for a cell, if any."
+      },
+      {
+        "name": "getStatus",
+        "type": "(rowId: string, columnId: string) => 'saving' | 'saved' | undefined",
+        "optional": false,
+        "description": "Save state of a cell while `onCellEdit` runs (`'saving'`) and just after it succeeds (`'saved'`)."
+      },
+      {
+        "name": "paste",
+        "type": "(text: string) => void",
+        "optional": false,
+        "description": "Pastes TSV text at the range or focused cell, as the paste event does."
+      },
+      {
+        "name": "clear",
+        "type": "() => void",
+        "optional": false,
+        "description": "Clears the range or focused cell, as Delete does."
+      }
+    ]
+  },
+  "GridTokens": {
+    "description": "Colour, typography and elevation tokens. Each maps to a `--dg-*` CSS variable.",
+    "members": [
+      {
+        "name": "bg",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "headerBg",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "headerText",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "border",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "rowHover",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "rowSelected",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "rowStripe",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "rangeBg",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "rangeBorder",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "textMuted",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "accent",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "accentText",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "danger",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "radius",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "font",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "fontSize",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "headerFontWeight",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "pinnedShadow",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "focusRing",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "menuBg",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "menuShadow",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "inputBg",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "inputBorder",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "overlayBg",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "skeleton",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      }
+    ]
+  },
+  "DensityTokens": {
+    "description": "Sizes that change with density.",
+    "members": [
+      {
+        "name": "rowHeight",
+        "type": "number",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "headerHeight",
+        "type": "number",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "cellPaddingX",
+        "type": "number",
+        "optional": false,
+        "description": ""
+      }
+    ]
+  },
+  "GridTheme": {
+    "description": "",
+    "members": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "light",
+        "type": "GridTokens",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "dark",
+        "type": "GridTokens",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "density",
+        "type": "Record<Density, DensityTokens>",
+        "optional": false,
+        "description": ""
+      }
+    ]
+  },
+  "ThemeOverrides": {
+    "description": "Overrides applied on top of a base theme (the default theme when omitted).",
+    "members": [
+      {
+        "name": "base",
+        "type": "GridTheme",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "light",
+        "type": "Partial<GridTokens>",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "dark",
+        "type": "Partial<GridTokens>",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "density",
+        "type": "Partial<Record<Density, Partial<DensityTokens>>>",
+        "optional": true,
+        "description": ""
+      }
+    ]
+  },
+  "DataState": {
+    "description": "Loading state of the grid's rows, the same shape for client, server and external data (`grid.data`).",
+    "members": [
+      {
+        "name": "status",
+        "type": "InfiniteStatus",
+        "optional": false,
+        "description": "`'loading'` for the first page, `'loadingMore'` for later ones, `'error'` after a failure. Client data is always `'success'`."
+      },
+      {
+        "name": "error",
+        "type": "unknown",
+        "optional": false,
+        "description": "The last loading error, or a falsy value."
+      },
+      {
+        "name": "hasNextPage",
+        "type": "boolean",
+        "optional": false,
+        "description": "Whether more rows can be loaded. Always `false` for client data."
+      },
+      {
+        "name": "isFetching",
+        "type": "boolean",
+        "optional": false,
+        "description": "A request is in flight."
+      },
+      {
+        "name": "totalCount",
+        "type": "number | undefined",
+        "optional": false,
+        "description": "Total rows if known: the data length on the client, the server's `totalCount` otherwise."
+      },
+      {
+        "name": "isServer",
+        "type": "boolean",
+        "optional": false,
+        "description": "The rows come from `fetchPage` or `dataSource`."
+      },
+      {
+        "name": "fetchNextPage",
+        "type": "() => void",
+        "optional": false,
+        "description": "Loads the next page. Does nothing for client data."
+      },
+      {
+        "name": "retry",
+        "type": "() => void",
+        "optional": false,
+        "description": "Loads again after an error."
+      },
+      {
+        "name": "refresh",
+        "type": "() => void",
+        "optional": false,
+        "description": "Reloads the server rows from the first page. Does nothing for client data."
+      }
+    ]
+  },
+  "GridActions": {
+    "description": "Layout actions for headless UIs (`grid.actions`). Each change goes through the config, so it can be undone.",
+    "members": [
+      {
+        "name": "moveColumn",
+        "type": "(activeId: string, overId: string) => boolean",
+        "optional": false,
+        "description": "Moves a column (or column group) to where `overId` is. Returns `false` when the move isn't allowed (a locked or\nunmovable column, or a different parent group)."
+      },
+      {
+        "name": "canMoveColumn",
+        "type": "(id: string) => boolean",
+        "optional": false,
+        "description": "Whether the user may drag this column (`movable` isn't `false` and it isn't `lockPosition`)."
+      },
+      {
+        "name": "pinColumn",
+        "type": "(id: string, side: PinSide | false) => void",
+        "optional": false,
+        "description": "Pins a column (or group) to a side, or unpins it with `false`."
+      },
+      {
+        "name": "cyclePin",
+        "type": "(id: string) => void",
+        "optional": false,
+        "description": "Steps a column's pinning: unpinned → left → right → unpinned."
+      },
+      {
+        "name": "getPinSide",
+        "type": "(id: string) => PinSide | false",
+        "optional": false,
+        "description": "The side a column is pinned to, or `false`."
+      },
+      {
+        "name": "setAlign",
+        "type": "(id: string, target: 'cell' | 'header', align: Align) => void",
+        "optional": false,
+        "description": "Sets a column's cell or header alignment."
+      },
+      {
+        "name": "getAlign",
+        "type": "(id: string) => Required<AlignmentConfig>",
+        "optional": false,
+        "description": "A column's current cell and header alignment, including defaults."
+      },
+      {
+        "name": "setVisibility",
+        "type": "(ids: string[], visible: boolean) => void",
+        "optional": false,
+        "description": "Shows or hides columns. Groups apply to their leaf columns; columns with `hideable: false` aren't hidden."
+      },
+      {
+        "name": "setColumnFilter",
+        "type": "(id: string, value: ColumnFilterValue | undefined) => void",
+        "optional": false,
+        "description": "Sets a column's filter; `undefined` clears it."
+      },
+      {
+        "name": "clearFilters",
+        "type": "() => void",
+        "optional": false,
+        "description": "Clears every column filter and the quick search."
+      },
+      {
+        "name": "setGlobalFilter",
+        "type": "(value: string) => void",
+        "optional": false,
+        "description": "Sets the quick search text."
+      },
+      {
+        "name": "setSorting",
+        "type": "(sorting: SortingState) => void",
+        "optional": false,
+        "description": "Replaces the sorting."
+      },
+      {
+        "name": "toggleSidebar",
+        "type": "(open?: boolean) => void",
+        "optional": false,
+        "description": "Opens or closes the sidebar; toggles it when `open` is omitted. Not recorded for undo."
+      },
+      {
+        "name": "setDensity",
+        "type": "(density: Density) => void",
+        "optional": false,
+        "description": "Sets the row density."
+      },
+      {
+        "name": "setGrouping",
+        "type": "(grouping: string[]) => void",
+        "optional": false,
+        "description": "Sets the grouped column ids, outermost first; `[]` ungroups."
+      },
+      {
+        "name": "setColumnSizes",
+        "type": "(sizes: Record<string, number>) => void",
+        "optional": false,
+        "description": "Sets the width of the given columns, in pixels. Other columns keep theirs."
+      },
+      {
+        "name": "resetColumn",
+        "type": "(id: string) => void",
+        "optional": false,
+        "description": "Resets a column's (or group's) width, visibility, alignment and pinning to the defaults."
+      },
+      {
+        "name": "resetColumns",
+        "type": "() => void",
+        "optional": false,
+        "description": "Resets the whole layout, like `ref.resetConfig()`."
+      }
+    ]
+  },
+  "DataGridInstance": {
+    "description": "What `useDataGrid` returns: the grid's state and actions, for rendering your own markup.",
+    "members": [
+      {
+        "name": "table",
+        "type": "VueTable<GridFeatures, TData>",
+        "optional": false,
+        "description": "The underlying TanStack Table instance."
+      },
+      {
+        "name": "rows",
+        "type": "GridRow<TData>[]",
+        "optional": false,
+        "description": "The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With\n`pagination`, only the current page's rows."
+      },
+      {
+        "name": "pagination",
+        "type": "GridPaginationApi | null",
+        "optional": false,
+        "description": "Pagination state and actions, or null without `pagination` (or with `fetchGroups` / `dataSource`)."
+      },
+      {
+        "name": "config",
+        "type": "GridConfig",
+        "optional": false,
+        "description": "The current layout."
+      },
+      {
+        "name": "configApi",
+        "type": "GridConfigApi",
+        "optional": false,
+        "description": "Layout state and actions. Undo and redo are in `history`."
+      },
+      {
+        "name": "history",
+        "type": "GridHistory",
+        "optional": false,
+        "description": "Undo and redo for edits and layout changes, on one timeline."
+      },
+      {
+        "name": "columnTree",
+        "type": "ColumnNode[]",
+        "optional": false,
+        "description": "Column hierarchy in the current display order."
+      },
+      {
+        "name": "columnIndex",
+        "type": "Map<string, ColumnNode>",
+        "optional": false,
+        "description": "Every column and column group by id, as nodes of `columnTree`."
+      },
+      {
+        "name": "getColumnInfo",
+        "type": "(id: string) => ColumnInfo | undefined",
+        "optional": false,
+        "description": "A column's definition details (label, meta, parent group), or undefined for an unknown id."
+      },
+      {
+        "name": "getLabel",
+        "type": "(id: string) => string",
+        "optional": false,
+        "description": "A column's plain-text label: `meta.label`, else a string `header`, else the id."
+      },
+      {
+        "name": "data",
+        "type": "DataState",
+        "optional": false,
+        "description": "Loading state and actions for the rows."
+      },
+      {
+        "name": "selection",
+        "type": "RowSelectionApi & { /** How many rows are selected; undefined when every row is selected and the server total is unknown. */ count: number | undefined; /** The selected rows' data (on the server, only the loaded rows). */ selectedRows: () => TData[]; /** Checkbox state; with tree data a parent is `mixed` when some of its rows are selected. */ checkState: (id: string) => 'checked' | 'mixed' | 'unchecked'; }",
+        "optional": false,
+        "description": "Row selection state and actions."
+      },
+      {
+        "name": "tree",
+        "type": "(TreeState<TData> & { expandAll: () => void; collapseAll: () => void }) | null",
+        "optional": false,
+        "description": "Tree data state, or null when `treeData` isn't set."
+      },
+      {
+        "name": "allRowIds",
+        "type": "string[]",
+        "optional": false,
+        "description": "Every selectable data row id: all tree nodes, all filtered rows when grouped (collapsed ones too), else the rows."
+      },
+      {
+        "name": "isGroupRow",
+        "type": "(row: GridRow<TData>) => boolean",
+        "optional": false,
+        "description": "True for a group header row."
+      },
+      {
+        "name": "serverGroups",
+        "type": "Omit<ServerGroupsApi<TData>, 'tree'> | null",
+        "optional": false,
+        "description": "Server grouping state (`fetchGroups` + `fetchPage` while grouped), else null."
+      },
+      {
+        "name": "groupingEnabled",
+        "type": "boolean",
+        "optional": false,
+        "description": "Row grouping is available (off with `treeData` or `renderDetail`)."
+      },
+      {
+        "name": "grouped",
+        "type": "boolean",
+        "optional": false,
+        "description": "Rows are currently grouped."
+      },
+      {
+        "name": "actions",
+        "type": "GridActions",
+        "optional": false,
+        "description": "Layout actions: move, pin, align, hide, filter, sort, group and reset columns."
+      },
+      {
+        "name": "views",
+        "type": "ViewsApi",
+        "optional": false,
+        "description": "Saved views: the list, the active one, and actions to apply, save, rename or delete them."
+      },
+      {
+        "name": "locale",
+        "type": "GridLocale",
+        "optional": false,
+        "description": "The UI text in use: English merged with the `locale` option."
+      },
+      {
+        "name": "options",
+        "type": "UseDataGridOptions<TData>",
+        "optional": false,
+        "description": "The options `useDataGrid` was called with."
+      },
+      {
+        "name": "editing",
+        "type": "GridEditingApi<TData>",
+        "optional": false,
+        "description": "Cell editing state and actions."
+      }
+    ]
+  },
+  "GridLocale": {
+    "description": "Every user-visible string in the grid. Pass a partial object to override some.",
+    "members": [
+      {
+        "name": "code",
+        "type": "string",
+        "optional": false,
+        "description": "BCP 47 tag used for `Intl` number and date formatting."
+      },
+      {
+        "name": "grid",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "loadingMore",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "noRows",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "noRowsFiltered",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "retry",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "endOfData",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "rowsCount",
+        "type": "(shown: number, total: number | undefined) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "renderError",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "search",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "searchPlaceholder",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "clearSearch",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "export",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "exportCsv",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "exportExcel",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "exportScope",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "exportScopeSelected",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "exportScopeLoaded",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "exportScopeAll",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "exportProgress",
+        "type": "(loaded: number, total?: number) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "cancel",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "density",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "densityCompact",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "densityStandard",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "densityComfortable",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "toggleSidebar",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "shortcuts",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "undo",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "redo",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "sortAscending",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "sortDescending",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "clearSort",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filter",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "clearFilter",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "clearAllFilters",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "activeFilters",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "pinLeft",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "pinRight",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "unpin",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "alignLeft",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "alignCenter",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "alignRight",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "cellAlignment",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "headerAlignment",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "autosizeColumn",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "autosizeAll",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "hideColumn",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "resetColumn",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "resetColumns",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "columnMenu",
+        "type": "(column: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "resizeColumn",
+        "type": "(column: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "dragColumn",
+        "type": "(column: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "groupBy",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "ungroup",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterContains",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterNotContains",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterEquals",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterStartsWith",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterEndsWith",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterBlank",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterNotBlank",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterNotEquals",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterLessThan",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterLessThanOrEqual",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterGreaterThan",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterGreaterThanOrEqual",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterBetween",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterOn",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterBefore",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterAfter",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterToday",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterLast7Days",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterThisMonth",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterValue",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterValueTo",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterOperator",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterSearchValues",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterSelectAll",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "apply",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "reset",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "selectRow",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "selectAllRows",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "selectAllAcrossPages",
+        "type": "(total: number | undefined) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "allRowsSelected",
+        "type": "(count: number | undefined) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "rowsSelected",
+        "type": "(count: number) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "clearSelection",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "columns",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filters",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "views",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "searchColumns",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "noFilterableColumns",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "showColumn",
+        "type": "(column: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "pin",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "alignment",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "viewName",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "saveView",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "saveAsNewView",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "renameView",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "duplicateView",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "deleteView",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "setDefaultView",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "defaultView",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "viewModified",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "noView",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "builtIn",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "copySuffix",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "newViewName",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "shortcutsTitle",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "close",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "shortcutLabels",
+        "type": "Partial<Record<ShortcutLabel, string>>",
+        "optional": false,
+        "description": "Names of the shortcuts in the shortcuts dialog: one per hotkey action, plus the built-in keys."
+      },
+      {
+        "name": "edit",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "invalidValue",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "editCell",
+        "type": "(column: string) => string",
+        "optional": false,
+        "description": "Accessible name of a cell editor."
+      },
+      {
+        "name": "editSaving",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "editSaveFailed",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "editInvalid",
+        "type": "(message: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "pasteSkipped",
+        "type": "(count: number) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "cellsCleared",
+        "type": "(count: number) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "cellsFilled",
+        "type": "(count: number) => string",
+        "optional": false,
+        "description": "Announced after a fill."
+      },
+      {
+        "name": "rowDragHandle",
+        "type": "string",
+        "optional": false,
+        "description": "Accessible name of a row's drag grip."
+      },
+      {
+        "name": "rowDragStart",
+        "type": "(row: string) => string",
+        "optional": false,
+        "description": "Announced when a row is picked up with the keyboard."
+      },
+      {
+        "name": "rowDragOver",
+        "type": "(row: string, position: 'before' | 'after' | 'inside', target: string) => string",
+        "optional": false,
+        "description": "Announced as the drop position changes."
+      },
+      {
+        "name": "rowDrop",
+        "type": "(row: string, position: 'before' | 'after' | 'inside', target: string) => string",
+        "optional": false,
+        "description": "Announced after a drop."
+      },
+      {
+        "name": "rowDragCancel",
+        "type": "(row: string) => string",
+        "optional": false,
+        "description": "Announced when a drag is cancelled."
+      },
+      {
+        "name": "expandRow",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "detailColumn",
+        "type": "string",
+        "optional": false,
+        "description": "Accessible name of the master-detail expand column (visually hidden)."
+      },
+      {
+        "name": "detailPanel",
+        "type": "(rowNumber: number) => string",
+        "optional": false,
+        "description": "Accessible name of a master-detail panel."
+      },
+      {
+        "name": "collapseRow",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "treeColumn",
+        "type": "string",
+        "optional": false,
+        "description": "Default header of the tree data column."
+      },
+      {
+        "name": "expandAll",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "collapseAll",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "groupPanelPlaceholder",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "total",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "groupRowCount",
+        "type": "(count: number) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "groupBlank",
+        "type": "string",
+        "optional": false,
+        "description": "Label of the group holding blank values."
+      },
+      {
+        "name": "groupLoadError",
+        "type": "string",
+        "optional": false,
+        "description": "Shown when a server group's rows or subgroups fail to load."
+      },
+      {
+        "name": "copy",
+        "type": "string",
+        "optional": false,
+        "description": "Cell menu: copies the cell, or the selected range around it."
+      },
+      {
+        "name": "copyWithHeaders",
+        "type": "string",
+        "optional": false,
+        "description": "Cell menu: copies with the column headers as the first line."
+      },
+      {
+        "name": "filterByValue",
+        "type": "(value: string) => string",
+        "optional": false,
+        "description": "Cell menu: filters the column to this cell's value."
+      },
+      {
+        "name": "pagination",
+        "type": "string",
+        "optional": false,
+        "description": "Accessible name of the pager."
+      },
+      {
+        "name": "rowsPerPage",
+        "type": "string",
+        "optional": false,
+        "description": "Label of the page-size choice in the pager."
+      },
+      {
+        "name": "firstPage",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "previousPage",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "nextPage",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "lastPage",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "pageStatus",
+        "type": "(page: number, pageCount?: number) => string",
+        "optional": false,
+        "description": "\"Page 3 of 12\"; without a page count, \"Page 3\"."
+      },
+      {
+        "name": "pageRange",
+        "type": "(from: number, to: number, total?: number) => string",
+        "optional": false,
+        "description": "\"51–75 of 300\"; without a total, \"51–75\"."
+      },
+      {
+        "name": "serverCursorStuck",
+        "type": "string",
+        "optional": false,
+        "description": "Shown when the server keeps returning an empty page with the same `nextCursor`, so paging stops."
+      },
+      {
+        "name": "rowGroups",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "rowGroupsEmpty",
+        "type": "string",
+        "optional": false,
+        "description": "The sidebar's Row groups section with no grouping (it isn't a drop zone, unlike the group panel)."
+      },
+      {
+        "name": "moveGroupUp",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "moveGroupDown",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "groupByColumn",
+        "type": "(label: string) => string",
+        "optional": false,
+        "description": ""
+      }
+    ]
+  },
+  "TextFilterValue": {
+    "description": "",
+    "members": [
+      {
+        "name": "kind",
+        "type": "'text'",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "op",
+        "type": "TextFilterOp",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      }
+    ]
+  },
+  "NumberFilterValue": {
+    "description": "",
+    "members": [
+      {
+        "name": "kind",
+        "type": "'number'",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "op",
+        "type": "NumberFilterOp",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "valueTo",
+        "type": "number",
+        "optional": true,
+        "description": ""
+      }
+    ]
+  },
+  "DateFilterValue": {
+    "description": "",
+    "members": [
+      {
+        "name": "kind",
+        "type": "'date'",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "op",
+        "type": "DateFilterOp",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "description": "ISO date string `YYYY-MM-DD`."
+      },
+      {
+        "name": "valueTo",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      }
+    ]
+  },
+  "SetFilterValue": {
+    "description": "",
+    "members": [
+      {
+        "name": "kind",
+        "type": "'set'",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "values",
+        "type": "string[]",
+        "optional": false,
+        "description": ""
+      }
+    ]
+  }
+}

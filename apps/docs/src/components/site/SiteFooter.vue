@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { BMC_URL, GITHUB_URL, NPM_URL, SPONSOR_URL } from '../../brand/links';
-import { hasPage } from '../../nav';
 import BrandLogo from './BrandLogo.vue';
 import { CoffeeIcon, GithubIcon, HeartIcon, NpmIcon } from './Icons';
 
@@ -10,7 +9,6 @@ interface FooterLink {
   href?: string;
 }
 
-// React's footer; an internal link shows once its page exists.
 const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: 'Docs',
@@ -40,7 +38,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: 'npm package', href: NPM_URL },
     ],
   },
-].map((c) => ({ ...c, links: c.links.filter((l: FooterLink) => !l.to || hasPage(l.to)) }));
+];
 
 const YEAR = new Date().getFullYear();
 const version = __LIB_VERSION__;

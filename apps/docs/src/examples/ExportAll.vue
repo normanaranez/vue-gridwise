@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataGrid } from '@gridwise/vue';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 import { personColumns } from './columns';
 import { fetchAllPeople, fetchPeople } from './mockApi';
 
@@ -8,7 +9,7 @@ import { fetchAllPeople, fetchPeople } from './mockApi';
 </script>
 
 <template>
-  <DataGrid
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs"
     :columns="personColumns"
     :fetch-page="fetchPeople"
     :fetch-all-for-export="fetchAllPeople"
