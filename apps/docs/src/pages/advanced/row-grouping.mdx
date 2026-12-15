@@ -28,6 +28,16 @@ Turn it on with `showGroupPanel`. Users can then group in three ways:
 - Blank values (`null`, `undefined` and `''`) share one group, labelled **(Blank)** (the `groupBlank` locale string).
 - A hidden column can still be grouped by.
 
+## Group panel size
+
+The bar starts with a group icon and a hint until something is grouped. `groupPanelSize` (`'small'`, `'medium'` or `'large'`, default `'small'`) scales its chips, text and buttons, and `groupPanelHeight` sets its minimum height in pixels (default `40`). The bar still grows when the chips wrap onto a second line.
+
+```vue
+<DataGrid show-group-panel group-panel-size="large" :group-panel-height="56" v-bind="props" />
+```
+
+<Example name="GroupPanelSizes" />
+
 ## Aggregation
 
 Set `meta.aggregation` on a column. Group rows show it over the rows inside the group, and with `showFooterTotals` a footer shows it over every row.

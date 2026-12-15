@@ -1,6 +1,6 @@
 # vue-gridwise — Feature Parity Inventory
 
-Source of truth: `react-gridwise/packages/datagrid` (`@gridwise/react` **1.3.1**), read in full on 2026-12-14; updated to **3.0.0** (commit `2b78929`, `toolbarControls` and sidebar tabs) and **4.0.0** (commit `ca59f50`, AG Grid-style sidebar panels, `SidebarTabs.test` twins) on 2026-12-15.
+Source of truth: `react-gridwise/packages/datagrid` (`@gridwise/react` **1.3.1**), read in full on 2026-12-14; updated to **3.0.0** (commit `2b78929`, `toolbarControls` and sidebar tabs) and **4.0.0** (commit `ca59f50`, AG Grid-style sidebar panels, `SidebarTabs.test` twins) and **4.1.0** (commit `a54d184`, `groupPanelSize` and `groupPanelHeight`) on 2026-12-15.
 Status legend: `☐ todo` · `◐ in progress` · `☑ done + tested` · `⚠ needs decision` (see §0).
 
 **Scope at a glance**
@@ -182,6 +182,8 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `detailExpandMode` | `'single' \| 'multiple'` |  | 'multiple' | `'single'` keeps at most one detail panel open. | prop (same name) | ☑ done (Phase 4.11; `MasterDetail` twins, `master-detail.spec`) |
 | `onDetailExpandedChange` | `BivariantFn<[row: TData, expanded: boolean], void>` |  |  | Called when a detail panel opens or closes, by the user or from code. | emit `detail-expanded-change` (same args) → `@detail-expanded-change` | ☑ done (Phase 4.11; `MasterDetail` twins, `master-detail.spec`) |
 | `showGroupPanel` | `boolean` |  |  | Shows the group panel above the headers, where users drop columns to group rows by them. | prop (same name) | ☑ done (Phase 4.9; `RowGrouping` twins, `grouping.spec`) |
+| `groupPanelSize` | `'small' \| 'medium' \| 'large'` |  | 'small' | Size of the group panel's chips, text and buttons. | prop (same name) | ☑ done (React 4.1; `RowGrouping` twins) |
+| `groupPanelHeight` | `number` |  | 40 | Minimum height of the group panel in pixels. Chips stay vertically centred; the panel grows if they wrap. | prop (same name) | ☑ done (React 4.1; `RowGrouping` twins) |
 | `showFooterTotals` | `boolean` |  |  | Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows. | prop (same name) | ☑ done (Phase 4.9) |
 | `fetchGroups` | `FetchGroups` |  |  | Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows. | prop (same name) | ☑ done (Phase 4.9; `ServerGrouping` twins) |
 | `groupDefaultExpanded` | `number` |  |  | Levels of groups open at first: 0 none (default), n levels, -1 all. On the server, last-level groups never open by themselves. | prop (same name) | ☑ done (Phase 4.9) |

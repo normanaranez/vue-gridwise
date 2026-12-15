@@ -99,7 +99,7 @@
    /** Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. */
    hasDetail?: BivariantFn<[row: TData], boolean>;
    /** Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. @default 'auto' */
-@@ -869,7 +880,7 @@ export interface TreeDataCommonOptions<TData extends RowData> {
+@@ -873,7 +884,7 @@ export interface TreeDataCommonOptions<TData extends RowData> {
      /** Show the number of children after a parent's label. */
      showChildCount?: boolean;
      /** Custom label content; indentation and the expand button are added around it. */
@@ -108,7 +108,7 @@
    };
    /** How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. */
    defaultExpanded?: number;
-@@ -921,6 +932,65 @@ export type TreeDataOptions<TData extends RowData> = TreeDataCommonOptions<TData
+@@ -925,6 +936,65 @@ export type TreeDataOptions<TData extends RowData> = TreeDataCommonOptions<TData
    );
  
  /** The grid's undo timeline: cell edits and layout changes in the order they happened (`grid.history`). */
@@ -174,7 +174,7 @@
  export interface GridHistory {
    /** Undoes the latest step, an edit or a layout change. */
    undo: () => void;
-@@ -948,7 +1018,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -952,7 +1022,7 @@ export interface DataGridRef<TData extends RowData> {
    undo: () => void;
    /** Redoes the latest undone step. */
    redo: () => void;

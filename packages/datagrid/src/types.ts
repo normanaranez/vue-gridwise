@@ -843,6 +843,10 @@ export interface DataGridProps<TData extends RowData> {
   onDetailExpandedChange?: BivariantFn<[row: TData, expanded: boolean], void>;
   /** Shows the group panel above the headers, where users drop columns to group rows by them. */
   showGroupPanel?: boolean;
+  /** Size of the group panel's chips, text and buttons. @default 'small' */
+  groupPanelSize?: 'small' | 'medium' | 'large';
+  /** Minimum height of the group panel in pixels. Chips stay vertically centred; the panel grows if they wrap. @default 40 */
+  groupPanelHeight?: number;
   /** Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows. */
   showFooterTotals?: boolean;
   /**

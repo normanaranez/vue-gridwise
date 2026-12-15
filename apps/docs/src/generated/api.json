@@ -1562,6 +1562,20 @@
         "description": "Shows the group panel above the headers, where users drop columns to group rows by them."
       },
       {
+        "name": "groupPanelSize",
+        "type": "'small' | 'medium' | 'large'",
+        "optional": true,
+        "description": "Size of the group panel's chips, text and buttons.",
+        "defaultValue": "'small'"
+      },
+      {
+        "name": "groupPanelHeight",
+        "type": "number",
+        "optional": true,
+        "description": "Minimum height of the group panel in pixels. Chips stay vertically centred; the panel grows if they wrap.",
+        "defaultValue": "40"
+      },
+      {
         "name": "showFooterTotals",
         "type": "boolean",
         "optional": true,
