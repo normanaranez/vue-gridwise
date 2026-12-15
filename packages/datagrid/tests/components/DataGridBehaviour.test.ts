@@ -111,7 +111,7 @@ describe('alignment independence', () => {
   it('undo restores the previous alignment', async () => {
     // sortable: false isolates this from the menu-click-sorts bug below.
     const columns: GridColumnDef<Person>[] = [{ accessorKey: 'firstName', header: 'First name', meta: { sortable: false } }];
-    renderGrid({ columns, data: makePeople(5) });
+    renderGrid({ columns, data: makePeople(5), toolbarControls: { undoRedo: true } });
     const menu = await openColumnMenu('First name');
     await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Align center/ }));
     expect(cellAligns('firstName')).toEqual(['center']);

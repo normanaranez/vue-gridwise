@@ -161,7 +161,7 @@ describe('grid behaviour (review I2–I6)', () => {
   });
 
   test('the toolbar Undo button undoes an edit', async () => {
-    renderGrid({ showToolbar: true, onCellEdit: () => {} });
+    renderGrid({ showToolbar: true, toolbarControls: { undoRedo: true }, onCellEdit: () => {} });
     await focusCell(cellEl('a', 'name'));
     await fireEvent.keyDown(screen.getByRole('grid'), { key: 'F2' });
     const input = await screen.findByRole('textbox', { name: 'Edit Name' });
