@@ -1,5 +1,11 @@
 # @gridwise/vue
 
+## 2.1.0
+
+### Minor Changes
+
+- [#12](https://github.com/normanaranez/vue-gridwise/pull/12) [`3c8f379`](https://github.com/normanaranez/vue-gridwise/commit/3c8f3797c82eef64f1f82614168785e60e69460f) Thanks [@normanaranez](https://github.com/normanaranez)! - New `groupPanelSize` (`'small'`, `'medium'` or `'large'`) and `groupPanelHeight` props size the group panel's chips and set its minimum height, as in `@gridwise/react` 4.1. The panel also starts with a group icon now. The defaults keep the current size.
+
 ## 2.0.3
 
 ### Patch Changes
