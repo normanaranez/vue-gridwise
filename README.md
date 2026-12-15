@@ -1,6 +1,9 @@
 <p align="center">
   <a href="https://normanaranez.github.io/vue-gridwise/">
-    <img alt="GridWise" src="https://raw.githubusercontent.com/normanaranez/react-gridwise/master/apps/docs/public/logo_with_name.png" width="420">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/normanaranez/vue-gridwise/master/apps/docs/public/logo_with_name_dark.png">
+      <img alt="GridWise" src="https://raw.githubusercontent.com/normanaranez/vue-gridwise/master/apps/docs/public/logo_with_name.png" width="420">
+    </picture>
   </a>
 </p>
 
@@ -26,9 +29,24 @@ options and look, written as idiomatic Vue: props and events, slots, `v-model:co
 [Theming](https://normanaranez.github.io/vue-gridwise/theming) ·
 [Hotkeys](https://normanaranez.github.io/vue-gridwise/hotkeys)
 
-> **Status:** 1.0, stable. It has every feature of `@gridwise/react` 3.0. From here on only a major release breaks
-> anything; see the [changelog](https://normanaranez.github.io/vue-gridwise/changelog) and
+> **Status:** stable. It has every feature of `@gridwise/react` 4.0. Only a major release breaks anything; see the [changelog](https://normanaranez.github.io/vue-gridwise/changelog) and
 > [Versioning & Upgrading](https://normanaranez.github.io/vue-gridwise/versioning).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/normanaranez/vue-gridwise/master/.github/assets/live-dark.gif">
+  <img alt="GridWise showing 10,000 rows of live market prices, updating 12,000 cells a second at 60 frames per second" src="https://raw.githubusercontent.com/normanaranez/vue-gridwise/master/.github/assets/live-light.gif" width="100%">
+</picture>
+
+<sub>The live demo from the <a href="https://normanaranez.github.io/vue-gridwise/">documentation home page</a>: 10,000 rows of mock prices, 12,000 cell updates a second at 60 fps.</sub>
+
+### A quick tour
+
+Sort, search, then open the sidebar's Columns, Filters and Views panels one at a time.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/normanaranez/vue-gridwise/master/.github/assets/tour-dark.gif">
+  <img alt="A GridWise grid sorted by last name and searched for &quot;love&quot;, then the Email column hidden from the Columns panel and the Filters and Views panels opened from the sidebar" src="https://raw.githubusercontent.com/normanaranez/vue-gridwise/master/.github/assets/tour-light.gif" width="100%">
+</picture>
 
 ## Features
 
@@ -38,7 +56,7 @@ options and look, written as idiomatic Vue: props and events, slots, `v-model:co
 - **Sorting and filtering**: multi-column sort; text, number, date and set filters; floating filters and a quick
   search; on the client or the server.
 - **Columns**: grouped headers, drag to reorder, resize, pin left or right, show and hide, per-column alignment, a
-  header menu and a sidebar with columns, filters and saved views tabs.
+  header menu and a sidebar with Columns, Filters and Views panels.
 - **Toolbar**: quick search by default; turn on undo/redo, density, export, shortcuts and the sidebar toggle with
   `toolbarControls`.
 - **Selection**: single or multiple row selection with checkboxes, select-all across pages, cell range selection and
@@ -61,6 +79,43 @@ options and look, written as idiomatic Vue: props and events, slots, `v-model:co
 - **Headless**: `@gridwise/vue/headless` exposes `useDataGrid` and the filter, selection, clipboard, export and storage
   helpers without any markup.
 - **SSR**: renders on the server and hydrates cleanly (Nuxt and other Vue SSR setups).
+
+## How it compares
+
+The features other grids charge for, compared with the free tiers of AG Grid, Element Plus and TanStack Table.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/normanaranez/vue-gridwise/master/.github/assets/compare-dark.png">
+  <img alt="Feature comparison of GridWise with AG Grid Community, the Element Plus table and TanStack Table. AG Grid Community needs Enterprise for set filters, row grouping, tree data, Excel export, cell range selection and master-detail rows; the Element Plus table has no column virtualization, column reordering, Excel export or cell range selection; TanStack Table gives the logic only. GridWise includes all of these free." src="https://raw.githubusercontent.com/normanaranez/vue-gridwise/master/.github/assets/compare-light.png" width="100%">
+</picture>
+
+<sub>Free tiers only, checked 11 December 2026. The <a href="https://normanaranez.github.io/vue-gridwise/">documentation home page</a> links the source for every row.</sub>
+
+## What it looks like
+
+Every grid below is the same `<DataGrid>` component. The look comes from theme tokens and cell renderers in the app's own code;
+nothing is built into the library.
+
+**Team directory:** custom colours, an 18px radius, 60px rows, and cell renderers for the avatar, status pill and rating bar.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/normanaranez/vue-gridwise/master/.github/assets/team-dark.png">
+  <img alt="GridWise styled as a team directory with avatars, status pills and rating bars" src="https://raw.githubusercontent.com/normanaranez/vue-gridwise/master/.github/assets/team-light.png" width="100%">
+</picture>
+
+**Expense ledger:** a solid navy header, ruled lines and compact 30px rows. Values are formatted for display but copy and export as plain numbers.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/normanaranez/vue-gridwise/master/.github/assets/ledger-dark.png">
+  <img alt="GridWise styled as an expense ledger with debit, credit and running balance columns" src="https://raw.githubusercontent.com/normanaranez/vue-gridwise/master/.github/assets/ledger-light.png" width="100%">
+</picture>
+
+**Tree data:** folders are created from each file's path, and folder sizes are the sum of the files inside them.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/normanaranez/vue-gridwise/master/.github/assets/tree-dark.png">
+  <img alt="GridWise showing a file tree with expandable folders and summed folder sizes" src="https://raw.githubusercontent.com/normanaranez/vue-gridwise/master/.github/assets/tree-light.png" width="100%">
+</picture>
 
 ## Install
 
@@ -210,8 +265,8 @@ pnpm test             # unit, component and SSR tests
 pnpm test:e2e:docker  # Playwright in the CI Docker image
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide.
+See [CONTRIBUTING.md](https://github.com/normanaranez/vue-gridwise/blob/master/CONTRIBUTING.md) for the full guide.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/normanaranez/vue-gridwise/blob/master/LICENSE)
