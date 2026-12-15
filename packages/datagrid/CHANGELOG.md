@@ -1,5 +1,11 @@
 # @gridwise/vue
 
+## 2.0.3
+
+### Patch Changes
+
+- [#10](https://github.com/normanaranez/vue-gridwise/pull/10) [`79f60a3`](https://github.com/normanaranez/vue-gridwise/commit/79f60a36e2cd1c6c1a5bca47e014effbed0454c3) Thanks [@normanaranez](https://github.com/normanaranez)! - The Element Plus theme no longer draws a shadow down the left edge of the body rows next to a pinned column (such as the checkbox column). The rows now line up with the header and footer, in light and dark mode.
+
 ## 2.0.2
 
 ### Patch Changes
