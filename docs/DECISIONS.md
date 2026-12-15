@@ -62,7 +62,7 @@ what was decided or found while building it.
 React's rule: raise only by the measured amount, rounded up to the next whole kB, plus 1 kB.
 
 - **DataGrid (all features): 125 → 143 kB** (+16.27 → 17 + 1 = 18). The reason is `@dnd-kit/vue`, the only official Vue dnd-kit package.
-- **Headless (useDataGrid): stays 45 kB.** Its dependencies (table, pacer) are smaller in Vue.
+- **Headless (useDataGrid): stays 45 kB.** Its dependencies (table, pacer) are smaller in Vue. Raised to 46 kB on 2026-12-15: the group panel's eight `groupChip…` locale strings (React 4.2) took it to 45.02 kB; React's headless is 44.92 kB.
 - **Styles: stays 4 kB.** Same CSS.
 
 `.size-limit.json` moved to 143 kB in Phase 4.2, when the column drag code (`@dnd-kit/vue`) came in.
@@ -240,3 +240,10 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **No animation**: a slide-in/out was built, then removed at the user's request ("use the original animation"); the panel appears and disappears at once, as before.
 - **The sidebar is a `complementary` landmark only while a panel is open**: the always-shown strip on every grid gave the docs home page several identical "Columns" landmarks (`landmark-unique`, caught by `site.spec`). Fixed in React too.
 - **Template order matches React's DOM order** (strip on the outer edge, then the panel), by looping over `['strip', 'panel']` instead of CSS `order`, so keyboard order is the same in both ports.
+
+## Group panel chip dragging (2026-12-15, React 4.2)
+
+- **Chips are sortable in their own `DragDropProvider` inside the panel**, as React gives them their own `DndContext`; the panel's drop zone still registers with the header context because `GroupPanel.vue`'s setup runs outside the chips' provider. Each chip is its own component (`GroupChip.vue`; React keeps `GroupChip` inside `GroupPanel.tsx`) because `useSortable` needs a setup of its own.
+- **During a drag the other chips don't slide aside; the chip under the pointer gets an accent ring.** React's sortable transforms move siblings with CSS; `@dnd-kit/vue`'s equivalent is `OptimisticSortingPlugin`, which moves DOM nodes Vue renders (see column drag), so only the keyboard plugin is kept. The drop result, the keyboard keys, the drag-out removal and the announcements are the same.
+- **Drag-out and the header insert position read dnd-kit 0.5's drag shape** (`operation.shape.current.center`, `boundingRectangle`) where React reads `active.rect.current.translated`.
+

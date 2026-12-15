@@ -56,13 +56,14 @@ import { isSystemColumn } from './core/columns';
 import { useFillHandle } from './features/fill/useFillHandle';
 import Pager from './features/pagination/Pager.vue';
 import GroupPanel, { GROUP_PANEL_ID } from './features/grouping/GroupPanel.vue';
+import { groupInsertIndex } from './features/grouping/groupInsertIndex';
 import FooterTotals from './features/grouping/FooterTotals.vue';
 import PinnedRows from './features/pinnedRows/PinnedRows.vue';
 import { provideGridUi, type DataGridComponentProps, type GridUiContextValue } from './components/GridContext';
 import type { ColumnLayout } from './components/layout';
 import Header from './components/Header/Header.vue';
 import VirtualBody, { LOADING_MORE_ROWS } from './components/Body/VirtualBody.vue';
-import ColumnDndContext from './features/dnd/HeaderDndContext.vue';
+import ColumnDndContext, { type DropRect } from './features/dnd/HeaderDndContext.vue';
 import FilterChips from './features/filter/FilterChips.vue';
 import { createSelectionColumn } from './features/selection/SelectionColumn';
 import { useRowDrag } from './features/rowDrag/useRowDrag';
@@ -235,12 +236,19 @@ const searchRef = ref<HTMLInputElement | null>(null);
 const portal = shallowRef<HTMLElement | null>(null);
 
 /** A header dropped on another header moves it there (the move rules refuse other parents). */
-const onHeaderDrop = (activeId: string, overId: string) => {
+/** Header drop: onto the group panel groups by the column where it lands among the chips, otherwise reorders. */
+const onHeaderDrop = (activeId: string, overId: string, dropRect?: DropRect | null) => {
   if (overId === GROUP_PANEL_ID) {
     const grouping = grid.config.grouping ?? [];
     const isLeaf = (grid.columnIndex.get(activeId)?.children.length ?? 0) === 0;
     if (!isLeaf || grouping.includes(activeId)) return false;
-    grid.actions.setGrouping([...grouping, activeId]);
+    // This grid's panel comes before any nested grid's in the DOM; its chips are its direct children.
+    const panel = rootRef.value?.querySelector('[data-dg-group-panel]');
+    const chips = Array.from(panel?.querySelectorAll(':scope > [data-dg-group-chip]') ?? [], (c) => c.getBoundingClientRect());
+    const at = dropRect
+      ? groupInsertIndex(chips, { x: dropRect.left + dropRect.width / 2, y: dropRect.top + dropRect.height / 2 }, isRtl.value)
+      : grouping.length;
+    grid.actions.setGrouping([...grouping.slice(0, at), activeId, ...grouping.slice(at)]);
     return true;
   }
   return grid.actions.moveColumn(activeId, overId);

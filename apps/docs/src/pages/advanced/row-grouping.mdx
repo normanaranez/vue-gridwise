@@ -4,7 +4,7 @@ Group rows by one or more columns, and show totals, averages, minimums and maxim
 
 Turn it on with `showGroupPanel`. Users can then group in three ways:
 
-- drag a column header into the bar above the grid,
+- drag a column header into the bar above the grid (it lands where you drop it among the groups already there),
 - choose **Group by this column** in a header menu,
 - use the **Row groups** section in the sidebar's Columns tab (also the place to reorder or remove groups from the keyboard).
 
@@ -28,7 +28,15 @@ Turn it on with `showGroupPanel`. Users can then group in three ways:
 - Blank values (`null`, `undefined` and `''`) share one group, labelled **(Blank)** (the `groupBlank` locale string).
 - A hidden column can still be grouped by.
 
-## Group panel size
+## The group panel
+
+Each grouped column is a chip in the bar, in grouping order. Like AG Grid's row group panel:
+
+- **Reorder** by dragging a chip onto another, or from the keyboard: Tab to a chip, press <Kbd>Space</Kbd> to pick it up, the arrow keys to move it, and <Kbd>Space</Kbd> or <Kbd>Enter</Kbd> to drop it (<Kbd>Escape</Kbd> cancels).
+- **Remove** a group with its × button, or by dragging its chip out of the bar and letting go.
+- Screen readers announce each step; the text comes from the `groupChip…` locale strings.
+
+Reordering changes `config.grouping`, so it's undoable and saved with views like any other grouping change.
 
 The bar starts with a group icon and a hint until something is grouped. `groupPanelSize` (`'small'`, `'medium'` or `'large'`, default `'small'`) scales its chips, text and buttons, and `groupPanelHeight` sets its minimum height in pixels (default `40`). The bar still grows when the chips wrap onto a second line.
 

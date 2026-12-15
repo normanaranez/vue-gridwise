@@ -191,6 +191,17 @@ export interface GridLocale {
   moveGroupUp: string;
   moveGroupDown: string;
   groupByColumn: (label: string) => string;
+  /** Screen readers call a group panel chip this instead of "button" (`aria-roledescription`). */
+  groupChipRoleDescription: string;
+  /** Read when a group panel chip gets focus: how to move it with the keyboard. */
+  groupChipInstructions: string;
+  groupChipPickedUp: (label: string) => string;
+  groupChipMoved: (label: string, position: number, total: number) => string;
+  /** Read while a dragged chip is outside the group panel, where letting go removes the group. */
+  groupChipOutside: (label: string) => string;
+  groupChipDropped: (label: string, position: number, total: number) => string;
+  groupChipRemoved: (label: string) => string;
+  groupChipCancelled: (label: string) => string;
 }
 
 export const en: GridLocale = {
@@ -390,4 +401,13 @@ export const en: GridLocale = {
   moveGroupUp: 'Move group up',
   moveGroupDown: 'Move group down',
   groupByColumn: (label) => `Group by ${label}`,
+  groupChipRoleDescription: 'row group',
+  groupChipInstructions:
+    'To move a row group, press Space. Use the arrow keys to move it, then press Space or Enter to drop it, or Escape to cancel.',
+  groupChipPickedUp: (label) => `Picked up row group ${label}.`,
+  groupChipMoved: (label, position, total) => `Row group ${label} moved to position ${position} of ${total}.`,
+  groupChipOutside: (label) => `Release to remove row group ${label}.`,
+  groupChipDropped: (label, position, total) => `Row group ${label} dropped at position ${position} of ${total}.`,
+  groupChipRemoved: (label) => `Removed row group ${label}.`,
+  groupChipCancelled: (label) => `Moving row group ${label} was cancelled.`,
 };
