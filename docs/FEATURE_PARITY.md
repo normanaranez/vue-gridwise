@@ -1,6 +1,6 @@
 # vue-gridwise — Feature Parity Inventory
 
-Source of truth: `react-gridwise/packages/datagrid` (`@gridwise/react` **1.3.1**), read in full on 2026-12-14; updated to **3.0.0** (commit `2b78929`, `toolbarControls` and sidebar tabs) and **4.0.0** (commit `ca59f50`, AG Grid-style sidebar panels, `SidebarTabs.test` twins) and **4.1.0** (commit `a54d184`, `groupPanelSize` and `groupPanelHeight`) and **4.2.0** (commit `c87a63e`, group panel chip dragging) on 2026-12-15, and **4.3.0** (commit `6ea3001`, centred ungrouped headers and the tidier views panel) and **4.3.1** (commit `dfce02c`, popovers focus on open, which Vue already did) and **4.4.0** (commit `cbc6253`, column colours and the row highlight fix) on 2026-12-16.
+Source of truth: `react-gridwise/packages/datagrid` (`@gridwise/react` **1.3.1**), read in full on 2026-12-14; updated to **3.0.0** (commit `2b78929`, `toolbarControls` and sidebar tabs) and **4.0.0** (commit `ca59f50`, AG Grid-style sidebar panels, `SidebarTabs.test` twins) and **4.1.0** (commit `a54d184`, `groupPanelSize` and `groupPanelHeight`) and **4.2.0** (commit `c87a63e`, group panel chip dragging) on 2026-12-15, and **4.3.0** (commit `6ea3001`, centred ungrouped headers and the tidier views panel) and **4.3.1** (commit `dfce02c`, popovers focus on open, which Vue already did) and **4.4.0** (commit `cbc6253`, column colours and the row highlight fix) and **4.5.0** (commit `0b99b6c`, size columns to fit) on 2026-12-16.
 Status legend: `☐ todo` · `◐ in progress` · `☑ done + tested` · `⚠ needs decision` (see §0).
 
 **Scope at a glance**
@@ -130,6 +130,7 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `overscan` | `number` |  | 8 | Rows rendered above and below the visible area, for smoother scrolling. | prop (same name) | ☑ done (PropCoverage) |
 | `columnOverscan` | `number` |  | 2 | Columns rendered beyond each side of the visible area. | prop (same name) | ☑ done (PropCoverage) |
 | `height` | `number \| string` |  | 480 | Grid height: a number in pixels or any CSS length (e.g. `'100%'`). | prop (same name) | ☑ done (component tests) |
+| `fitColumns` | `boolean` |  |  | Sizes the columns to fill the grid's width on first render and when the width or visible columns change; within `minSize`/`maxSize`, no undo steps. React 4.5. | prop (same name, default `false`) | ☑ done (twin `FitColumns`, `e2e/fit-columns`) |
 | `defaultColumn` | `Partial<GridColumnDef<TData>>` |  |  | Options applied to every column; each column's own definition overrides them. | prop (same name) | ☑ done (PropCoverage) |
 | `selectionMode` | `SelectionMode` |  | 'none' | Row selection: none, one row, or many rows. | prop (same name) | ☑ done (Vue-only `Selection.test.ts`) |
 | `checkboxSelection` | `boolean` |  |  | Adds a checkbox column for selecting rows. When set to `true`, clicking a row no longer selects it. Left unset, the checkbox column shows when `selectionMode` is `'multiple'` and clicking a row still selects it. | prop (same name) | ☑ done (`SelectionColumn.ts`) |
@@ -196,26 +197,27 @@ React: `forwardRef` + `useImperativeHandle`. Vue: `defineExpose` with the same n
 
 | Method | Signature | Description | Vue | Status |
 | --- | --- | --- | --- | --- |
-| `getConfig` | `() => GridConfig` | Returns the current layout. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 25", feature twins) |
-| `setConfig` | `(config: Partial<GridConfig>) => void` | Applies the given layout fields; the others stay as they are. Can be undone. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 25", feature twins) |
-| `resetConfig` | `() => void` | Restores the starting layout (`initialConfig` and the column definitions). The sidebar stays open or closed. Can be undone. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 25", feature twins) |
-| `exportConfig` | `() => string` | Returns the current layout as a JSON string, e.g. to download or share. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 25", feature twins) |
-| `importConfig` | `(json: string) => void` | Applies a layout from `exportConfig` JSON. Invalid JSON is ignored. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 25", feature twins) |
+| `getConfig` | `() => GridConfig` | Returns the current layout. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 26", feature twins) |
+| `setConfig` | `(config: Partial<GridConfig>) => void` | Applies the given layout fields; the others stay as they are. Can be undone. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 26", feature twins) |
+| `resetConfig` | `() => void` | Restores the starting layout (`initialConfig` and the column definitions). The sidebar stays open or closed. Can be undone. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 26", feature twins) |
+| `exportConfig` | `() => string` | Returns the current layout as a JSON string, e.g. to download or share. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 26", feature twins) |
+| `importConfig` | `(json: string) => void` | Applies a layout from `exportConfig` JSON. Invalid JSON is ignored. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 26", feature twins) |
 | `undo` | `() => void` | Undoes the latest edit or layout change. | exposed, same | ☑ done (round trip in `ConfigModel.test.ts`; e2e) |
 | `redo` | `() => void` | Redoes the latest undone step. | exposed, same | ☑ done (round trip in `ConfigModel.test.ts`) |
-| `canUndo` | `() => boolean` | Whether `undo` has a step to undo, as of the last render (call it after React has re-rendered). | exposed; "as of last render" becomes "as of the last flush". Note in DECISIONS | ☑ done (Phase 4.17; `VueSurface` "exposes all 25", feature twins) |
-| `canRedo` | `() => boolean` | Whether `redo` has a step to redo, as of the last render. | exposed; "as of last render" becomes "as of the last flush". Note in DECISIONS | ☑ done (Phase 4.17; `VueSurface` "exposes all 25", feature twins) |
+| `canUndo` | `() => boolean` | Whether `undo` has a step to undo, as of the last render (call it after React has re-rendered). | exposed; "as of last render" becomes "as of the last flush". Note in DECISIONS | ☑ done (Phase 4.17; `VueSurface` "exposes all 26", feature twins) |
+| `canRedo` | `() => boolean` | Whether `redo` has a step to redo, as of the last render. | exposed; "as of last render" becomes "as of the last flush". Note in DECISIONS | ☑ done (Phase 4.17; `VueSurface` "exposes all 26", feature twins) |
 | `getSelectedRows` | `() => TData[]` | Returns the selected rows' data. With server data, only the loaded rows. | exposed, same | ☑ done |
-| `getSelectionState` | `() => SelectionState` | Returns the selection by row id; `mode: 'all'` means every row except `excludedIds`. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 25", feature twins) |
+| `getSelectionState` | `() => SelectionState` | Returns the selection by row id; `mode: 'all'` means every row except `excludedIds`. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 26", feature twins) |
 | `clearSelection` | `() => void` | Deselects every row. | exposed, same | ☑ done |
 | `selectAll` | `(options?: { acrossPages?: boolean }) => void` | Selects every row. `acrossPages` (server data) selects rows that aren't loaded yet too. | exposed, same | ☑ done (twin `selectAll takes an options object`) |
 | `exportData` | `(options: ExportOptions) => Promise<void>` | Downloads a CSV or Excel file. Resolves when the file is written. | exposed, same | ☑ done (Phase 4.6) |
-| `copySelection` | `() => Promise<string>` | Copies the selected cell range, or else the selected rows, or else the focused cell, as tab-separated text. Resolves with the copied text (empty when there was nothing to copy). | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 25", feature twins) |
-| `autosizeColumns` | `(columnIds?: string[]) => void` | Fits columns to their content. Default: every resizable column. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 25", feature twins) |
+| `copySelection` | `() => Promise<string>` | Copies the selected cell range, or else the selected rows, or else the focused cell, as tab-separated text. Resolves with the copied text (empty when there was nothing to copy). | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 26", feature twins) |
+| `autosizeColumns` | `(columnIds?: string[]) => void` | Fits columns to their content. Default: every resizable column. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 26", feature twins) |
+| `sizeColumnsToFit` | `() => void` | Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step). React 4.5. | exposed, same | ☑ done (twin `FitColumns`, `VueSurface` "exposes all 26") |
 | `setPagination` | `(next: Partial<PaginationState>) => void` | Pagination: goes to a page and/or changes the page size. | exposed, same | ☑ done (Phase 4.14; `Pagination` twins) |
-| `scrollToRow` | `(index: number) => void` | Scrolls so the row at this display index is at the top. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 25", feature twins) |
-| `refresh` | `() => void` | Server data: reloads the rows from the first page. Does nothing for client data. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 25", feature twins) |
-| `focus` | `() => void` | Moves keyboard focus to the grid. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 25", feature twins) |
+| `scrollToRow` | `(index: number) => void` | Scrolls so the row at this display index is at the top. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 26", feature twins) |
+| `refresh` | `() => void` | Server data: reloads the rows from the first page. Does nothing for client data. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 26", feature twins) |
+| `focus` | `() => void` | Moves keyboard focus to the grid. | exposed, same | ☑ done (Phase 4.17; `VueSurface` "exposes all 26", feature twins) |
 | `expandAll` | `() => void` | Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only). | exposed, same | ☑ done (grouping twins) |
 | `collapseAll` | `() => void` | Closes every row group, tree parent, or detail panel. | exposed, same | ☑ done (grouping twins) |
 | `setDetailExpanded` | `(rowId: string, expanded: boolean) => void` | Master-detail: opens or closes a row's detail panel. Respects `hasDetail` and `detailExpandMode`. | exposed, same | ☑ done (Phase 4.11; `MasterDetail` twins) |
@@ -250,6 +252,7 @@ React: `forwardRef` + `useImperativeHandle`. Vue: `defineExpose` with the same n
 | `aggregation` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` |  | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | ☑ done (grouping twins) |
 | `headerBgColor` | `string` |  | Background of the column's header cell: any CSS colour (React 4.4). | same | ☑ done (twin `ColumnColors`) |
 | `cellBgColor` | `string \| BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Background of the column's data cells: one colour, or a function of the value and source row; not group rows or footer totals; hover, selection and ranges show over it (React 4.4). | same | ☑ done (twin `ColumnColors`, `e2e/column-colors`) |
+| `fit` | `boolean` |  | Set to `false` to keep the column at its own width when columns are sized to fit (`fitColumns`). @default true. React 4.5. | same | ☑ done (twin `FitColumns`) |
 
 ### `CellEditorProps` (custom editor contract)
 

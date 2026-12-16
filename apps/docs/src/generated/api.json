@@ -217,6 +217,13 @@
         "type": "string | BivariantFn<[value: unknown, row: unknown], string | null | undefined>",
         "optional": true,
         "description": "Background of the column's cells: one CSS colour, or a function that gets the value and the app's source row\nand returns a colour (null or undefined for none). Applies to data rows, not group rows or footer totals. Row\nhover, selected rows and selected ranges still show over it."
+      },
+      {
+        "name": "fit",
+        "type": "boolean",
+        "optional": true,
+        "description": "Set to `false` to keep the column at its own width when columns are sized to fit the grid (`fitColumns`).",
+        "defaultValue": "true"
       }
     ]
   },
@@ -1251,6 +1258,12 @@
         "defaultValue": "480"
       },
       {
+        "name": "fitColumns",
+        "type": "boolean",
+        "optional": true,
+        "description": "Sizes the columns to fill the grid's width: on first render, and again whenever the grid's width changes or a\ncolumn is shown or hidden. Columns keep their proportions and never pass their `minSize`/`maxSize`; built-in\ncolumns, unresizable ones and those with `meta.fit: false` keep their widths. A width the user drags stays until\nthe next fit. Fitting adds no undo steps."
+      },
+      {
         "name": "defaultColumn",
         "type": "Partial<GridColumnDef<TData>>",
         "optional": true,
@@ -1935,6 +1948,12 @@
         "type": "(columnIds?: string[]) => void",
         "optional": false,
         "description": "Fits columns to their content. Default: every resizable column."
+      },
+      {
+        "name": "sizeColumnsToFit",
+        "type": "() => void",
+        "optional": false,
+        "description": "Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step)."
       },
       {
         "name": "setPagination",
@@ -2925,6 +2944,12 @@
       },
       {
         "name": "autosizeAll",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "sizeColumnsToFit",
         "type": "string",
         "optional": false,
         "description": ""
