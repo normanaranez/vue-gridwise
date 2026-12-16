@@ -6,8 +6,8 @@ import { fetchAllPeople, fetchPeople, getFilterOptions } from './mockApi';
 
 const storage = localStorageAdapter('docs');
 
-// Everything on: 100k rows from a paged "server", grouped headers, pinning,
-// floating filters, checkbox selection, cell ranges, sidebar and persistence.
+// Server data: 100k rows from a paged "server" with infinite scroll. Sorting, filtering,
+// set-filter options and "export all" go to the server; the grid loads pages as you scroll.
 </script>
 
 <template>
@@ -24,7 +24,7 @@ const storage = localStorageAdapter('docs');
     cell-selection
     floating-filters
     :storage="storage"
-    storage-key="kitchen-sink"
+    storage-key="kitchen-sink-server"
     :initial-config="{ columnPinning: { left: ['name'], right: [] } }"
   />
 </template>
