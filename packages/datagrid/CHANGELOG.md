@@ -1,5 +1,11 @@
 # @gridwise/vue
 
+## 2.5.0
+
+### Minor Changes
+
+- [#21](https://github.com/normanaranez/vue-gridwise/pull/21) [`a82665e`](https://github.com/normanaranez/vue-gridwise/commit/a82665e35df9950bb732196d7ea42a7f8eaeba45) Thanks [@normanaranez](https://github.com/normanaranez)! - Size columns to fit the grid's width. Turn on `fitColumns` to fit on first render and again whenever the grid's width changes or a column is shown or hidden, or fit once with the header menu's new "Size columns to fit" item or `ref.sizeColumnsToFit()`. Columns keep their proportions and never pass their `minSize`/`maxSize`; `meta.fit: false` keeps a column at its own width.
+
 ## 2.4.0
 
 ### Minor Changes
