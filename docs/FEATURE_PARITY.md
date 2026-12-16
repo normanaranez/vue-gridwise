@@ -1,6 +1,6 @@
 # vue-gridwise — Feature Parity Inventory
 
-Source of truth: `react-gridwise/packages/datagrid` (`@gridwise/react` **1.3.1**), read in full on 2026-12-14; updated to **3.0.0** (commit `2b78929`, `toolbarControls` and sidebar tabs) and **4.0.0** (commit `ca59f50`, AG Grid-style sidebar panels, `SidebarTabs.test` twins) and **4.1.0** (commit `a54d184`, `groupPanelSize` and `groupPanelHeight`) and **4.2.0** (commit `c87a63e`, group panel chip dragging) on 2026-12-15, and **4.3.0** (commit `6ea3001`, centred ungrouped headers and the tidier views panel) on 2026-12-16.
+Source of truth: `react-gridwise/packages/datagrid` (`@gridwise/react` **1.3.1**), read in full on 2026-12-14; updated to **3.0.0** (commit `2b78929`, `toolbarControls` and sidebar tabs) and **4.0.0** (commit `ca59f50`, AG Grid-style sidebar panels, `SidebarTabs.test` twins) and **4.1.0** (commit `a54d184`, `groupPanelSize` and `groupPanelHeight`) and **4.2.0** (commit `c87a63e`, group panel chip dragging) on 2026-12-15, and **4.3.0** (commit `6ea3001`, centred ungrouped headers and the tidier views panel) and **4.3.1** (commit `dfce02c`, popovers focus on open, which Vue already did) on 2026-12-16.
 Status legend: `☐ todo` · `◐ in progress` · `☑ done + tested` · `⚠ needs decision` (see §0).
 
 **Scope at a glance**

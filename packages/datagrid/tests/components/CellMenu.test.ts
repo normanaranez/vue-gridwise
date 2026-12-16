@@ -55,8 +55,8 @@ describe('cell context menu', () => {
     }
   });
 
-  // Vue-only: a key pressed straight after the right-click (before the next frame) must reach the menu, or Escape
-  // lands on the cell and the menu stays open (the cell-menu e2e).
+  // A key pressed straight after the right-click (before the next frame) must reach the menu, or Escape
+  // lands on the cell and the menu stays open (the cell-menu e2e). React's twin arrived in 4.3.1.
   it('the menu takes focus as soon as it opens, so an immediate Escape closes it', async () => {
     const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 0);
     renderGrid();
