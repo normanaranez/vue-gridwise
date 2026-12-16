@@ -113,7 +113,7 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **The export menu and the views panel came in with the toolbar**, not with their own slices (Export, Persistence): the toolbar and sidebar render them, and a toolbar without them would be a stub. Their own twins and examples still land with those slices.
 - **`toolbar`'s `defaultToolbar` is a component in the slot and a VNode in the render-function prop.** A slot renders `<component :is="defaultToolbar" />`; the prop keeps React's shape (`(defaultToolbar: VNode) => VNodeChild`), as the parity row says.
 - **The sidebar tree's recursive pieces (`TreeItem`, `TreeLevel`) are `defineComponent`s with written-out types.** TypeScript can't infer a pair of components that render each other.
-- **Popovers take focus on mount and again in the next frame.** React focuses only in a frame; Vue mounts the popover a tick after the event, so a key pressed in between (Escape straight after a right-click) reached the cell and the menu stayed open. The frame still wins over the grid's own rAF cell focus. Pinned by a Vue-only test in `CellMenu.test.ts`.
+- **Popovers take focus on mount and again in the next frame.** React focuses only in a frame; Vue mounts the popover a tick after the event, so a key pressed in between (Escape straight after a right-click) reached the cell and the menu stayed open. The frame still wins over the grid's own rAF cell focus. React had the same bug (its `cell-menu` e2e was flaky) and adopted this in 4.3.1, so it is no longer a difference; both repos pin it with the same `CellMenu` test.
 - **The group-row cell-menu twin waits for row grouping** (slice 9): it needs the group panel.
 
 ## Phase 4.6: export (2026-12-14)
