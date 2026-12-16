@@ -1,5 +1,15 @@
 # @gridwise/vue
 
+## 2.4.0
+
+### Minor Changes
+
+- [#19](https://github.com/normanaranez/vue-gridwise/pull/19) [`792aebe`](https://github.com/normanaranez/vue-gridwise/commit/792aebe8d4085f0b224bf21cb272562f56820b21) Thanks [@normanaranez](https://github.com/normanaranez)! - Columns can set background colours: `meta.headerBgColor` for the header, and `meta.cellBgColor` for the cells, either one colour or a function of the value and row (for colour scales or flagging values). Row hover, selection and ranges still show over coloured cells. See the new Column Colors page.
+
+### Patch Changes
+
+- [#19](https://github.com/normanaranez/vue-gridwise/pull/19) [`792aebe`](https://github.com/normanaranez/vue-gridwise/commit/792aebe8d4085f0b224bf21cb272562f56820b21) Thanks [@normanaranez](https://github.com/normanaranez)! - Hovered and selected rows are highlighted again: the highlight was painted behind the cells, so it never showed.
+
 ## 2.3.0
 
 ### Minor Changes
