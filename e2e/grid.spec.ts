@@ -204,3 +204,15 @@ test('undo restores the previous layout', async ({ page }) => {
   await page.keyboard.press('ControlOrMeta+Z');
   await expect(header(grid, 'email')).toHaveAttribute('aria-sort', 'none');
 });
+
+test('a column outside any header group spans both header rows with its label centred', async ({ page }) => {
+  const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
+  const rows = grid.locator('[role="rowgroup"][data-dg-sticky="top"] > [role="row"]');
+  const top = (await rows.nth(0).boundingBox())!;
+  const bottom = (await rows.nth(1).boundingBox())!;
+  const cell = (await header(grid, 'email').boundingBox())!;
+  expect(cell.y).toBeCloseTo(top.y, 0);
+  expect(cell.y + cell.height).toBeCloseTo(bottom.y + bottom.height, 0);
+  const label = (await header(grid, 'email').getByText('Email', { exact: true }).boundingBox())!;
+  expect(Math.abs(label.y + label.height / 2 - (top.y + (bottom.y + bottom.height - top.y) / 2))).toBeLessThan(2);
+});

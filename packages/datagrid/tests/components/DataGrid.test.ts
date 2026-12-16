@@ -20,6 +20,18 @@ describe('DataGrid', () => {
     expect(screen.getByRole('columnheader', { name: /Details/ })).toBeInTheDocument();
     expect(screen.getAllByRole('row').filter((r) => r.getAttribute('aria-rowindex') === '1')).toHaveLength(1);
   });
+
+  it('a column outside any header group spans every header row, so its label is centred', () => {
+    grid({ columns: groupedColumns, data: makePeople(5) });
+    const rowHeight = parseFloat(screen.getAllByRole('row')[0]!.style.height);
+    const joined = screen.getByRole('columnheader', { name: /^Joined/ });
+    expect(joined.style.height).toBe(`${rowHeight * 2}px`);
+    expect(joined.style.marginTop).toBe(`${-rowHeight}px`);
+    // A grouped column keeps its own row.
+    const age = screen.getByRole('columnheader', { name: /^Age/ });
+    expect(age.style.height).toBe('');
+    expect(age.style.marginTop).toBe('');
+  });
 });
 
 // Vue-only: the root element.

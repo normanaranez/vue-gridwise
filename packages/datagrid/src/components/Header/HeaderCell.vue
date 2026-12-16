@@ -40,6 +40,10 @@ const props = defineProps<{
 }>();
 
 const ui = useGridUi();
+// Spanning rows: grow upwards over the placeholders above (painted on top of them, as `relative` comes later).
+const span = computed(() =>
+  props.rowSpan > 1 ? { height: `${ui.headerHeight * props.rowSpan}px`, marginTop: `${-ui.headerHeight * (props.rowSpan - 1)}px` } : {},
+);
 const column = computed(() => props.header.column);
 const id = computed(() => column.value.id);
 const isGroup = computed(() => props.header.subHeaders.length > 0 || column.value.columns.length > 0);
@@ -116,7 +120,7 @@ const autosizeLeaves = () => ui.autosize(props.header.getLeafHeaders().map((h) =
     :data-col-id="id"
     :data-header-group="isGroup || undefined"
     :class="`dg-cell group/header relative flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header text-dg-header-text select-none ${canSort ? 'cursor-pointer' : ''} ${over ? 'bg-dg-hover' : ''} ${ui.classNames.headerCell ?? ''}`"
-    :style="{ width: `${header.getSize()}px`, opacity: isDragging ? 0.5 : 1, fontWeight: 'var(--dg-header-font-weight)' }"
+    :style="{ ...span, width: `${header.getSize()}px`, opacity: isDragging ? 0.5 : 1, fontWeight: 'var(--dg-header-font-weight)' }"
     @click="onClick"
     @keydown="onKeyDown"
     @contextmenu="onContextMenu"
