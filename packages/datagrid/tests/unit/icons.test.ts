@@ -3,7 +3,7 @@ import { h } from 'vue';
 import * as icons from '../../src/components/Icons';
 
 test('every icon is an aria-hidden 14px svg with React\'s stroke attributes', () => {
-  expect(Object.keys(icons)).toHaveLength(20);
+  expect(Object.keys(icons)).toHaveLength(25);
   for (const Icon of Object.values(icons)) {
     const svg = mount(() => h(Icon)).find('svg');
     expect(svg.attributes()).toMatchObject({

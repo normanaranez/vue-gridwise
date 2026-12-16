@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import Example from '../Example.vue';
 import Bento from '../landing/Bento.vue';
 import CodeToResult from '../landing/CodeToResult.vue';
 import Community from '../landing/Community.vue';
@@ -9,6 +8,7 @@ import LazyMount from '../landing/LazyMount.vue';
 import PerfShowcase from '../landing/PerfShowcase.vue';
 import Reveal from '../landing/Reveal.vue';
 import Sponsors from '../landing/Sponsors.vue';
+import FeatureTour from './FeatureTour.vue';
 import StyledShowcase from './StyledShowcase.vue';
 import './overview.css';
 
@@ -106,12 +106,12 @@ const FEATURES: { title: string; items: { to: string; name: string; text: string
         <Reveal class="max-w-2xl">
           <h2 id="everything" class="ov-h2">Everything switched on</h2>
           <p class="ov-lead mt-4">
-            One grid with grouped columns, infinite scroll, filters, selection, cell ranges, the sidebar and saved views. Open the code to
-            see the props.
+            Try every feature here, without opening the docs. The first grid groups rows, edits cells, fills ranges and saves views; the
+            other tabs show tree data with row drag, master-detail and 100,000 rows from a server. Open the code to see the props.
           </p>
         </Reveal>
-        <LazyMount :height="560" label="kitchen sink example">
-          <Example name="KitchenSink" title="Everything on" />
+        <LazyMount :height="680" label="feature tour">
+          <FeatureTour />
         </LazyMount>
       </div>
     </section>

@@ -61,6 +61,8 @@ const win = computed(() => windowHeaders(props.center?.headers ?? [], ui.layout.
 const startCells = computed(() => regionCells(props.start?.headers ?? []));
 const centerCells = computed(() => regionCells(win.value.headers));
 const endCells = computed(() => regionCells(props.end?.headers ?? []));
+// A leaf column shallower than this row has empty placeholders above it: span them, so its label is centred.
+const rowSpan = (h: GridHeader<RowData>) => (h.subHeaders.length ? 1 : props.level - h.column.depth + 1);
 const colIndex = (h: GridHeader<RowData>) => ui.layout.ariaColIndex.get(h.getLeafHeaders()[0]?.column.id ?? h.column.id);
 </script>
 
@@ -69,20 +71,20 @@ const colIndex = (h: GridHeader<RowData>) => ui.layout.ariaColIndex.get(h.getLea
     <div v-if="ui.layout.start.length" class="dg-pinned-start sticky start-0 z-20 flex bg-dg-header" :style="{ width: `${ui.layout.startWidth}px` }">
       <template v-for="c in startCells" :key="c.header.id">
         <PlaceholderHeaderCell v-if="c.header.isPlaceholder" :width="c.header.getSize()" />
-        <HeaderCell v-else :header="c.header" :row-span="1" :col-index="colIndex(c.header)" :drag-disabled="!ui.grid.actions.canMoveColumn(c.header.column.id)" :parent-id="c.parentId" />
+        <HeaderCell v-else :header="c.header" :row-span="rowSpan(c.header)" :col-index="colIndex(c.header)" :drag-disabled="!ui.grid.actions.canMoveColumn(c.header.column.id)" :parent-id="c.parentId" />
       </template>
     </div>
     <div class="flex" :style="{ width: `${ui.layout.centerWidth}px` }">
       <div aria-hidden="true" class="shrink-0" :style="{ width: `${win.offset}px` }" />
       <template v-for="c in centerCells" :key="c.header.id">
         <PlaceholderHeaderCell v-if="c.header.isPlaceholder" :width="c.header.getSize()" />
-        <HeaderCell v-else :header="c.header" :row-span="1" :col-index="colIndex(c.header)" :drag-disabled="!ui.grid.actions.canMoveColumn(c.header.column.id)" :parent-id="c.parentId" />
+        <HeaderCell v-else :header="c.header" :row-span="rowSpan(c.header)" :col-index="colIndex(c.header)" :drag-disabled="!ui.grid.actions.canMoveColumn(c.header.column.id)" :parent-id="c.parentId" />
       </template>
     </div>
     <div v-if="ui.layout.end.length" class="dg-pinned-end sticky end-0 z-20 flex bg-dg-header" :style="{ width: `${ui.layout.endWidth}px` }">
       <template v-for="c in endCells" :key="c.header.id">
         <PlaceholderHeaderCell v-if="c.header.isPlaceholder" :width="c.header.getSize()" />
-        <HeaderCell v-else :header="c.header" :row-span="1" :col-index="colIndex(c.header)" :drag-disabled="!ui.grid.actions.canMoveColumn(c.header.column.id)" :parent-id="c.parentId" />
+        <HeaderCell v-else :header="c.header" :row-span="rowSpan(c.header)" :col-index="colIndex(c.header)" :drag-disabled="!ui.grid.actions.canMoveColumn(c.header.column.id)" :parent-id="c.parentId" />
       </template>
     </div>
     <slot />
