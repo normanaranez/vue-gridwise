@@ -218,3 +218,15 @@ export function distributeResize(
   children.forEach((c, i) => (out[c.id] = floored[i] ?? c.size));
   return out;
 }
+
+/**
+ * Widths that make `columns` fill `available` pixels, in proportion to their current widths and never outside each
+ * column's min/max (so they can fall short or overflow when the limits leave no other choice).
+ */
+export function fitWidths(
+  columns: ReadonlyArray<{ id: string; size: number; minSize?: number; maxSize?: number }>,
+  available: number,
+): Record<string, number> {
+  const total = columns.reduce((s, c) => s + c.size, 0);
+  return distributeResize(columns, available - total);
+}

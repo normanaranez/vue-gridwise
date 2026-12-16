@@ -53,6 +53,7 @@ import type {
 } from './types';
 import { useDataGrid, type UseDataGridOptions } from './core/useDataGrid';
 import { isSystemColumn } from './core/columns';
+import { fitWidths } from './core/columnTree';
 import { useFillHandle } from './features/fill/useFillHandle';
 import Pager from './features/pagination/Pager.vue';
 import GroupPanel, { GROUP_PANEL_ID } from './features/grouping/GroupPanel.vue';
@@ -104,6 +105,7 @@ const props = withDefaults(defineProps<DataGridComponentProps<TData>>(), {
   columnOverscan: 2,
   loadMoreThreshold: 10,
   floatingFilters: false,
+  fitColumns: false,
   showToolbar: true,
   copyHeaders: false,
   height: 480,
@@ -770,6 +772,53 @@ const autosize = (columnIds?: string[]) => {
   if (Object.keys(sizes).length) grid.actions.setColumnSizes(sizes);
 };
 
+/* ---------------------------- size to fit ----------------------------- */
+
+// `record` adds an undo step (menu, ref); automatic fits (`fitColumns`) don't.
+const fitToWidth = (record: boolean) => {
+  const width = scrollRef.value?.clientWidth;
+  if (!width) return;
+  let available = width;
+  const fit: { id: string; size: number; minSize?: number; maxSize?: number }[] = [];
+  for (const col of table.getVisibleLeafColumns()) {
+    const meta = col.columnDef.meta;
+    if (isSystemColumn(col.id) || meta?.fit === false || meta?.resizable === false) available -= col.getSize();
+    else fit.push({ id: col.id, size: col.getSize(), minSize: col.columnDef.minSize, maxSize: col.columnDef.maxSize });
+  }
+  const changed: Record<string, number> = {};
+  for (const [id, size] of Object.entries(fitWidths(fit, available))) {
+    if (size !== table.getColumn(id)?.getSize()) changed[id] = size;
+  }
+  const columnIds = Object.keys(changed);
+  if (!columnIds.length) return;
+  if (record) grid.actions.setColumnSizes(changed);
+  else grid.configApi.update((c) => ({ ...c, columnSizing: { ...c.columnSizing, ...changed } }), { type: 'resize', columnIds }, { history: false });
+};
+const sizeColumnsToFit = () => fitToWidth(true);
+
+// Fit once the stored layout is read, then again when the grid's width or the visible columns change.
+watch(
+  () =>
+    [
+      scrollRef.value,
+      props.fitColumns && grid.configApi.hydrated,
+      table.getVisibleLeafColumns().map((c) => c.id).join('\u0000'),
+    ] as const,
+  ([el, on], _old, onCleanup) => {
+    if (!el || !on) return;
+    fitToWidth(false);
+    let last = el.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth === last) return;
+      last = el.clientWidth;
+      fitToWidth(false);
+    });
+    observer.observe(el);
+    onCleanup(() => observer.disconnect());
+  },
+  { immediate: true, flush: 'post' },
+);
+
 /* -------------------------------- hotkeys ------------------------------ */
 
 const shortcutsOpen = ref(false);
@@ -924,6 +973,7 @@ const api: DataGridRef<TData> = {
   exportData,
   copySelection: () => copySelection(),
   autosizeColumns: autosize,
+  sizeColumnsToFit,
   setPagination: (next) => grid.pagination?.setPagination(next),
   scrollToRow: (index) => rowVirtualizer.value.scrollToIndex(index, { align: 'start' }),
   refresh: () => grid.data.refresh(),
@@ -1018,6 +1068,7 @@ const ctx: GridUiContextValue<TData> = {
   },
   setFilterOpenFor: (id) => (filterOpenFor.value = id),
   autosize,
+  sizeColumnsToFit,
   focusCell,
   get rowDrag() {
     return rowDrag as never;

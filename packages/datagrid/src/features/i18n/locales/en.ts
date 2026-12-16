@@ -56,6 +56,7 @@ export interface GridLocale {
   headerAlignment: string;
   autosizeColumn: string;
   autosizeAll: string;
+  sizeColumnsToFit: string;
   hideColumn: string;
   resetColumn: string;
   resetColumns: string;
@@ -257,6 +258,7 @@ export const en: GridLocale = {
   headerAlignment: 'Header alignment',
   autosizeColumn: 'Autosize this column',
   autosizeAll: 'Autosize all columns',
+  sizeColumnsToFit: 'Size columns to fit',
   hideColumn: 'Hide column',
   resetColumn: 'Reset this column',
   resetColumns: 'Reset columns',

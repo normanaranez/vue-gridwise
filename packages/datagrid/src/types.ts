@@ -155,6 +155,8 @@ export interface GridColumnMeta {
    * hover, selected rows and selected ranges still show over it.
    */
   cellBgColor?: string | BivariantFn<[value: unknown, row: unknown], string | null | undefined>;
+  /** Set to `false` to keep the column at its own width when columns are sized to fit the grid (`fitColumns`). @default true */
+  fit?: boolean;
 }
 
 /** A TanStack Table v9 column definition typed for the grid's feature set. */
@@ -722,6 +724,13 @@ export interface DataGridProps<TData extends RowData> {
   columnOverscan?: number;
   /** Grid height: a number in pixels or any CSS length (e.g. `'100%'`). @default 480 */
   height?: number | string;
+  /**
+   * Sizes the columns to fill the grid's width: on first render, and again whenever the grid's width changes or a
+   * column is shown or hidden. Columns keep their proportions and never pass their `minSize`/`maxSize`; built-in
+   * columns, unresizable ones and those with `meta.fit: false` keep their widths. A width the user drags stays until
+   * the next fit. Fitting adds no undo steps.
+   */
+  fitColumns?: boolean;
   /** Options applied to every column; each column's own definition overrides them. */
   defaultColumn?: Partial<GridColumnDef<TData>>;
 
@@ -1051,6 +1060,8 @@ export interface DataGridRef<TData extends RowData> {
   copySelection: () => Promise<string>;
   /** Fits columns to their content. Default: every resizable column. */
   autosizeColumns: (columnIds?: string[]) => void;
+  /** Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step). */
+  sizeColumnsToFit: () => void;
   /** Pagination: goes to a page and/or changes the page size. */
   setPagination: (next: Partial<PaginationState>) => void;
   /** Scrolls so the row at this display index is at the top. */

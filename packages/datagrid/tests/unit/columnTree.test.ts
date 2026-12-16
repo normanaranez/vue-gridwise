@@ -1,6 +1,7 @@
 import {
   buildColumnTree,
   distributeResize,
+  fitWidths,
   flattenTree,
   getLeafIds,
   getPinSide,
@@ -355,5 +356,41 @@ describe('distributeResize', () => {
     );
     expect(out.b).toBe(40);
     expect(sum(out)).toBe(70);
+  });
+});
+
+describe('fitWidths', () => {
+  const sum = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
+
+  it('grows columns to fill the width, in proportion to their widths', () => {
+    expect(fitWidths([{ id: 'a', size: 100 }, { id: 'b', size: 300 }], 800)).toEqual({ a: 200, b: 600 });
+  });
+
+  it('shrinks columns to the width', () => {
+    expect(fitWidths([{ id: 'a', size: 200 }, { id: 'b', size: 600 }], 400)).toEqual({ a: 100, b: 300 });
+  });
+
+  it('never passes maxSize: what a capped column cannot take goes to the others', () => {
+    const out = fitWidths([{ id: 'a', size: 100, maxSize: 150 }, { id: 'b', size: 100 }], 600);
+    expect(out).toEqual({ a: 150, b: 450 });
+  });
+
+  it('never goes under minSize, even if the columns then overflow', () => {
+    const out = fitWidths([{ id: 'a', size: 200, minSize: 180 }, { id: 'b', size: 200, minSize: 180 }], 200);
+    expect(out).toEqual({ a: 180, b: 180 });
+  });
+
+  it('leaves a gap when every column is at its maxSize', () => {
+    expect(fitWidths([{ id: 'a', size: 100, maxSize: 120 }, { id: 'b', size: 100, maxSize: 120 }], 1000)).toEqual({ a: 120, b: 120 });
+  });
+
+  it('fills the width exactly in whole pixels', () => {
+    const out = fitWidths([{ id: 'a', size: 100 }, { id: 'b', size: 100 }, { id: 'c', size: 100 }], 1000);
+    expect(sum(out)).toBe(1000);
+    expect(Object.values(out).every(Number.isInteger)).toBe(true);
+  });
+
+  it('returns an empty object for no columns', () => {
+    expect(fitWidths([], 500)).toEqual({});
   });
 });

@@ -38,7 +38,7 @@ export const nav: NavSection[] = [
       { slug: 'features/export', title: 'Export', keywords: 'csv excel xlsx download' },
       { slug: 'features/header-menu', title: 'Header Menu', keywords: 'context menu column menu' },
       { slug: 'features/drag-and-drop', title: 'Drag & Drop', keywords: 'reorder move columns dnd' },
-      { slug: 'features/resizing', title: 'Resizing', keywords: 'autosize width' },
+      { slug: 'features/resizing', title: 'Resizing', keywords: 'autosize width fit size to fit stretch fill' },
       { slug: 'features/pinning', title: 'Pinning', keywords: 'freeze sticky columns' },
       { slug: 'features/pinned-rows', title: 'Pinned Rows', keywords: 'sticky frozen top bottom totals row' },
       { slug: 'features/row-drag', title: 'Row Drag', keywords: 'drag drop reorder move rows priority tree re-parent' },

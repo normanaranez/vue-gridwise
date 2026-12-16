@@ -70,6 +70,7 @@ export function useHeaderMenuItems(column: () => GridColumn<RowData>, isGroup: (
       items.push(
         { id: 'autosize', label: t.autosizeColumn, icon: h(IconColumns), separatorBefore: true, onSelect: () => ui.autosize(leafIds) },
         { id: 'autosizeAll', label: t.autosizeAll, onSelect: () => ui.autosize() },
+        { id: 'sizeColumnsToFit', label: t.sizeColumnsToFit, onSelect: () => ui.sizeColumnsToFit() },
       );
     }
     if (!group && ui.props.showGroupPanel && grid.groupingEnabled) {

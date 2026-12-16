@@ -89,14 +89,14 @@ describe('slots win over their render props', () => {
 describe('the exposed ref', () => {
   const METHODS = [
     'getConfig', 'setConfig', 'resetConfig', 'exportConfig', 'importConfig', 'undo', 'redo', 'canUndo', 'canRedo',
-    'getSelectedRows', 'getSelectionState', 'clearSelection', 'selectAll', 'exportData', 'copySelection', 'autosizeColumns',
+    'getSelectedRows', 'getSelectionState', 'clearSelection', 'selectAll', 'exportData', 'copySelection', 'autosizeColumns', 'sizeColumnsToFit',
     'setPagination', 'scrollToRow', 'refresh', 'focus', 'expandAll', 'collapseAll', 'setDetailExpanded', 'startEditing', 'stopEditing',
   ] as const satisfies readonly (keyof DataGridRef<Item>)[];
 
-  test('exposes all 25 DataGridRef methods', () => {
+  test('exposes all 26 DataGridRef methods', () => {
     const { api } = renderGrid({ data });
     for (const name of METHODS) expect(typeof api()[name], name).toBe('function');
-    expect(METHODS).toHaveLength(25);
+    expect(METHODS).toHaveLength(26);
   });
 
   test('config methods round-trip a layout, and it can be undone', async () => {
