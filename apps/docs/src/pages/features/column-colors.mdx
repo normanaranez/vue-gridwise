@@ -1,0 +1,22 @@
+# Column Colors
+
+Give a column's header and cells a background with `meta.headerBgColor` and `meta.cellBgColor`. Both take any CSS colour, including `color-mix(…)`, `light-dark(…)` or your own variables.
+
+`cellBgColor` is one colour for the whole column, or a function that gets the cell's value and your source row and returns a colour (or `null` for none). Use it for colour scales and to flag values. Below, salaries shade from light to strong green, and ratings under 2 turn red.
+
+<Example name="ColumnColors" />
+
+```tsx
+const columns: GridColumnDef<Person>[] = [
+  { accessorKey: 'firstName', header: 'First name', meta: { headerBgColor: '#eef2ff', cellBgColor: '#f8faff' } },
+  {
+    accessorKey: 'rating',
+    header: 'Rating',
+    meta: { cellBgColor: (value, row) => (Number(value) < 2 ? '#fee2e2' : null) },
+  },
+];
+```
+
+- Colours apply to data rows only: group rows and footer totals keep the theme's colours.
+- Row hover, selected rows and selected ranges still show over a coloured cell.
+- Keep text readable: pick light tints for light themes, or mix with `transparent` (as above) so one colour works in both modes.

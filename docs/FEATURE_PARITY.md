@@ -1,6 +1,6 @@
 # vue-gridwise — Feature Parity Inventory
 
-Source of truth: `react-gridwise/packages/datagrid` (`@gridwise/react` **1.3.1**), read in full on 2026-12-14; updated to **3.0.0** (commit `2b78929`, `toolbarControls` and sidebar tabs) and **4.0.0** (commit `ca59f50`, AG Grid-style sidebar panels, `SidebarTabs.test` twins) and **4.1.0** (commit `a54d184`, `groupPanelSize` and `groupPanelHeight`) and **4.2.0** (commit `c87a63e`, group panel chip dragging) on 2026-12-15, and **4.3.0** (commit `6ea3001`, centred ungrouped headers and the tidier views panel) and **4.3.1** (commit `dfce02c`, popovers focus on open, which Vue already did) on 2026-12-16.
+Source of truth: `react-gridwise/packages/datagrid` (`@gridwise/react` **1.3.1**), read in full on 2026-12-14; updated to **3.0.0** (commit `2b78929`, `toolbarControls` and sidebar tabs) and **4.0.0** (commit `ca59f50`, AG Grid-style sidebar panels, `SidebarTabs.test` twins) and **4.1.0** (commit `a54d184`, `groupPanelSize` and `groupPanelHeight`) and **4.2.0** (commit `c87a63e`, group panel chip dragging) on 2026-12-15, and **4.3.0** (commit `6ea3001`, centred ungrouped headers and the tidier views panel) and **4.3.1** (commit `dfce02c`, popovers focus on open, which Vue already did) and **4.4.0** (commit `cbc6253`, column colours and the row highlight fix) on 2026-12-16.
 Status legend: `☐ todo` · `◐ in progress` · `☑ done + tested` · `⚠ needs decision` (see §0).
 
 **Scope at a glance**
@@ -248,6 +248,8 @@ React: `forwardRef` + `useImperativeHandle`. Vue: `defineExpose` with the same n
 | `validate` | `BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. | same | ☑ done (editing twins) |
 | `valueParser` | `BivariantFn<[text: string, row: unknown], unknown>` |  | Turns pasted or typed text into the column's value. Default: by editor type (numbers accept `1234.5` and the locale's format). | same | ☑ done (editing twins) |
 | `aggregation` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` |  | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | ☑ done (grouping twins) |
+| `headerBgColor` | `string` |  | Background of the column's header cell: any CSS colour (React 4.4). | same | ☑ done (twin `ColumnColors`) |
+| `cellBgColor` | `string \| BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Background of the column's data cells: one colour, or a function of the value and source row; not group rows or footer totals; hover, selection and ranges show over it (React 4.4). | same | ☑ done (twin `ColumnColors`, `e2e/column-colors`) |
 
 ### `CellEditorProps` (custom editor contract)
 

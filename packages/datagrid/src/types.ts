@@ -147,6 +147,14 @@ export interface GridColumnMeta {
    * kind, or a function that gets the values and returns the summary.
    */
   aggregation?: AggregationKind | BivariantFn<[values: unknown[]], unknown>;
+  /** Background of the column's header cell: any CSS colour, such as `'#eef2ff'`, `'var(--brand-50)'` or `light-dark(…)`. */
+  headerBgColor?: string;
+  /**
+   * Background of the column's cells: one CSS colour, or a function that gets the value and the app's source row
+   * and returns a colour (null or undefined for none). Applies to data rows, not group rows or footer totals. Row
+   * hover, selected rows and selected ranges still show over it.
+   */
+  cellBgColor?: string | BivariantFn<[value: unknown, row: unknown], string | null | undefined>;
 }
 
 /** A TanStack Table v9 column definition typed for the grid's feature set. */

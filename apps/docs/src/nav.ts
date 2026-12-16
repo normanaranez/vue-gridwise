@@ -43,6 +43,7 @@ export const nav: NavSection[] = [
       { slug: 'features/pinned-rows', title: 'Pinned Rows', keywords: 'sticky frozen top bottom totals row' },
       { slug: 'features/row-drag', title: 'Row Drag', keywords: 'drag drop reorder move rows priority tree re-parent' },
       { slug: 'features/alignment', title: 'Alignment', keywords: 'left center right' },
+      { slug: 'features/column-colors', title: 'Column Colors', keywords: 'background colour color header cell conditional formatting heatmap' },
       { slug: 'features/sidebar', title: 'Columns Sidebar', keywords: 'tool panel visibility' },
       { slug: 'features/toolbar', title: 'Toolbar', keywords: 'toolbar controls search undo redo density export shortcuts sidebar toggle buttons' },
       { slug: 'features/persistence', title: 'Config Persistence', keywords: 'save layout undo redo localStorage' },
