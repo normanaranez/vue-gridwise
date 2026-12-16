@@ -116,9 +116,9 @@ describe('views tab', () => {
 
   it('applying a built-in view changes the layout', async () => {
     renderViews();
-    await fireEvent.click(within(list()).getByRole('button', { name: /Oldest first/ }));
+    await fireEvent.click(within(list()).getByRole('button', { name: /^Oldest first/ }));
     await waitFor(() => expect(names()).toEqual(['Ada', 'Cy', 'Bob']));
-    expect(within(list()).getByRole('button', { name: /Oldest first/ }).getAttribute('aria-current')).toBe('true');
+    expect(within(list()).getByRole('button', { name: /^Oldest first/ }).getAttribute('aria-current')).toBe('true');
   });
 
   it('saving the layout as a new view adds it, and it can be deleted', async () => {
@@ -126,8 +126,10 @@ describe('views tab', () => {
     await fireEvent.click(header('Age'));
     await fireEvent.update(screen.getByPlaceholderText('My view'), 'Youngest');
     await fireEvent.click(screen.getByRole('button', { name: 'Save as new view' }));
-    const item = within(list()).getByRole('button', { name: /Youngest/ }).closest('li')!;
-    await fireEvent.click(within(item as HTMLElement).getByRole('button', { name: 'Delete' }));
-    expect(within(list()).queryByRole('button', { name: /Youngest/ })).toBeNull();
+    const item = within(list()).getByRole('button', { name: /^Youngest/ }).closest('li')!;
+    // Delete takes a second click.
+    await fireEvent.click(within(item as HTMLElement).getByRole('button', { name: 'Delete Youngest' }));
+    await fireEvent.click(within(item as HTMLElement).getByRole('button', { name: 'Delete Youngest' }));
+    expect(within(list()).queryByRole('button', { name: /^Youngest/ })).toBeNull();
   });
 });
