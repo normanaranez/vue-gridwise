@@ -22,6 +22,8 @@ const props = defineProps<{
   edges: { top: boolean; bottom: boolean; left: boolean; right: boolean } | null;
   rowHeight: number | undefined;
   width: number;
+  /** `meta.cellBgColor` resolved for this cell. */
+  bg?: string | undefined;
   editable?: boolean | undefined;
   /** An editor is open in this cell; `editorActive` when it should hold focus. */
   editing?: boolean | undefined;
@@ -94,10 +96,11 @@ const onRenderError = (error: unknown) => ui.emit('render-error', error, { rowId
     :data-edit-status="editStatus === 'saving' ? 'saving' : undefined"
     :data-edit-error="editError ? true : undefined"
     :data-fill="fillPreview || undefined"
+    :data-bg="bg ? true : undefined"
     :aria-busy="editStatus === 'saving' || undefined"
     :aria-invalid="editError && !editing ? true : undefined"
     :class="`dg-cell flex shrink-0 items-center overflow-hidden border-e border-b border-dg-border ${justify[align]}${fillCorner ? ' relative' : ''} ${ui.classNames.cell ?? ''}`"
-    :style="{ width: `${width}px`, minHeight: rowHeight === undefined ? undefined : `${rowHeight}px` }"
+    :style="{ width: `${width}px`, minHeight: rowHeight === undefined ? undefined : `${rowHeight}px`, ...(bg ? { '--dg-cell-bg': bg } : {}) }"
     @mousedown="onMouseDown"
     @dblclick="onDoubleClick"
     @mouseenter="onMouseEnter"

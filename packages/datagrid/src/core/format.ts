@@ -41,3 +41,10 @@ export function formatValue(value: unknown, row: unknown, meta: GridColumnMeta |
   }
   return String(value);
 }
+
+/** A data cell's `meta.cellBgColor`, resolved for this value and row; undefined when it has none. */
+export function cellBgColor(value: unknown, row: unknown, meta: GridColumnMeta | undefined): string | undefined {
+  const color = meta?.cellBgColor;
+  const resolved = typeof color === 'function' ? color(value, row) : color;
+  return resolved || undefined;
+}

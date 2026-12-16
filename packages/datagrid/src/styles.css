@@ -101,6 +101,13 @@
   .dg-row[data-drop='before']::before { top: -1px; }
   .dg-row[data-drop='after']::after { bottom: -1px; }
   .dg-row[data-drop='inside'] { box-shadow: inset 0 0 0 2px var(--dg-range-border); z-index: 35; }
+  /*
+   * Data cells sit on an opaque region background, so row hover and selection must paint the cells themselves.
+   * Same specificity throughout, so source order decides: column colour < hover < selected < fill/range.
+   */
+  .dg-cell[data-bg='true'] { background-color: var(--dg-cell-bg); }
+  :where(.dg-row:hover > div > div) > .dg-cell[role='gridcell'] { background-color: var(--dg-row-hover); }
+  :where(.dg-row[aria-selected='true'] > div > div) > .dg-cell[role='gridcell'] { background-color: var(--dg-row-selected); }
   .dg-cell[data-fill='true'] {
     background-color: var(--dg-range-bg);
     outline: 1px dashed var(--dg-range-border);

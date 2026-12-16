@@ -4,6 +4,7 @@ import type { GridColumn, GridRow } from '../../types';
 import { useGridUi } from '../GridContext';
 import type { EditingInternal } from '../../features/editing/useCellEditing';
 import Cell from './Cell.vue';
+import { cellBgColor } from '../../core/format';
 
 /** One pin region's cells of a row (React's `RegionCells`, in `Row.tsx`). */
 defineProps<{ row: GridRow<RowData>; columns: GridColumn<RowData>[] }>();
@@ -23,6 +24,7 @@ const edit = ui.grid.editing as EditingInternal<RowData>;
       :edges="row.getAllCellsByColumnId()[column.id]!.getIsSelected() ? row.getAllCellsByColumnId()[column.id]!.getSelectionEdges() : null"
       :row-height="ui.dynamicRowHeight ? ui.rowHeight : undefined"
       :width="column.getSize()"
+      :bg="cellBgColor(row.getAllCellsByColumnId()[column.id]!.getValue(), row.original, column.columnDef.meta)"
       :fill-corner="ui.fill.corner?.rowId === row.id && ui.fill.corner.columnId === column.id"
       :fill-preview="ui.fill.dragging && ui.fill.isPreview(row.id, column.id)"
       :editable="edit.hasEditableColumns ? edit.isEditable(row, column.id) : undefined"
