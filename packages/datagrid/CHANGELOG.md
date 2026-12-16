@@ -1,5 +1,15 @@
 # @gridwise/vue
 
+## 2.3.0
+
+### Minor Changes
+
+- [#16](https://github.com/normanaranez/vue-gridwise/pull/16) [`f81edb3`](https://github.com/normanaranez/vue-gridwise/commit/f81edb381eb7c2842ad204d7142ca2989554fe8e) Thanks [@normanaranez](https://github.com/normanaranez)! - The saved views panel (sidebar tab and toolbar popover) is tidier and matches the rest of the grid: compact rows with a check on the current view, small Default and Built-in tags, and a dot when the current view has unsaved changes. Rename, duplicate, default (a star) and delete are small icon buttons that appear on hover or focus (always on touch screens). Renaming happens in place (Enter saves, Escape cancels), deleting takes a second click, and unsaved changes show a Save button.
+
+### Patch Changes
+
+- [#16](https://github.com/normanaranez/vue-gridwise/pull/16) [`f81edb3`](https://github.com/normanaranez/vue-gridwise/commit/f81edb381eb7c2842ad204d7142ca2989554fe8e) Thanks [@normanaranez](https://github.com/normanaranez)! - With grouped column headers, a column outside any group (and the select-all checkbox) now spans every header row with its label centred, instead of sitting on the bottom row under an empty cell. The whole tall cell can be clicked to sort and dragged.
+
 ## 2.2.0
 
 ### Minor Changes
