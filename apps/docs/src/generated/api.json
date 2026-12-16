@@ -205,6 +205,18 @@
         "type": "AggregationKind | BivariantFn<[values: unknown[]], unknown>",
         "optional": true,
         "description": "How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in\nkind, or a function that gets the values and returns the summary."
+      },
+      {
+        "name": "headerBgColor",
+        "type": "string",
+        "optional": true,
+        "description": "Background of the column's header cell: any CSS colour, such as `'#eef2ff'`, `'var(--brand-50)'` or `light-dark(…)`."
+      },
+      {
+        "name": "cellBgColor",
+        "type": "string | BivariantFn<[value: unknown, row: unknown], string | null | undefined>",
+        "optional": true,
+        "description": "Background of the column's cells: one CSS colour, or a function that gets the value and the app's source row\nand returns a colour (null or undefined for none). Applies to data rows, not group rows or footer totals. Row\nhover, selected rows and selected ranges still show over it."
       }
     ]
   },
