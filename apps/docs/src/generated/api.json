@@ -1264,6 +1264,13 @@
         "defaultValue": "480"
       },
       {
+        "name": "width",
+        "type": "number | string",
+        "optional": true,
+        "description": "Grid width: a number in pixels or any CSS length (e.g. `'60rem'`). The default fills the container, also inside a\nflex row; pass `'auto'` to size the grid by its content there instead.",
+        "defaultValue": "'100%'"
+      },
+      {
         "name": "fitColumns",
         "type": "boolean",
         "optional": true,

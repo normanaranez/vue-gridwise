@@ -32,6 +32,24 @@ describe('DataGrid', () => {
     expect(age.style.height).toBe('');
     expect(age.style.marginTop).toBe('');
   });
+
+  describe('width', () => {
+    const root = () => screen.getByRole('grid').closest('.dg-root') as HTMLElement;
+
+    it('fills its container by default, border included', () => {
+      grid({ columns: flatColumns, data: makePeople(3) });
+      expect(root().style.width).toBe('100%');
+      // The root has a border: with content-box sizing, 100% would be 2px wider than its container.
+      expect(root().style.boxSizing).toBe('border-box');
+    });
+
+    it('takes a number as pixels and a string as any CSS length', async () => {
+      const { rerender } = grid({ columns: flatColumns, data: makePeople(3), width: 640 });
+      expect(root().style.width).toBe('640px');
+      await rerender({ width: '60rem' });
+      expect(root().style.width).toBe('60rem');
+    });
+  });
 });
 
 // Vue-only: the root element.

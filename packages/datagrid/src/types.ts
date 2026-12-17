@@ -734,6 +734,11 @@ export interface DataGridProps<TData extends RowData> {
   /** Grid height: a number in pixels or any CSS length (e.g. `'100%'`). @default 480 */
   height?: number | string;
   /**
+   * Grid width: a number in pixels or any CSS length (e.g. `'60rem'`). The default fills the container, also inside a
+   * flex row; pass `'auto'` to size the grid by its content there instead. @default '100%'
+   */
+  width?: number | string;
+  /**
    * Sizes the columns to fill the grid's width: on first render, and again whenever the grid's width changes or a
    * column is shown or hidden. Columns keep their proportions and never pass their `minSize`/`maxSize`; built-in
    * columns, unresizable ones and those with `meta.fit: false` keep their widths. A width the user drags stays until
