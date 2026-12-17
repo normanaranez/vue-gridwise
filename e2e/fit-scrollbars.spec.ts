@@ -41,3 +41,27 @@ test('a grid without fitColumns keeps no empty scrollbar room when its rows fit'
   await expect.poll(() => grid.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
   expect(await grid.evaluate((el) => el.offsetWidth - el.clientWidth - el.clientLeft * 2)).toBe(0);
 });
+
+test.describe('at 150% display scale', () => {
+  test.use({ deviceScaleFactor: 1.5, viewport: { width: 2560, height: 1300 } });
+
+  test('fitColumns fits the true width, so a rounded-up clientWidth never makes the columns overflow', async ({ page }) => {
+    // At 150% a Windows scrollbar is 17.33px wide, so the grid's inner width is fractional and `clientWidth` rounds
+    // it, sometimes up: columns fitted to 1858 in 1857.35px showed a horizontal scrollbar.
+    const grid = await openExample(page, '/features/resizing', 'FitColumns');
+    await page.addStyleTag({ content: '.dg-root ::-webkit-scrollbar { width: 17.3333px; height: 17.3333px; }' });
+    const root = grid.locator('xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " dg-root ")][1]');
+    const trueInner = () =>
+      grid.evaluate((el) => {
+        const probe = el.appendChild(document.createElement('div'));
+        const w = probe.getBoundingClientRect().width;
+        probe.remove();
+        return w;
+      });
+    for (const width of [1912.4, 1912.7, 1913]) {
+      await root.evaluate((el, w) => (el.style.width = `${w}px`), width);
+      await expect.poll(async () => (await trueInner()) - total(await widths(grid)), { message: `${width}px` }).toBeGreaterThanOrEqual(0);
+      expect((await trueInner()) - total(await widths(grid)), `${width}px`).toBeLessThan(1);
+    }
+  });
+});

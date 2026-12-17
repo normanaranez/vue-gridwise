@@ -796,8 +796,21 @@ const autosize = (columnIds?: string[]) => {
 const scrollStyle = computed(() => (props.fitColumns ? 'overflow-anchor: none; scrollbar-gutter: stable' : 'overflow-anchor: none'));
 
 // `record` adds an undo step (menu, ref); automatic fits (`fitColumns`) don't.
+/**
+ * The whole pixels a scroll element's content can fill without overflowing. `clientWidth` rounds, sometimes up: at 150%
+ * display scale a 17.33px scrollbar leaves e.g. 1857.35px, which it reports as 1858, and columns fitted to that showed
+ * a horizontal scrollbar. A block child's width is the unrounded inner width.
+ */
+const innerWidth = (el: HTMLElement): number => {
+  const probe = el.appendChild(document.createElement('div'));
+  const width = probe.getBoundingClientRect().width;
+  probe.remove();
+  // No box means no layout (jsdom): fall back to the rounded width.
+  return width > 0 ? Math.floor(width) : el.clientWidth;
+};
+
 const fitToWidth = (record: boolean) => {
-  const width = scrollRef.value?.clientWidth;
+  const width = scrollRef.value ? innerWidth(scrollRef.value) : 0;
   if (!width) return;
   let available = width;
   const fit: { id: string; size: number; minSize?: number; maxSize?: number }[] = [];
@@ -828,10 +841,11 @@ watch(
   ([el, on], _old, onCleanup) => {
     if (!el || !on) return;
     fitToWidth(false);
-    let last = el.clientWidth;
+    let last = innerWidth(el);
     const observer = new ResizeObserver(() => {
-      if (el.clientWidth === last) return;
-      last = el.clientWidth;
+      const width = innerWidth(el);
+      if (width === last) return;
+      last = width;
       fitToWidth(false);
     });
     observer.observe(el);
