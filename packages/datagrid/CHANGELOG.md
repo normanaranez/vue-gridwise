@@ -1,5 +1,13 @@
 # @gridwise/vue
 
+## 2.6.0
+
+### Minor Changes
+
+- [#23](https://github.com/normanaranez/vue-gridwise/pull/23) [`5f387d1`](https://github.com/normanaranez/vue-gridwise/commit/5f387d19a7c0845635af04ef2cee1601bdf27aa3) Thanks [@normanaranez](https://github.com/normanaranez)! - Build your own controls outside the grid. New ref methods: `setSearch(text)`, `openSidebar(tab?)`, `closeSidebar()`, `openShortcuts()`, and `views` (list, apply, save, rename, delete and set default saved views). `sidebar.buttons: false` hides the sidebar's button strip so its panels open only from your controls. See the new External Controls page, and the overview's new Custom tab.
+  
+  `toolbarControls.sidebarToggle` is deprecated and no longer adds a toolbar button: the sidebar has its own button strip, and Ctrl/⌘+B still toggles it. It will be removed in the next major version.
+
 ## 2.5.0
 
 ### Minor Changes
