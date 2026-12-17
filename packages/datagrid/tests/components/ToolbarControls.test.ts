@@ -23,7 +23,7 @@ describe('toolbarControls', () => {
   });
 
   it('shows each control that is turned on', () => {
-    renderGrid({ toolbarControls: { undoRedo: true, density: true, export: true, shortcuts: true, sidebarToggle: true } });
+    renderGrid({ toolbarControls: { undoRedo: true, density: true, export: true, shortcuts: true } });
     const bar = within(toolbar());
     expect(bar.getByRole('searchbox')).toBeInTheDocument();
     expect(bar.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
@@ -31,7 +31,6 @@ describe('toolbarControls', () => {
     expect(bar.getByRole('combobox', { name: 'Density' })).toBeInTheDocument();
     expect(bar.getByRole('button', { name: /Export/ })).toBeInTheDocument();
     expect(bar.getByRole('button', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
-    expect(bar.getByRole('button', { name: 'Toggle sidebar' })).toBeInTheDocument();
   });
 
   it('hides the search box when search is off', () => {
@@ -41,8 +40,8 @@ describe('toolbarControls', () => {
     expect(bar.getByRole('combobox', { name: 'Density' })).toBeInTheDocument();
   });
 
-  it('the sidebar toggle still needs the sidebar to be enabled', () => {
-    renderGrid({ toolbarControls: { sidebarToggle: true }, sidebar: { enabled: false } });
+  it('the deprecated sidebarToggle adds no button: the sidebar has its own buttons', () => {
+    renderGrid({ toolbarControls: { sidebarToggle: true } });
     expect(within(toolbar()).queryByRole('button', { name: 'Toggle sidebar' })).not.toBeInTheDocument();
   });
 

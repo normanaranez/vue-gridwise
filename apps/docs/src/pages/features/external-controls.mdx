@@ -1,0 +1,44 @@
+# External Controls
+
+Everything the built-in toolbar and sidebar do can be called from your own controls, so you can design them however you like and place them anywhere outside the grid. Hide the built-in ones with `:show-toolbar="false"` and `:sidebar="{ buttons: false }"`, then call the grid's ref.
+
+<Example name="ExternalControls" />
+
+| Control | Call |
+| --- | --- |
+| Search | `grid.value.setSearch(text)` (an empty string clears it) |
+| Columns, Filters, Views panels | `grid.value.openSidebar('columns' \| 'filters' \| 'views')`, `grid.value.closeSidebar()` |
+| Saved views | `grid.value.views`: `state.views`, `activeView`, `modified`, `apply(id)`, `saveAsNew(name)`, `saveActive()`, `rename(id, name)`, `duplicate(id)`, `remove(id)`, `setDefault(id)`, `clearActive()` |
+| Undo, redo | `grid.value.undo()`, `grid.value.redo()`, `grid.value.canUndo()`, `grid.value.canRedo()` |
+| Export | `grid.value.exportData({ format: 'csv' \| 'xlsx' })` |
+| Keyboard shortcuts | `grid.value.openShortcuts()` |
+| Density | `grid.value.setConfig({ density: 'compact' })` |
+
+```vue
+<script setup lang="ts">
+const grid = ref<DataGridRef<Person> | null>(null);
+const canUndo = computed(() => grid.value?.canUndo() ?? false);
+</script>
+
+<template>
+  <input type="search" @input="grid?.setSearch($event.target.value)" />
+  <button @click="grid?.openSidebar('filters')">Filters</button>
+  <button :disabled="!canUndo" @click="grid?.undo()">Undo</button>
+  <button @click="grid?.views.saveAsNew('My view')">Save view</button>
+  <button @click="grid?.exportData({ format: 'csv' })">Export</button>
+
+  <DataGrid
+    ref="grid"
+    :columns="columns"
+    :data="rows"
+    :get-row-id="(r) => r.id"
+    :show-toolbar="false"
+    :sidebar="{ buttons: false, tabs: ['columns', 'filters', 'views'] }"
+  />
+</template>
+```
+
+- `openSidebar()` without a tab opens the last panel shown. A tab the sidebar doesn't show opens the first one, and nothing opens while the sidebar is off (`sidebar.enabled: false`).
+- With `buttons: false`, closing a panel returns focus to the control that opened it.
+- The ref's state is reactive: wrap what your controls show in `computed` (`canUndo()`, `getConfig().sidebarOpen`, `views.state.views`) and they follow the grid, as the example does.
+- The grid's [shortcuts](/hotkeys) keep working: <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>B</Kbd> still toggles the sidebar.

@@ -4,7 +4,7 @@
  import type {
    Cell,
    Column,
-@@ -77,6 +77,17 @@ export interface CellEditorProps {
+@@ -78,6 +78,17 @@ export interface CellEditorProps {
    initialText?: string;
  }
  
@@ -22,7 +22,7 @@
  /* -------------------------------------------------------------------------- */
  /* Column definitions                                                         */
  /* -------------------------------------------------------------------------- */
-@@ -124,7 +135,7 @@ export interface GridColumnMeta {
+@@ -125,7 +136,7 @@ export interface GridColumnMeta {
     * Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date',
     * boolean → 'checkbox', otherwise 'text').
     */
@@ -31,7 +31,7 @@
    /** Choices for the 'select' editor (also passed to custom editors as `options`). */
    editorOptions?: ReadonlyArray<{ label: string; value: unknown }>;
    /** Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. */
-@@ -388,8 +399,8 @@ export interface FetchAllParams {
+@@ -389,8 +400,8 @@ export interface FetchAllParams {
  }
  
  /**
@@ -42,7 +42,7 @@
   */
  export interface ExternalDataSource<TData> {
    /** Every loaded row, in order. */
-@@ -435,7 +446,7 @@ export interface CellEventParams<TData extends RowData> {
+@@ -436,7 +447,7 @@ export interface CellEventParams<TData extends RowData> {
    /** The cell's value. */
    value: unknown;
    /** The original mouse event. */
@@ -51,7 +51,16 @@
  }
  
  /** One entry of a column menu, as `getContextMenuItems` receives and returns it. */
-@@ -641,7 +652,7 @@ export interface DataGridProps<TData extends RowData> {
+@@ -589,7 +600,7 @@ export interface ToolbarControls {
+   /** The keyboard shortcuts button. Its shortcut works either way. @default false */
+   shortcuts?: boolean;
+   /**
+-   * @deprecated Does nothing since 4.6: the sidebar has its own button strip, one button per panel. Open it from your
++   * @deprecated Does nothing since 2.6: the sidebar has its own button strip, one button per panel. Open it from your
+    * own controls with `ref.openSidebar()`. Ctrl/⌘+B still toggles it. Removed in the next major version.
+    */
+   sidebarToggle?: boolean;
+@@ -650,7 +661,7 @@ export interface DataGridProps<TData extends RowData> {
    data?: ReadonlyArray<TData>;
    /** Server-side infinite loading. */
    fetchPage?: FetchPage<TData>;
@@ -60,7 +69,7 @@
    dataSource?: ExternalDataSource<TData>;
    /**
     * Server data: loads every row matching the current sort and filters for an `'all'` export. Without it, an `'all'`
-@@ -777,9 +788,9 @@ export interface DataGridProps<TData extends RowData> {
+@@ -786,9 +797,9 @@ export interface DataGridProps<TData extends RowData> {
    hotkeys?: HotkeysOptions;
  
    /** Called when a row is clicked. */
@@ -72,7 +81,7 @@
    /** Called when a cell is clicked. */
    onCellClick?: (params: CellEventParams<TData>) => void;
    /** Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. */
-@@ -814,13 +825,13 @@ export interface DataGridProps<TData extends RowData> {
+@@ -823,13 +834,13 @@ export interface DataGridProps<TData extends RowData> {
    /** Changes the items of a column's header menu. Gets the built-in items and returns the items to show. */
    getContextMenuItems?: (params: ContextMenuParams<TData>) => ContextMenuItem[];
    /** Shown when there are no rows to display. */
@@ -90,7 +99,7 @@
  
    /**
     * Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and
-@@ -838,7 +849,7 @@ export interface DataGridProps<TData extends RowData> {
+@@ -847,7 +858,7 @@ export interface DataGridProps<TData extends RowData> {
     * Renders a detail panel under a row when it's expanded (master-detail). Adds an expand column. Ignored with
     * `treeData`, and turns row grouping off.
     */
@@ -99,7 +108,7 @@
    /** Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. */
    hasDetail?: BivariantFn<[row: TData], boolean>;
    /** Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. @default 'auto' */
-@@ -890,7 +901,7 @@ export interface TreeDataCommonOptions<TData extends RowData> {
+@@ -899,7 +910,7 @@ export interface TreeDataCommonOptions<TData extends RowData> {
      /** Show the number of children after a parent's label. */
      showChildCount?: boolean;
      /** Custom label content; indentation and the expand button are added around it. */
@@ -108,7 +117,7 @@
    };
    /** How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. */
    defaultExpanded?: number;
-@@ -942,6 +953,65 @@ export type TreeDataOptions<TData extends RowData> = TreeDataCommonOptions<TData
+@@ -951,6 +962,65 @@ export type TreeDataOptions<TData extends RowData> = TreeDataCommonOptions<TData
    );
  
  /** The grid's undo timeline: cell edits and layout changes in the order they happened (`grid.history`). */
@@ -174,7 +183,7 @@
  export interface GridHistory {
    /** Undoes the latest step, an edit or a layout change. */
    undo: () => void;
-@@ -969,7 +1039,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -978,7 +1048,7 @@ export interface DataGridRef<TData extends RowData> {
    undo: () => void;
    /** Redoes the latest undone step. */
    redo: () => void;
@@ -183,3 +192,12 @@
    canUndo: () => boolean;
    /** Whether `redo` has a step to redo, as of the last render. */
    canRedo: () => boolean;
+@@ -1015,7 +1085,7 @@ export interface DataGridRef<TData extends RowData> {
+   /**
+    * Saved views: the list and the current view (`state`, `activeView`, `modified`) and actions (`apply`,
+    * `saveAsNew`, `saveActive`, `rename`, `duplicate`, `remove`, `setDefault`, `clearActive`). Read it again after a
+-   * change; it reflects the latest render.
++   * change; it is live.
+    */
+   views: ViewsApi;
+   /** Pagination: goes to a page and/or changes the page size. */

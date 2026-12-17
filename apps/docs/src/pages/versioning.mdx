@@ -36,8 +36,10 @@ Two defaults changed, so a grid shows less until you turn things on. Nothing els
 The undo/redo buttons, density picker, export button, shortcuts button and sidebar toggle are off until you turn them on with the new [`toolbar-controls`](/features/toolbar) prop. To keep the 0.1 toolbar:
 
 ```vue
-<DataGrid :toolbar-controls="{ undoRedo: true, density: true, export: true, shortcuts: true, sidebarToggle: true }" />
+<DataGrid :toolbar-controls="{ undoRedo: true, density: true, export: true, shortcuts: true }" />
 ```
+
+(`sidebarToggle` was part of this list until 2.6, when the sidebar's own button strip replaced it.)
 
 Their keyboard shortcuts work either way, and a grid with `:show-toolbar="false"` looks the same as before.
 

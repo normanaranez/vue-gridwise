@@ -26,6 +26,13 @@ const TABS = [
       'Saved views',
     ],
   },
+  {
+    id: 'custom',
+    label: 'Custom',
+    example: 'TourCustom',
+    title: 'Custom controls',
+    features: ['Your own toolbar', 'No built-in toolbar', 'Sidebar without buttons', 'Ref API', 'Undo and redo', 'Export'],
+  },
   { id: 'tree', label: 'Tree data', example: 'TourTree', title: 'Tree data', features: ['Tree data', 'Row drag', 'Folder totals', 'Row selection'] },
   { id: 'detail', label: 'Master-detail', example: 'MasterDetail', title: 'Master-detail', features: ['Detail panels', 'Nested grids', 'Keyboard into panels'] },
   {

@@ -19,7 +19,6 @@ const data = people(200);
       density: true,
       export: true,
       shortcuts: true,
-      sidebarToggle: true,
     }"
     :sidebar="{ columns: true, filters: true, views: true }"
   />

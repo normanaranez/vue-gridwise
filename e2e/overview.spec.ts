@@ -35,6 +35,8 @@ test('the feature tour switches grids with the arrow keys and mounts only the op
   const tabs = await openTour(page);
   await tabs.getByRole('tab', { name: 'Everything' }).focus();
   await page.keyboard.press('ArrowRight');
+  await expect(tabs.getByRole('tab', { name: 'Custom' })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
   await expect(tabs.getByRole('tab', { name: 'Tree data' })).toBeFocused();
   await expect(tabs.getByRole('tab', { name: 'Tree data' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('tabpanel', { name: 'Tree data' }).getByRole('treegrid')).toBeVisible();
@@ -49,7 +51,7 @@ test('the feature tour switches grids with the arrow keys and mounts only the op
   await expect(page.getByRole('tabpanel', { name: 'Master-detail' }).getByRole('grid').first()).toBeVisible();
 });
 
-for (const tab of ['Everything', 'Tree data', 'Master-detail', 'Server data']) {
+for (const tab of ['Everything', 'Custom', 'Tree data', 'Master-detail', 'Server data']) {
   test(`the feature tour's ${tab} tab has no axe violations`, async ({ page }) => {
     const tabs = await openTour(page);
     await tabs.getByRole('tab', { name: tab }).click();
@@ -74,4 +76,28 @@ test('the Everything grid edits a cell inside an open group and keeps the edit',
   await page.keyboard.type('Chief of Fun');
   await page.keyboard.press('Enter');
   await expect(cell).toHaveText('Chief of Fun');
+});
+
+test('the Custom tab drives the grid from its own toolbar, with no built-in toolbar or sidebar buttons', async ({ page }) => {
+  const tabs = await openTour(page);
+  await tabs.getByRole('tab', { name: 'Custom' }).click();
+  const panel = page.getByRole('tabpanel', { name: 'Custom' });
+  const grid = panel.getByRole('grid', { name: 'Employees' });
+  await expect(grid).toBeVisible();
+  // Only the app's own toolbar: the grid's is hidden.
+  await expect(panel.getByRole('toolbar')).toHaveCount(1);
+  await expect(panel.locator('[data-dg-sidebar-strip]')).toHaveCount(0);
+
+  const controls = panel.getByRole('toolbar', { name: 'Employee controls' });
+  await controls.getByRole('searchbox', { name: 'Search employees' }).fill('zzzz-nobody');
+  await expect(grid.locator('[data-row-id]')).toHaveCount(0);
+  await controls.getByRole('searchbox', { name: 'Search employees' }).fill('');
+
+  const filters = controls.getByRole('button', { name: 'Filters' });
+  await filters.click();
+  await expect(filters).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel.getByRole('complementary')).toBeVisible();
+  await filters.click();
+  await expect(filters).toHaveAttribute('aria-pressed', 'false');
+  await expect(panel.getByRole('complementary')).toHaveCount(0);
 });

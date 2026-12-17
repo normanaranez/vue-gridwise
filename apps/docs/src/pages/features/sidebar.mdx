@@ -8,7 +8,7 @@ The sidebar shows the column tree. From it you can:
 - drag to reorder, with the same rules as the headers,
 - group rows: with `showGroupPanel`, each column has a **Group by** toggle, and a **Row groups** section at the top lists the grouped columns, to reorder or remove from the keyboard ([Row Grouping](/advanced/row-grouping)).
 
-It can also show **Filters** and **Views** panels. Like AG Grid's side bar, a strip of buttons sits on the grid's edge, one per panel: click a button to open its panel, click it again to close it, or click another to switch. The open panel has a header with its name and a close button. <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>B</Kbd> and the toolbar button (`:toolbar-controls="{ sidebarToggle: true }"`, see [Toolbar](/features/toolbar)) open the last panel you chose. In the strip, the arrow keys (and Home and End) move between buttons and switch the panel while it's open; Enter or Space opens a button's panel, or closes it if it's the open one.
+It can also show **Filters** and **Views** panels. Like AG Grid's side bar, a strip of buttons sits on the grid's edge, one per panel: click a button to open its panel, click it again to close it, or click another to switch. The open panel has a header with its name and a close button. <Kbd>Ctrl</Kbd>/<Kbd>⌘</Kbd>+<Kbd>B</Kbd> opens the last panel you chose. To open panels from your own buttons, call `grid.value.openSidebar('filters')`, and hide the strip with `:sidebar="{ buttons: false }"` (see [External controls](/features/external-controls)). In the strip, the arrow keys (and Home and End) move between buttons and switch the panel while it's open; Enter or Space opens a button's panel, or closes it if it's the open one.
 
 ## Panels
 
