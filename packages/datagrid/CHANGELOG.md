@@ -1,5 +1,11 @@
 # @gridwise/vue
 
+## 2.6.1
+
+### Patch Changes
+
+- [#25](https://github.com/normanaranez/vue-gridwise/pull/25) [`bc017b5`](https://github.com/normanaranez/vue-gridwise/commit/bc017b5010ec2d96cb8ad01facb1fbd3e75564e5) Thanks [@normanaranez](https://github.com/normanaranez)! - The sidebar's button strip and its panel's close button now use the header's text colour, so they stay readable when a theme makes the header dark (they were nearly invisible before).
+
 ## 2.6.0
 
 ### Minor Changes
