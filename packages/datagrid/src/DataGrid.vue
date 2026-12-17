@@ -789,6 +789,11 @@ const autosize = (columnIds?: string[]) => {
 
 /* ---------------------------- size to fit ----------------------------- */
 
+// With fitColumns, always keep the vertical scrollbar's room: the fit follows the body's width, and a scrollbar coming
+// and going changes it. When rows and columns both only just overflow, each scrollbar makes the other appear and
+// disappear, and the columns would refit every frame (the grid blinks).
+const scrollStyle = computed(() => (props.fitColumns ? 'overflow-anchor: none; scrollbar-gutter: stable' : 'overflow-anchor: none'));
+
 // `record` adds an undo step (menu, ref); automatic fits (`fitColumns`) don't.
 const fitToWidth = (record: boolean) => {
   const width = scrollRef.value?.clientWidth;
@@ -1218,7 +1223,7 @@ const onScrollFocus = (e: FocusEvent) => {
         :aria-multiselectable="props.selectionMode === 'multiple' || undefined"
         :aria-busy="grid.data.isFetching || undefined"
         class="relative min-w-0 flex-1 overflow-auto outline-none"
-        style="overflow-anchor: none"
+        :style="scrollStyle"
         @focus="onScrollFocus"
       >
         <!-- One sticky block, so the pinned rows sit right under the header whatever its height. -->

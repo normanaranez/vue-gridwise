@@ -16,3 +16,4 @@ Resizing a group header spreads the change over its children. Turn resizing off 
 - `minSize` and `maxSize` always hold. Space a column can't take goes to the others; if every column is at its limit, the grid leaves a gap or scrolls sideways.
 - Built-in columns (checkbox, expand), columns with `meta.resizable: false` and columns with `meta.fit: false` keep their widths.
 - A width the user drags stays until the next fit. Automatic fits add no undo steps; the menu item and `sizeColumnsToFit()` can be undone.
+- With `fit-columns`, the grid always keeps room for its vertical scrollbar (`scrollbar-gutter: stable`), so the fit doesn't change as rows start or stop overflowing. Without it, a grid whose rows and columns both only just overflow could refit on every frame.
