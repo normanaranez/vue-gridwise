@@ -116,7 +116,11 @@ export function useViews(options: MaybeRefOrGetter<UseViewsOptions>): ViewsApi {
     const { storageKey } = opts();
     return storageKey ? `${storageKey}:${VIEWS_KEY}` : VIEWS_KEY;
   };
-  const builtInViews = computed(() => (opts().builtIn ?? []).map((v) => ({ ...v, readOnly: true })));
+  // Read through its own computed, which only notifies when the array itself changes: `opts()` reads every grid
+  // option, so deriving the list from it directly made `state` a new array whenever any option did (a parent
+  // rendering `ref.views` with inline props then re-rendered forever).
+  const builtInSource = computed(() => opts().builtIn);
+  const builtInViews = computed(() => (builtInSource.value ?? []).map((v) => ({ ...v, readOnly: true })));
   const userState = shallowRef<ViewsState>({ views: [], activeViewId: null, defaultViewId: null });
   let loaded = !opts().storage;
 

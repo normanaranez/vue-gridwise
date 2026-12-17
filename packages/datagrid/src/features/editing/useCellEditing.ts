@@ -679,8 +679,13 @@ export function useCellEditing<TData extends RowData>(argsSource: MaybeRefOrGett
 
   const clearError = (rowId: string, columnId: string) => setErrors((e) => e.delete(keyOf(rowId, columnId)));
 
-  const canUndoNow = () => history.peekUndoSeq() !== undefined || a().configHistory?.peekUndoSeq() !== undefined;
-  const canRedoNow = () => history.peekRedoSeq() !== undefined || a().configHistory?.peekRedoSeq() !== undefined;
+  // Read now, and tracked too: the version reads let a `computed` over `ref.canUndo()` follow the history.
+  const track = () => {
+    void historyVersion.value;
+    void a().configHistory?.canUndo;
+  };
+  const canUndoNow = () => (track(), history.peekUndoSeq() !== undefined || a().configHistory?.peekUndoSeq() !== undefined);
+  const canRedoNow = () => (track(), history.peekRedoSeq() !== undefined || a().configHistory?.peekRedoSeq() !== undefined);
 
   // Getters, so reads are always current (React rebuilds this object each render).
   return {

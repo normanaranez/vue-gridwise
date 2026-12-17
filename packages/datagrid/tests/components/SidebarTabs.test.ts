@@ -61,10 +61,10 @@ describe('sidebar tabs', () => {
     expect(within(sidebar()).getByRole('searchbox', { name: /Search columns/ })).toBeInTheDocument();
   });
 
-  it('with every tab off there is no sidebar and no toggle', () => {
-    renderGrid({ sidebar: { columns: false }, toolbarControls: { sidebarToggle: true } });
+  it('with every tab off there is no sidebar', () => {
+    renderGrid({ sidebar: { columns: false } });
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Toggle sidebar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
   });
 
   it('the views tab also shows the toolbar Views button', () => {

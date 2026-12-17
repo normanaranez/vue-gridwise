@@ -11,6 +11,7 @@ import type { GridFeatures } from './core/features';
 import type { GridLocale } from './features/i18n/locales/en';
 import type { ColumnFilterValue } from './features/filter/filterFns';
 import type { ThemeInput } from './theme/tokens';
+import type { ViewsApi } from './features/persistence/views';
 
 export type { GridFeatures } from './core/features';
 export type { GridLocale, ShortcutLabel } from './features/i18n/locales/en';
@@ -569,6 +570,11 @@ export interface SidebarOptions {
   enabled?: boolean;
   /** Which side of the grid the sidebar opens on. @default 'right' */
   position?: 'left' | 'right';
+  /**
+   * Shows the strip of panel buttons on the grid's edge. Set to `false` to open the panels only from your own
+   * controls, with `ref.openSidebar()` and `ref.closeSidebar()`. @default true
+   */
+  buttons?: boolean;
   /** Shows the Columns tab. Default: on, unless `tabs` is given and leaves it out. */
   columns?: boolean;
   /** Shows the Filters tab. Default: off, unless `tabs` lists it. */
@@ -593,7 +599,10 @@ export interface ToolbarControls {
   export?: boolean;
   /** The keyboard shortcuts button. Its shortcut works either way. @default false */
   shortcuts?: boolean;
-  /** The sidebar toggle. Also needs the sidebar enabled (`sidebar.enabled`). Its shortcut works either way. @default false */
+  /**
+   * @deprecated Does nothing since 2.6: the sidebar has its own button strip, one button per panel. Open it from your
+   * own controls with `ref.openSidebar()`. Ctrl/⌘+B still toggles it. Removed in the next major version.
+   */
   sidebarToggle?: boolean;
 }
 
@@ -1062,6 +1071,23 @@ export interface DataGridRef<TData extends RowData> {
   autosizeColumns: (columnIds?: string[]) => void;
   /** Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step). */
   sizeColumnsToFit: () => void;
+  /** Searches all columns, like the toolbar's search box (which shows the same text). An empty string clears it. */
+  setSearch: (text: string) => void;
+  /**
+   * Opens the sidebar on a panel. Without `tab`, it opens on the last panel shown; a tab the sidebar doesn't show
+   * opens the first one. Does nothing when the sidebar is turned off (`sidebar.enabled`).
+   */
+  openSidebar: (tab?: SidebarTab) => void;
+  /** Closes the sidebar. */
+  closeSidebar: () => void;
+  /** Opens the keyboard shortcuts dialog. */
+  openShortcuts: () => void;
+  /**
+   * Saved views: the list and the current view (`state`, `activeView`, `modified`) and actions (`apply`,
+   * `saveAsNew`, `saveActive`, `rename`, `duplicate`, `remove`, `setDefault`, `clearActive`). Read it again after a
+   * change; it is live.
+   */
+  views: ViewsApi;
   /** Pagination: goes to a page and/or changes the page size. */
   setPagination: (next: Partial<PaginationState>) => void;
   /** Scrolls so the row at this display index is at the top. */

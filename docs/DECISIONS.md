@@ -247,3 +247,10 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **During a drag the other chips don't slide aside; the chip under the pointer gets an accent ring.** React's sortable transforms move siblings with CSS; `@dnd-kit/vue`'s equivalent is `OptimisticSortingPlugin`, which moves DOM nodes Vue renders (see column drag), so only the keyboard plugin is kept. The drop result, the keyboard keys, the drag-out removal and the announcements are the same.
 - **Drag-out and the header insert position read dnd-kit 0.5's drag shape** (`operation.shape.current.center`, `boundingRectangle`) where React reads `active.rect.current.translated`.
 
+
+## External controls (2026-12-17, React 4.6 / Vue 2.6)
+
+- **`ref.views` is the grid's own `useViews` object**, not a wrapper. React builds a live object (getters on a latest-value ref, actions in `flushSync`) so app code sees a change at once; Vue's `useViews` already returns one object with live getters and applies state immediately, so the extra layer would only cost bundle size.
+- **`ref.canUndo()` and `ref.canRedo()` are reactive**: they still read the history at call time (as React's do), and also track its version, so an app can wrap them in `computed`. The docs examples (`ExternalControls`, `TourCustom`) read the ref's state through `computed` instead of React's copy-on-`onConfigChange` pattern.
+- **The built-in views list is derived from a narrow `computed` of the `views` option.** Derived from the whole options getter, it was a new array on every prop change, and a parent rendering `ref.views.state` with inline props re-rendered forever (React re-renders per commit and has no such loop).
+- The size budget for all features moved from 150 kB to 154 kB (150.06 kB with this port).

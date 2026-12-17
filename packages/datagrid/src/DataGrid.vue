@@ -50,6 +50,7 @@ import type {
   GridConfig,
   GridRow,
   ConfigChangeMeta,
+  SidebarTab,
 } from './types';
 import { useDataGrid, type UseDataGridOptions } from './core/useDataGrid';
 import { isSystemColumn } from './core/columns';
@@ -132,6 +133,16 @@ const checkboxSelection = computed(() => props.checkboxSelection ?? props.select
 const sidebarTabs = computed(() => resolveSidebarTabs(props.sidebar));
 // With every tab off there is nothing to show, so there is no sidebar or toggle.
 const sidebarEnabled = computed(() => (props.sidebar?.enabled ?? true) && sidebarTabs.value.length > 0);
+// The panel shown lives here, not in the sidebar, so `ref.openSidebar(tab)` can choose it.
+const chosenTab = ref<SidebarTab | undefined>(props.sidebar?.defaultTab);
+// A tab that isn't shown (an old defaultTab, or one turned off later) falls back to the first.
+const sidebarTab = computed<SidebarTab>(() =>
+  chosenTab.value && sidebarTabs.value.includes(chosenTab.value) ? chosenTab.value : (sidebarTabs.value[0] ?? 'columns'),
+);
+const setSidebarTab = (tab: SidebarTab) => (chosenTab.value = tab);
+// Where focus goes when a panel opened from outside (no button strip) closes: the control that opened it.
+let sidebarOpener: HTMLElement | null = null;
+const sidebarReturnFocus = () => (sidebarOpener?.isConnected ? sidebarOpener : scrollRef.value);
 const isRtl = computed(() => props.dir === 'rtl');
 const classNames = computed(() => props.classNames ?? {});
 
@@ -486,6 +497,10 @@ watch(
 // Its binding can only be turned off.
 const pasteBinding = computed(() => props.hotkeys?.bindings?.paste);
 const pasteEnabled = computed(() => props.hotkeys?.enabled !== false && pasteBinding.value !== null);
+useWarnOnce(
+  () => props.toolbarControls?.sidebarToggle !== undefined,
+  '[DataGrid] toolbarControls.sidebarToggle is deprecated and does nothing: the sidebar has its own buttons. Use ref.openSidebar() for your own control.',
+);
 useWarnOnce(
   () => pasteBinding.value !== undefined && pasteBinding.value !== null && pasteBinding.value !== 'Mod+V',
   "[DataGrid] hotkeys.bindings.paste can only be null (paste off). Paste follows the browser's paste shortcut.",
@@ -974,6 +989,17 @@ const api: DataGridRef<TData> = {
   copySelection: () => copySelection(),
   autosizeColumns: autosize,
   sizeColumnsToFit,
+  setSearch: (text) => grid.actions.setGlobalFilter(text),
+  openSidebar: (tab) => {
+    if (!sidebarEnabled.value) return;
+    sidebarOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (tab) setSidebarTab(tab);
+    grid.actions.toggleSidebar(true);
+  },
+  closeSidebar: () => grid.actions.toggleSidebar(false),
+  openShortcuts: () => (shortcutsOpen.value = true),
+  // useViews returns one object with live fields, so a held `ref.views` always shows the current views.
+  views: grid.views,
   setPagination: (next) => grid.pagination?.setPagination(next),
   scrollToRow: (index) => rowVirtualizer.value.scrollToIndex(index, { align: 'start' }),
   refresh: () => grid.data.refresh(),
@@ -1122,7 +1148,7 @@ const sidebarLeft = computed(() => props.sidebar?.position === 'left');
 const viewsEnabled = computed(() => !!props.storage || !!props.views?.length || sidebarTabs.value.includes('views'));
 /** The built-in toolbar, handed to the `toolbar` slot or prop (renders nothing with `showToolbar: false`). */
 const DefaultToolbar: FunctionalComponent = () =>
-  props.showToolbar ? h(Toolbar, { controls: props.toolbarControls, sidebarEnabled: sidebarEnabled.value, viewsEnabled: viewsEnabled.value }) : null;
+  props.showToolbar ? h(Toolbar, { controls: props.toolbarControls, viewsEnabled: viewsEnabled.value }) : null;
 const toolbarNode = (): VNodeChild =>
   slots.toolbar ? slots.toolbar({ defaultToolbar: DefaultToolbar }) : props.toolbar ? props.toolbar(h(DefaultToolbar)) : h(DefaultToolbar);
 
@@ -1173,7 +1199,15 @@ const onScrollFocus = (e: FocusEvent) => {
       </button>
     </div>
     <div class="flex min-h-0 flex-1">
-      <ColumnsSidebar v-if="sidebarEnabled && sidebarLeft" :options="props.sidebar ?? {}" :tabs="sidebarTabs" :open="showSidebar" />
+      <ColumnsSidebar
+        v-if="sidebarEnabled && sidebarLeft"
+        :options="props.sidebar ?? {}"
+        :tabs="sidebarTabs"
+        :open="showSidebar"
+        :tab="sidebarTab"
+        :return-focus="sidebarReturnFocus"
+        @tab-change="setSidebarTab"
+      />
       <div
         ref="scrollRef"
         :role="grid.tree || grid.grouped ? 'treegrid' : 'grid'"
@@ -1226,7 +1260,15 @@ const onScrollFocus = (e: FocusEvent) => {
         </div>
         <FooterTotals v-else-if="props.showFooterTotals" />
       </div>
-      <ColumnsSidebar v-if="sidebarEnabled && !sidebarLeft" :options="props.sidebar ?? {}" :tabs="sidebarTabs" :open="showSidebar" />
+      <ColumnsSidebar
+        v-if="sidebarEnabled && !sidebarLeft"
+        :options="props.sidebar ?? {}"
+        :tabs="sidebarTabs"
+        :open="showSidebar"
+        :tab="sidebarTab"
+        :return-focus="sidebarReturnFocus"
+        @tab-change="setSidebarTab"
+      />
     </div>
     </ColumnDndContext>
     <Pager />

@@ -90,13 +90,15 @@ describe('the exposed ref', () => {
   const METHODS = [
     'getConfig', 'setConfig', 'resetConfig', 'exportConfig', 'importConfig', 'undo', 'redo', 'canUndo', 'canRedo',
     'getSelectedRows', 'getSelectionState', 'clearSelection', 'selectAll', 'exportData', 'copySelection', 'autosizeColumns', 'sizeColumnsToFit',
+    'setSearch', 'openSidebar', 'closeSidebar', 'openShortcuts',
     'setPagination', 'scrollToRow', 'refresh', 'focus', 'expandAll', 'collapseAll', 'setDetailExpanded', 'startEditing', 'stopEditing',
   ] as const satisfies readonly (keyof DataGridRef<Item>)[];
 
-  test('exposes all 26 DataGridRef methods', () => {
+  test('exposes all 30 DataGridRef methods and the views object', () => {
     const { api } = renderGrid({ data });
     for (const name of METHODS) expect(typeof api()[name], name).toBe('function');
-    expect(METHODS).toHaveLength(26);
+    expect(METHODS).toHaveLength(30);
+    expect(typeof api().views.saveAsNew).toBe('function');
   });
 
   test('config methods round-trip a layout, and it can be undone', async () => {

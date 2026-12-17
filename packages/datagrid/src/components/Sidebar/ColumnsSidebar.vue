@@ -17,13 +17,21 @@ const icons = { columns: IconColumns, filters: IconFilter, views: IconViews } sa
  * shown, and the open panel beside it. A button opens its panel; the open panel's button closes it.
  * Which panel is open is session state; the config only stores whether the sidebar is open.
  */
-const props = defineProps<{ options: SidebarOptions; tabs: SidebarTab[]; open: boolean }>();
+const props = defineProps<{
+  options: SidebarOptions;
+  tabs: SidebarTab[];
+  open: boolean;
+  /** The panel to show (the grid keeps it, so `ref.openSidebar(tab)` can choose it). */
+  tab: SidebarTab;
+  /** Where focus goes when the panel closes and there is no button strip to return to. */
+  returnFocus: () => HTMLElement | null;
+}>();
+const emit = defineEmits<{ tabChange: [tab: SidebarTab] }>();
 const ui = useGridUi();
 const t = computed(() => ui.grid.locale);
 const uid = useId();
-const selected = ref<SidebarTab | undefined>(props.options.defaultTab);
-// A tab that isn't shown (an old defaultTab, or one turned off later) falls back to the first.
-const tab = computed<SidebarTab>(() => (selected.value && props.tabs.includes(selected.value) ? selected.value : (props.tabs[0] ?? 'columns')));
+const tab = computed(() => props.tab);
+const buttons = computed(() => props.options.buttons !== false);
 const searchInput = ref('');
 const search = ref('');
 const debounced = useDebouncer(
@@ -37,9 +45,10 @@ const start = computed(() => props.options.position === 'left');
 const tabId = (id: SidebarTab) => `${uid}-tab-${id}`;
 const panelId = `${uid}-panel`;
 
-// The close button goes away with the panel; hand focus to the panel's button rather than <body>.
+// The close button goes away with the panel; hand focus to the panel's button (or, without the strip, the
+// control that opened it) rather than <body>.
 const closePanel = () => {
-  document.getElementById(tabId(tab.value))?.focus();
+  (buttons.value ? document.getElementById(tabId(tab.value)) : props.returnFocus())?.focus();
   ui.grid.actions.toggleSidebar(false);
 };
 const choose = (id: SidebarTab) => {
@@ -47,7 +56,7 @@ const choose = (id: SidebarTab) => {
     ui.grid.actions.toggleSidebar(false);
     return;
   }
-  selected.value = id;
+  emit('tabChange', id);
   if (!props.open) ui.grid.actions.toggleSidebar(true);
 };
 const onTabKey = (e: KeyboardEvent) => {
@@ -59,7 +68,7 @@ const onTabKey = (e: KeyboardEvent) => {
   e.preventDefault();
   const next = list[to] as SidebarTab;
   // Moving selects the panel to show; a closed sidebar stays closed until Enter, Space or a click.
-  selected.value = next;
+  emit('tabChange', next);
   ((e.currentTarget as HTMLElement).parentElement?.querySelector(`#${CSS.escape(tabId(next))}`) as HTMLElement | null)?.focus();
 };
 const onSearch = (e: Event) => {
@@ -81,12 +90,12 @@ const onSearch = (e: Event) => {
       <div
         v-if="part === 'panel' && open"
         :id="panelId"
-        role="tabpanel"
-        :aria-labelledby="tabId(tab)"
+        :role="buttons ? 'tabpanel' : undefined"
+        :aria-labelledby="buttons ? tabId(tab) : `${uid}-title`"
         :class="`relative z-10 flex w-80 min-w-0 flex-col border-dg-border bg-dg-bg shadow-dg-menu ${start ? 'border-e' : 'border-s'}`"
       >
         <div class="flex items-center justify-between gap-2 border-b border-dg-border bg-dg-header px-3 py-2">
-          <span data-dg-sidebar-title="" class="truncate text-sm font-semibold text-dg-header-text">{{ labels[tab] }}</span>
+          <span :id="`${uid}-title`" data-dg-sidebar-title="" class="truncate text-sm font-semibold text-dg-header-text">{{ labels[tab] }}</span>
           <button
             type="button"
             :aria-label="t.close"
@@ -113,7 +122,7 @@ const onSearch = (e: Event) => {
         </div>
       </div>
       <div
-        v-else-if="part === 'strip'"
+        v-else-if="part === 'strip' && buttons"
         role="tablist"
         :aria-label="t.columns"
         aria-orientation="vertical"

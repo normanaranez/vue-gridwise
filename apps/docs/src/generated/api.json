@@ -959,6 +959,13 @@
         "defaultValue": "'right'"
       },
       {
+        "name": "buttons",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows the strip of panel buttons on the grid's edge. Set to `false` to open the panels only from your own\ncontrols, with `ref.openSidebar()` and `ref.closeSidebar()`.",
+        "defaultValue": "true"
+      },
+      {
         "name": "columns",
         "type": "boolean",
         "optional": true,
@@ -1033,8 +1040,7 @@
         "name": "sidebarToggle",
         "type": "boolean",
         "optional": true,
-        "description": "The sidebar toggle. Also needs the sidebar enabled (`sidebar.enabled`). Its shortcut works either way.",
-        "defaultValue": "false"
+        "description": ""
       }
     ]
   },
@@ -1954,6 +1960,36 @@
         "type": "() => void",
         "optional": false,
         "description": "Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step)."
+      },
+      {
+        "name": "setSearch",
+        "type": "(text: string) => void",
+        "optional": false,
+        "description": "Searches all columns, like the toolbar's search box (which shows the same text). An empty string clears it."
+      },
+      {
+        "name": "openSidebar",
+        "type": "(tab?: SidebarTab) => void",
+        "optional": false,
+        "description": "Opens the sidebar on a panel. Without `tab`, it opens on the last panel shown; a tab the sidebar doesn't show\nopens the first one. Does nothing when the sidebar is turned off (`sidebar.enabled`)."
+      },
+      {
+        "name": "closeSidebar",
+        "type": "() => void",
+        "optional": false,
+        "description": "Closes the sidebar."
+      },
+      {
+        "name": "openShortcuts",
+        "type": "() => void",
+        "optional": false,
+        "description": "Opens the keyboard shortcuts dialog."
+      },
+      {
+        "name": "views",
+        "type": "ViewsApi",
+        "optional": false,
+        "description": "Saved views: the list and the current view (`state`, `activeView`, `modified`) and actions (`apply`,\n`saveAsNew`, `saveActive`, `rename`, `duplicate`, `remove`, `setDefault`, `clearActive`). Read it again after a\nchange; it is live."
       },
       {
         "name": "setPagination",

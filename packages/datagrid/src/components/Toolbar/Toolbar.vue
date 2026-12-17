@@ -7,22 +7,21 @@ import GlobalSearch from '../../features/filter/GlobalSearch.vue';
 import ExportMenu from '../../features/export/ExportMenu.vue';
 import Popover from '../Menu/Popover.vue';
 import ViewsPanel from '../Sidebar/ViewsPanel.vue';
-import { IconColumns, IconDownload, IconKeyboard, IconRedo, IconUndo, IconViews } from '../Icons';
+import { IconDownload, IconKeyboard, IconRedo, IconUndo, IconViews } from '../Icons';
 
 const iconBtn =
   'inline-flex h-8 items-center gap-1.5 rounded-dg px-2 text-dg-text hover:bg-dg-hover disabled:opacity-40 aria-pressed:bg-dg-hover aria-expanded:bg-dg-hover';
 
-const DEFAULT_CONTROLS: Required<ToolbarControls> = {
+const DEFAULT_CONTROLS: Required<Omit<ToolbarControls, 'sidebarToggle'>> = {
   search: true,
   undoRedo: false,
   density: false,
   export: false,
   shortcuts: false,
-  sidebarToggle: false,
 };
 
-/** Search, views, undo/redo, density, export, shortcuts and the sidebar toggle. */
-const props = defineProps<{ controls?: ToolbarControls; sidebarEnabled: boolean; viewsEnabled: boolean }>();
+/** Search, views, undo/redo, density, export and shortcuts. */
+const props = defineProps<{ controls?: ToolbarControls; viewsEnabled: boolean }>();
 const ui = useGridUi();
 const controls = computed(() => ({ ...DEFAULT_CONTROLS, ...props.controls }));
 // Undo and redo cover edits and layout changes on one timeline.
@@ -91,17 +90,6 @@ const active = computed(() => ui.grid.views.activeView);
     <ExportMenu :anchor="exportRef ?? toolbarRef" :open="ui.exportMenuOpen" @close="ui.setExportMenuOpen(false)" />
     <button v-if="controls.shortcuts" type="button" :class="iconBtn" :aria-label="t.shortcuts" :title="title(t.shortcuts, 'help')" @click="ui.openShortcuts()">
       <IconKeyboard />
-    </button>
-    <button
-      v-if="sidebarEnabled && controls.sidebarToggle"
-      type="button"
-      :class="iconBtn"
-      :aria-label="t.toggleSidebar"
-      :title="title(t.toggleSidebar, 'toggleSidebar')"
-      :aria-pressed="!!ui.grid.config.sidebarOpen"
-      @click="ui.grid.actions.toggleSidebar()"
-    >
-      <IconColumns />
     </button>
   </div>
 </template>
