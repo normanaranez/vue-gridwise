@@ -32,8 +32,11 @@ test('a nested grid in a panel keeps its own keyboard', async ({ page }) => {
   let nested: Locator | null = null;
   for (const id of ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']) {
     await grid.locator(`[role="row"][data-row-id="${id}"]`).getByRole('button', { name: 'Expand row' }).click();
+    // Orders arrive after a delay, and isVisible() doesn't wait: let the panel finish loading before deciding.
+    await expect(grid.locator('[data-dg-detail]').first()).toBeVisible();
+    await expect(grid.getByText('Loading orders…')).toHaveCount(0);
     const candidate = page.getByRole('grid', { name: /^Orders of / });
-    if (await candidate.first().isVisible({ timeout: 1500 }).catch(() => false)) {
+    if ((await candidate.count()) > 0) {
       nested = candidate.first();
       break;
     }

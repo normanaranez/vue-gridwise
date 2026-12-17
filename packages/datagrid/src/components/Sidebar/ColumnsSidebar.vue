@@ -100,7 +100,7 @@ const onSearch = (e: Event) => {
             type="button"
             :aria-label="t.close"
             :title="t.close"
-            class="inline-flex size-7 shrink-0 items-center justify-center rounded-dg text-dg-muted hover:bg-dg-hover hover:text-dg-text"
+            class="inline-flex size-7 shrink-0 items-center justify-center rounded-dg text-dg-header-text hover:bg-dg-bg hover:text-dg-text"
             @click="closePanel"
           >
             <IconClose />
@@ -140,7 +140,7 @@ const onSearch = (e: Event) => {
           :tabindex="tab === id ? 0 : -1"
           :title="labels[id]"
           :class="`flex flex-col items-center gap-2 py-3 text-xs ${start ? 'border-e-2' : 'border-s-2'} ${
-            open && tab === id ? 'border-dg-accent bg-dg-bg font-semibold text-dg-accent' : 'border-transparent text-dg-muted hover:bg-dg-hover hover:text-dg-text'
+            open && tab === id ? 'border-dg-accent bg-dg-bg font-semibold text-dg-accent' : 'border-transparent text-dg-header-text hover:bg-dg-bg hover:text-dg-text'
           }`"
           @click="choose(id)"
           @keydown="onTabKey"
