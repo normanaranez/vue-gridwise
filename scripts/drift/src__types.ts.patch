@@ -69,7 +69,7 @@
    dataSource?: ExternalDataSource<TData>;
    /**
     * Server data: loads every row matching the current sort and filters for an `'all'` export. Without it, an `'all'`
-@@ -786,9 +797,9 @@ export interface DataGridProps<TData extends RowData> {
+@@ -791,9 +802,9 @@ export interface DataGridProps<TData extends RowData> {
    hotkeys?: HotkeysOptions;
  
    /** Called when a row is clicked. */
@@ -81,7 +81,7 @@
    /** Called when a cell is clicked. */
    onCellClick?: (params: CellEventParams<TData>) => void;
    /** Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. */
-@@ -823,13 +834,13 @@ export interface DataGridProps<TData extends RowData> {
+@@ -828,13 +839,13 @@ export interface DataGridProps<TData extends RowData> {
    /** Changes the items of a column's header menu. Gets the built-in items and returns the items to show. */
    getContextMenuItems?: (params: ContextMenuParams<TData>) => ContextMenuItem[];
    /** Shown when there are no rows to display. */
@@ -99,7 +99,7 @@
  
    /**
     * Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and
-@@ -847,7 +858,7 @@ export interface DataGridProps<TData extends RowData> {
+@@ -852,7 +863,7 @@ export interface DataGridProps<TData extends RowData> {
     * Renders a detail panel under a row when it's expanded (master-detail). Adds an expand column. Ignored with
     * `treeData`, and turns row grouping off.
     */
@@ -108,7 +108,7 @@
    /** Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. */
    hasDetail?: BivariantFn<[row: TData], boolean>;
    /** Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. @default 'auto' */
-@@ -899,7 +910,7 @@ export interface TreeDataCommonOptions<TData extends RowData> {
+@@ -904,7 +915,7 @@ export interface TreeDataCommonOptions<TData extends RowData> {
      /** Show the number of children after a parent's label. */
      showChildCount?: boolean;
      /** Custom label content; indentation and the expand button are added around it. */
@@ -117,7 +117,7 @@
    };
    /** How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. */
    defaultExpanded?: number;
-@@ -951,6 +962,65 @@ export type TreeDataOptions<TData extends RowData> = TreeDataCommonOptions<TData
+@@ -956,6 +967,65 @@ export type TreeDataOptions<TData extends RowData> = TreeDataCommonOptions<TData
    );
  
  /** The grid's undo timeline: cell edits and layout changes in the order they happened (`grid.history`). */
@@ -183,7 +183,7 @@
  export interface GridHistory {
    /** Undoes the latest step, an edit or a layout change. */
    undo: () => void;
-@@ -978,7 +1048,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -983,7 +1053,7 @@ export interface DataGridRef<TData extends RowData> {
    undo: () => void;
    /** Redoes the latest undone step. */
    redo: () => void;
@@ -192,7 +192,7 @@
    canUndo: () => boolean;
    /** Whether `redo` has a step to redo, as of the last render. */
    canRedo: () => boolean;
-@@ -1015,7 +1085,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -1020,7 +1090,7 @@ export interface DataGridRef<TData extends RowData> {
    /**
     * Saved views: the list and the current view (`state`, `activeView`, `modified`) and actions (`apply`,
     * `saveAsNew`, `saveActive`, `rename`, `duplicate`, `remove`, `setDefault`, `clearActive`). Read it again after a

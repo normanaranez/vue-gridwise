@@ -110,6 +110,7 @@ const props = withDefaults(defineProps<DataGridComponentProps<TData>>(), {
   showToolbar: true,
   copyHeaders: false,
   height: 480,
+  width: '100%',
   // Tri-state and optional booleans: unset means what React's `undefined` means, never `false`.
   checkboxSelection: undefined,
   manualSorting: undefined,
@@ -1177,7 +1178,13 @@ const onScrollFocus = (e: FocusEvent) => {
     :data-dg-theme="theme.name"
     :data-dg-density="density"
     :class="`dg-root relative flex flex-col overflow-hidden border border-dg-border ${classNames.root ?? ''}`"
-    :style="{ ...cssVars, height: typeof props.height === 'number' ? `${props.height}px` : props.height }"
+    :style="{
+      ...cssVars,
+      height: typeof props.height === 'number' ? `${props.height}px` : props.height,
+      width: typeof props.width === 'number' ? `${props.width}px` : props.width,
+      // border-box: the root has a border, and an app without a CSS reset would make '100%' overflow by 2px.
+      boxSizing: 'border-box',
+    }"
   >
     <RenderNode :node="toolbarNode()" />
     <ColumnDndContext :axis="props.showGroupPanel && grid.groupingEnabled ? 'free' : 'horizontal'" :on-move="onHeaderDrop" :get-label="grid.getLabel">

@@ -39,6 +39,20 @@ createApp(App).use(GridWise).mount('#app');
 
 Every row needs a stable id: pass `getRowId`. The grid uses it for selection, persistence and virtualization.
 
+## Size
+
+The grid is 480px tall and as wide as its container. Set either with `height` and `width`: a number is pixels, a string is any CSS length.
+
+<Example name="GridSize" />
+
+```vue
+<DataGrid :columns="columns" :data="rows" :get-row-id="(r) => r.id" :width="360" height="100%" />
+```
+
+- The default width is `'100%'`, so the grid fills its container even inside a flex row. Pass `width="auto"` to size it by its content there instead.
+- `height="100%"` fills a container that has a height of its own, such as a flex column.
+- With [`fitColumns`](/features/resizing), the columns fit whatever width the grid gets.
+
 ## Entry points
 
 | Import | What it gives you |
