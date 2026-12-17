@@ -1,6 +1,6 @@
 {
   "name": "@gridwise/vue",
-  "version": "2.6.1",
+  "version": "2.6.2",
   "description": "AG Grid-style data grid for Vue built on TanStack Table, Virtual and Tailwind CSS",
   "keywords": [
     "vue",

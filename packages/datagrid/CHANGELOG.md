@@ -1,5 +1,11 @@
 # @gridwise/vue
 
+## 2.6.2
+
+### Patch Changes
+
+- [#27](https://github.com/normanaranez/vue-gridwise/pull/27) [`456defd`](https://github.com/normanaranez/vue-gridwise/commit/456defdd8bd7e4435e78f421f26529718d373736) Thanks [@normanaranez](https://github.com/normanaranez)! - `fit-columns` grids no longer blink when their rows and columns both only just overflow. The grid now always keeps room for its vertical scrollbar while `fit-columns` is on, so the fitted widths don't change as the scrollbar comes and goes (each scrollbar used to make the other appear and disappear, refitting the columns every frame). If you added `scrollbar-gutter: stable` to the grid yourself as a workaround, you can remove it.
+
 ## 2.6.1
 
 ### Patch Changes
