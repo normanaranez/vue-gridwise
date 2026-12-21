@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "pnpm api && vite",
     "build": "pnpm api && vue-tsc -b && vite build",
+    "prerender": "node scripts/prerender.ts",
     "typecheck": "vue-tsc -b",
     "lint": "oxlint",
     "preview": "vite preview",

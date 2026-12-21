@@ -3,6 +3,7 @@ import Bento from '../landing/Bento.vue';
 import CodeToResult from '../landing/CodeToResult.vue';
 import Community from '../landing/Community.vue';
 import Comparison from '../landing/Comparison.vue';
+import Frameworks from '../landing/Frameworks.vue';
 import Hero from '../landing/Hero.vue';
 import LazyMount from '../landing/LazyMount.vue';
 import PerfShowcase from '../landing/PerfShowcase.vue';
@@ -80,6 +81,8 @@ const FEATURES: { title: string; items: { to: string; name: string; text: string
     </section>
 
     <Comparison />
+
+    <Frameworks />
 
     <section class="ov-section" aria-labelledby="included">
       <div class="ov-container">

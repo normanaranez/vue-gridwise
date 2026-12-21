@@ -3,6 +3,8 @@ export interface NavPage {
   title: string;
   /** Extra words for the nav search. */
   keywords?: string;
+  /** Search-result snippet; by default the build takes the page's opening prose. */
+  description?: string;
   advanced?: boolean;
   /** `full`: no sidebar or table of contents (landing page, playground). */
   layout?: 'full';
@@ -19,15 +21,15 @@ export const nav: NavSection[] = [
     title: 'Getting Started',
     pages: [
       { slug: '', title: 'Overview', keywords: 'features kitchen sink demo', layout: 'full' },
-      { slug: 'getting-started', title: 'Getting Started', keywords: 'install tailwind css vite nuxt setup' },
-      { slug: 'playground', title: 'Playground', keywords: 'try toggles code generator' },
+      { slug: 'getting-started', title: 'Getting Started', keywords: 'install tailwind css vite nuxt setup', description: 'Install @gridwise/vue, import its stylesheet, register the component and render your first Vue data grid, then size it and pick an entry point.' },
+      { slug: 'playground', title: 'Playground', keywords: 'try toggles code generator', description: 'Try GridWise in the browser: turn grid features on and off, see the Vue data grid update live, then copy the generated code into your app.' },
     ],
   },
   {
     title: 'Features',
     pages: [
       { slug: 'features/sorting', title: 'Sorting', keywords: 'multi sort server' },
-      { slug: 'features/filtering', title: 'Filtering', keywords: 'text number date set quick search global' },
+      { slug: 'features/filtering', title: 'Filtering', keywords: 'text number date set quick search global', description: 'Text, number, date and set filters per column, filter chips above the grid and a quick search box, on client data or sent to your server.' },
       { slug: 'features/row-selection', title: 'Row Selection', keywords: 'checkbox select all pages' },
       { slug: 'features/virtualization', title: 'Virtualization', keywords: 'performance 100k rows columns' },
       { slug: 'features/infinite-scroll', title: 'Infinite Scroll', keywords: 'fetchPage pagination vue query cursor' },
@@ -45,7 +47,7 @@ export const nav: NavSection[] = [
       { slug: 'features/alignment', title: 'Alignment', keywords: 'left center right' },
       { slug: 'features/column-colors', title: 'Column Colors', keywords: 'background colour color header cell conditional formatting heatmap' },
       { slug: 'features/sidebar', title: 'Columns Sidebar', keywords: 'tool panel visibility' },
-      { slug: 'features/toolbar', title: 'Toolbar', keywords: 'toolbar controls search undo redo density export shortcuts buttons' },
+      { slug: 'features/toolbar', title: 'Toolbar', keywords: 'toolbar controls search undo redo density export shortcuts buttons', description: 'The toolbar above the grid: search, undo and redo, density, export, views and shortcuts. Choose which controls show with toolbar-controls.' },
       { slug: 'features/external-controls', title: 'External Controls', keywords: 'custom toolbar own buttons ref api open sidebar search views export shortcuts headless' },
       { slug: 'features/persistence', title: 'Config Persistence', keywords: 'save layout undo redo localStorage' },
       { slug: 'features/saved-views', title: 'Saved Views', keywords: 'views layouts' },
@@ -71,7 +73,7 @@ export const nav: NavSection[] = [
       { slug: 'api/props', title: 'Props' },
       { slug: 'api/column-def', title: 'ColumnDef & meta', keywords: 'columns meta align filterType' },
       { slug: 'api/events', title: 'Events', keywords: 'callbacks onRowClick onConfigChange' },
-      { slug: 'api/ref', title: 'Ref methods', keywords: 'imperative getConfig exportData' },
+      { slug: 'api/ref', title: 'Ref methods', keywords: 'imperative getConfig exportData', description: 'Control the grid from outside through a template ref: read and set the config, export data, expand rows, open the sidebar, scroll to a row and more.' },
       { slug: 'api/config', title: 'GridConfig schema', keywords: 'version migrate persistence' },
       { slug: 'api/storage', title: 'Storage adapter', keywords: 'localStorage api backend' },
     ],
@@ -79,7 +81,7 @@ export const nav: NavSection[] = [
   {
     title: 'Examples',
     pages: [
-      { slug: 'recipes', title: 'Recipes', keywords: 'url graphql rest websocket modal' },
+      { slug: 'recipes', title: 'Recipes', keywords: 'url graphql rest websocket modal', description: 'Recipes for common setups: keeping the view in the URL, GraphQL backends, live updates, grids in modals and saving layouts per user.' },
     ],
   },
   {
@@ -94,3 +96,10 @@ export const nav: NavSection[] = [
 ];
 
 export const allPages = nav.flatMap((s) => s.pages);
+
+/** The site's own title, used for the overview page and as the suffix of every other page's title. */
+export const siteTitle = 'GridWise — the fast, flexible Vue data grid';
+
+/** The browser-tab and search-result title of a page; the build plugin writes the same one into its HTML. */
+export const pageTitle = (page: NavPage | undefined) =>
+  !page || page.slug === '' ? siteTitle : `${page.title} — GridWise Vue Data Grid`;

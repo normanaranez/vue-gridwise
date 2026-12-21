@@ -3,6 +3,7 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import RepoLinks from './RepoLinks.vue';
 import SideNav from './SideNav.vue';
 import ExampleSettings from './site/ExampleSettings.vue';
+import FrameworkSwitcher from './site/FrameworkSwitcher.vue';
 import { CloseIcon } from './site/Icons';
 import SponsorButton from './site/SponsorButton.vue';
 
@@ -67,6 +68,7 @@ onBeforeUnmount(teardown);
         <RepoLinks />
         <SponsorButton />
       </div>
+      <FrameworkSwitcher class="self-start" />
       <ExampleSettings show-label />
       <SideNav @navigate="emit('close')" />
     </div>

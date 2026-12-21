@@ -3,6 +3,7 @@ import RepoLinks from '../RepoLinks.vue';
 import BrandLogo from './BrandLogo.vue';
 import CoffeeButton from './CoffeeButton.vue';
 import ExampleSettings from './ExampleSettings.vue';
+import FrameworkSwitcher from './FrameworkSwitcher.vue';
 import { MenuIcon } from './Icons';
 import SponsorButton from './SponsorButton.vue';
 import ThemeToggle from './ThemeToggle.vue';
@@ -35,6 +36,7 @@ const version = __LIB_VERSION__;
       </button>
       <BrandLogo />
       <span class="hidden rounded-full border border-line px-2 py-0.5 font-mono text-[11px] text-fg-muted sm:inline">v{{ version }}</span>
+      <FrameworkSwitcher class="ms-2 hidden md:block" />
       <nav aria-label="Main" class="ms-4 hidden items-center gap-1 lg:flex">
         <RouterLink v-for="l in LINKS" :key="l.to" v-slot="{ href, navigate, isActive }" :to="l.to" custom>
           <a
