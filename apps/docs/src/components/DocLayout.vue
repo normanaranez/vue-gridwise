@@ -14,6 +14,15 @@ const slug = computed(() => route.path.replace(/^\/|\/$/g, ''));
 const page = computed(() => allPages.find((p) => p.slug === slug.value));
 const full = computed(() => page.value?.layout === 'full');
 
+// A prerendered page is already on screen when the app mounts: skip the fade-ins until the first navigation.
+const firstPath = route.path;
+watch(
+  () => route.path,
+  (path) => {
+    if (path !== firstPath) document.documentElement.classList.remove('gw-prerendered');
+  },
+);
+
 // The built HTML of each route carries its own head; keep it right after client-side navigation too.
 watch(
   [page, slug],

@@ -193,3 +193,13 @@
 .gw-page-in {
   animation: gw-page-in 0.35s var(--ease-out-soft);
 }
+
+/* Prerendered HTML is already on screen when the app takes over (main.ts), so nothing fades in until the first navigation. */
+.gw-prerendered .gw-page-in {
+  animation: none;
+}
+.gw-prerendered .gw-reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}

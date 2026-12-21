@@ -16,6 +16,10 @@ test('the header switches to the same page in another framework', async ({ page 
   await expect(switcher.getByRole('link', { name: /React/ })).toHaveAttribute('href', 'https://normanaranez.github.io/react-gridwise/features/sorting');
   await expect(switcher.getByRole('link', { name: /Angular/ })).toHaveAttribute('href', 'https://normanaranez.github.io/angular-gridwise/features/sorting');
 
+  // Clicking the list's own text (not a link) keeps it open.
+  await switcher.getByText('GridWise for').click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+
   // Escape closes the list and gives focus back to the button.
   await page.keyboard.press('Escape');
   await expect(button).toHaveAttribute('aria-expanded', 'false');

@@ -96,7 +96,9 @@ export function seoPages(siteUrl: string): Plugin {
       for (const page of allPages) {
         const url = siteUrl + page.slug;
         urls.push(url);
-        const html = template.replace(siteHead, headFor(page, url, page.description ?? describePage(page.slug, siteDescription), image));
+        // A function replacement, so `$&` and the like in page text stay literal.
+        const head = headFor(page, url, page.description ?? describePage(page.slug, siteDescription), image);
+        const html = template.replace(siteHead, () => head);
         const file = resolve(outDir, page.slug ? `${page.slug}.html` : 'index.html');
         mkdirSync(dirname(file), { recursive: true });
         writeFileSync(file, html);
@@ -105,7 +107,7 @@ export function seoPages(siteUrl: string): Plugin {
       // Unknown URLs still load the app (which shows "Page not found") but stay out of the index.
       writeFileSync(
         resolve(outDir, '404.html'),
-        template.replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />\n    <meta name="robots" content="noindex" />'),
+        template.replace('<meta charset="UTF-8" />', () => '<meta charset="UTF-8" />\n    <meta name="robots" content="noindex" />'),
       );
 
       const today = new Date().toISOString().slice(0, 10);

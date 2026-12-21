@@ -27,23 +27,27 @@ const path = computed(() => route.path.replace(/^\//, '') + route.hash);
 const onPointer = (e: PointerEvent) => {
   if (!root.value?.contains(e.target as Node)) openOn.value = null;
 };
-watch(open, (isOpen) => {
-  if (isOpen) document.addEventListener('pointerdown', onPointer);
-  else document.removeEventListener('pointerdown', onPointer);
-});
-onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointer));
-
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && open.value) {
-    // Close only the list, not a drawer around it.
-    e.stopPropagation();
-    setOpen(false);
-    button.value?.focus();
-  }
+// On the document, because clicking the list's own text leaves focus on the body; in the capture
+// phase, so stopping it keeps a drawer around the switcher from closing too.
+const onKey = (e: KeyboardEvent) => {
+  if (e.key !== 'Escape') return;
+  e.stopPropagation();
+  openOn.value = null;
+  button.value?.focus();
+};
+function listen(on: boolean) {
+  const method = on ? 'addEventListener' : 'removeEventListener';
+  document[method]('pointerdown', onPointer as EventListener);
+  document[method]('keydown', onKey as EventListener, true);
 }
+watch(open, listen);
+onBeforeUnmount(() => listen(false));
 
 function onFocusout(e: FocusEvent) {
-  if (open.value && !root.value?.contains(e.relatedTarget as Node | null)) setOpen(false);
+  // Only when focus moves to something else: clicking the list's own text blurs to nothing
+  // (outside clicks are handled on pointerdown).
+  const next = e.relatedTarget as Node | null;
+  if (open.value && next && !root.value?.contains(next)) setOpen(false);
 }
 
 const itemClass = (isCurrent: boolean) =>
@@ -51,7 +55,7 @@ const itemClass = (isCurrent: boolean) =>
 </script>
 
 <template>
-  <nav ref="root" aria-label="Framework" class="relative" @keydown="onKeydown" @focusout="onFocusout">
+  <nav ref="root" aria-label="Framework" class="relative" @focusout="onFocusout">
     <button
       ref="button"
       type="button"

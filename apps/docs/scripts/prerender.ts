@@ -33,7 +33,11 @@ try {
     await tab.goto(new URL(page.slug, origin).href, { waitUntil: 'networkidle' });
     await tab.locator('#content').waitFor();
     await tab.getByText('Loading…', { exact: true }).waitFor({ state: 'detached' }).catch(() => undefined);
-    const html = await tab.locator('#app').evaluate((el) => el.innerHTML);
+    const html = await tab.locator('#app').evaluate((el) => {
+      // Sections that fade in on scroll start hidden; show them all, so readers without JavaScript see them.
+      for (const node of el.querySelectorAll('.gw-reveal')) node.classList.add('is-visible');
+      return el.innerHTML;
+    });
     if (!html.includes('id="content"')) throw new Error(`prerender: /${page.slug} rendered no content`);
     snapshots.set(page.slug, html);
     await tab.close();
@@ -48,6 +52,8 @@ for (const [slug, html] of snapshots) {
   const file = resolve(dist, slug ? `${slug}.html` : 'index.html');
   const page = readFileSync(file, 'utf8');
   if (!page.includes(emptyRoot)) throw new Error(`prerender: ${file} has no empty #app (prerendered twice?)`);
-  writeFileSync(file, page.replace(emptyRoot, `<div id="app">${html}</div>`));
+  // A function replacement, so `$&` and the like in page text stay literal. The class keeps the
+  // fade-in animations off until the first client-side navigation (see DocLayout.vue).
+  writeFileSync(file, page.replace(emptyRoot, () => `<div id="app">${html}</div>`).replace('<html lang="en">', () => '<html lang="en" class="gw-prerendered">'));
 }
 console.log(`prerendered ${snapshots.size} pages`);
