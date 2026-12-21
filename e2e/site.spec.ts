@@ -88,6 +88,8 @@ test('the grid theme picker restyles the examples and is remembered', async ({ p
 test('every internal header and footer link opens a real page', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto('/');
+  // The app mounts once the first page's module has loaded, which can be after the load event.
+  await page.getByRole('banner').getByRole('link', { name: 'Docs', exact: true }).waitFor();
   const hrefs = await page
     .locator('header a[href^="/"], footer a[href^="/"]')
     .evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute('href')!))]);

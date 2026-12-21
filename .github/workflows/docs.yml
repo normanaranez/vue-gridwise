@@ -35,8 +35,14 @@ jobs:
         env:
           # Project Pages are served from https://<owner>.github.io/<repo>/
           DOCS_BASE: /${{ github.event.repository.name }}/
-      - name: SPA fallback for client-side routes
-        run: cp apps/docs/dist/index.html apps/docs/dist/404.html
+      # The build writes one HTML file per route, sitemap.xml and a noindex 404.html
+      # (apps/docs/scripts/seo-pages.ts); this puts each page's rendered text into its file.
+      - name: Install Chromium for prerendering
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Prerender docs pages
+        run: pnpm --filter docs prerender
+        env:
+          DOCS_BASE: /${{ github.event.repository.name }}/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

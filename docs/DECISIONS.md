@@ -254,3 +254,12 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **`ref.canUndo()` and `ref.canRedo()` are reactive**: they still read the history at call time (as React's do), and also track its version, so an app can wrap them in `computed`. The docs examples (`ExternalControls`, `TourCustom`) read the ref's state through `computed` instead of React's copy-on-`onConfigChange` pattern.
 - **The built-in views list is derived from a narrow `computed` of the `views` option.** Derived from the whole options getter, it was a new array on every prop change, and a parent rendering `ref.views.state` with inline props re-rendered forever (React re-renders per commit and has no such loop).
 - The size budget for all features moved from 150 kB to 154 kB (150.06 kB with this port).
+
+## Docs SEO and framework switcher (2026-12-21, from React's `feat/docs-seo`)
+
+- **Same build plugin and data as React** (`scripts/seo-pages.ts` copied as-is, `brand/frameworks.ts` with `CURRENT_FRAMEWORK = 'vue'`), so the three sites list the same frameworks and write the same head tags. Twins of React's `seo.spec` and `frameworks.spec`, with Vue's title, URLs and switcher label; the small-screen test also checks that Escape closes only the list, not the drawer.
+- **The app mounts after `router.isReady()` and the first page's module have resolved.** React preloads only the page module; a Vue app mounted before the router's first navigation renders the layout without a route for a tick. Page routes render the loaded module directly once it is loaded (a small wrapper around the async component), so the prerendered `#app` is replaced by the same page, never by "Loading…". Mounting can now come after the `load` event, so `site.spec`'s header-link test waits for the header before reading its links.
+- **`prerender` runs on Node's type stripping** (`node scripts/prerender.ts`), like `generate-api.ts`, instead of React's `tsx`, and snapshots `#app` (Vue's mount point) instead of `#root`.
+- **Getting Started has a `description` override**: the Vue page opens with the install tabs and "Vue 3.5 or newer is required", which made a poor search snippet. `<OtherFrameworks />` sits after that sentence, since the Vue page has no package paragraph.
+- **The `toolbar` and `api/ref` descriptions say `toolbar-controls` and "template ref"**, as the Vue pages do.
+
