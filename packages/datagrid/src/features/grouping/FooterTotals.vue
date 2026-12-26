@@ -3,9 +3,8 @@ import { computed } from 'vue';
 import type { RowData } from '@tanstack/vue-table';
 import type { GridColumn } from '../../types';
 import { useGridUi } from '../../components/GridContext';
-import { formatValue } from '../../core/format';
+import { combineAggregates, formatValue } from '@gridwise/core';
 import { getAggregatedValue, leafRowsOf } from './useRowGrouping';
-import { combineAggregates } from './serverGroups';
 
 const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;
 

@@ -19,9 +19,15 @@ import DateFilter from './filters/DateFilter.vue';
 import NumberFilter from './filters/NumberFilter.vue';
 import SetFilter from './filters/SetFilter.vue';
 import TextFilter from './filters/TextFilter.vue';
-import type { ColumnFilterValue, DateFilterValue, NumberFilterValue, SetFilterValue, TextFilterValue } from './filterFns';
-import { isColumnFilterValue } from './filterFns';
-import { stableStringify } from '../persistence/config';
+import {
+  isColumnFilterValue,
+  stableStringify,
+  type ColumnFilterValue,
+  type DateFilterValue,
+  type NumberFilterValue,
+  type SetFilterValue,
+  type TextFilterValue,
+} from '@gridwise/core';
 
 /** The filter editor for one column, chosen by `meta.filterType`. */
 const props = defineProps<{ column: GridColumn<RowData> }>();

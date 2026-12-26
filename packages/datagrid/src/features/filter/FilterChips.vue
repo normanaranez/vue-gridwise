@@ -1,6 +1,5 @@
 <script lang="ts">
-import type { ColumnFilterValue } from './filterFns';
-import type { GridLocale } from '../i18n/locales/en';
+import { isColumnFilterValue, type ColumnFilterValue, type GridLocale } from '@gridwise/core';
 
 export function describeFilter(v: ColumnFilterValue, t: GridLocale): string {
   switch (v.kind) {
@@ -31,7 +30,6 @@ export function describeFilter(v: ColumnFilterValue, t: GridLocale): string {
 import { computed } from 'vue';
 import { useGridUi } from '../../components/GridContext';
 import { IconClose } from '../../components/Icons';
-import { isColumnFilterValue } from './filterFns';
 
 /** One chip per active filter with a remove button, plus "Clear all filters". */
 const ui = useGridUi();

@@ -6,13 +6,13 @@ import { latest } from '../../core/latest';
 import {
   createDefaultConfig,
   migrateConfig,
-  upgradeSchema,
   parseConfig,
   sanitizeConfig,
   stableStringify,
+  upgradeSchema,
   type ConfigDefaults,
   type MigrateFn,
-} from './config';
+} from '@gridwise/core';
 
 export interface UseGridConfigOptions {
   defaults: ConfigDefaults;

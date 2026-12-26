@@ -1,6 +1,6 @@
 import type { RowData } from '@tanstack/vue-table';
 import type { GridColumn, GridRow } from '../../types';
-import { aggregate } from './aggregations';
+import { aggregate } from '@gridwise/core';
 
 /** Aggregated value of `column` over the leaf rows below a group row (or all rows). */
 export function getAggregatedValue<TData extends RowData>(

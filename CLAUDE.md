@@ -21,6 +21,7 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 | `docs/DECISIONS.md` | Every dependency choice and every intentional difference from React |
 | `docs/superpowers/{specs,plans}/` | Design specs and implementation plans |
 | `../react-gridwise` | The React source this ports. **Read-only** |
+| `../core-gridwise` | `@gridwise/core`: the framework-free logic the React, Vue, Svelte and Angular grids share (filters, editing, export, clipboard, saved config, themes, English locale) |
 
 Naming: the product is **GridWise**; the npm package is `@gridwise/vue`; the component is `<DataGrid>`.
 
@@ -28,7 +29,7 @@ Default branch: `master` (not `main`). Releases come from Changesets via `.githu
 
 ## Rules (always)
 
-1. **Ask before changing the public API.** That is anything exported from the package: `types.ts`, `DataGridRef` methods, column `meta`, `GridConfig` (a stored-shape change bumps `SCHEMA.version` in `features/persistence/config.ts` and adds a `SCHEMA.migrations` entry; `CONFIG_VERSION`/`configVersion` belong to the app), locale keys, CSS variables, `classNames` slots and default hotkeys. Show the TypeScript signature and a usage example, and wait for a yes. Widening a type so valid code compiles (for example `BivariantFn`) is still worth a mention.
+1. **Ask before changing the public API.** That is anything exported from the package: `types.ts`, `DataGridRef` methods, column `meta`, `GridConfig` (a stored-shape change bumps `SCHEMA.version` in `features/persistence/config.ts` of `@gridwise/core` and adds a `SCHEMA.migrations` entry; `CONFIG_VERSION`/`configVersion` belong to the app), locale keys, CSS variables, `classNames` slots and default hotkeys. Show the TypeScript signature and a usage example, and wait for a yes. Widening a type so valid code compiles (for example `BivariantFn`) is still worth a mention.
 2. **After each step, run the app and the tests before moving on.** "Tests pass" means the commands below were run in this session and their output was read.
 3. **Never add Claude attribution** (`Co-Authored-By: Claude`, "Generated with Claude Code") to commits or PRs.
 4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`), never directly on `master`.
@@ -41,6 +42,7 @@ Default branch: `master` (not `main`). Releases come from Changesets via `.githu
 11. **Vite for everything** (library, docs, repro template). No VitePress or Nuxt.
 12. **Parity is the product.** Every change keeps `docs/FEATURE_PARITY.md` true. A behaviour React doesn't have, or a deliberate difference, needs a `docs/DECISIONS.md` entry.
 13. **Releases** (user, 2026-12-15): `@gridwise/vue` is public on npm; 1.0.0 (parity with React 3.0) makes the API stable, so only a major release may break anything. Every push to `master` publishes a version not yet on npm, so a user-visible change needs a changeset (`pnpm changeset`) and ships through the "Version Packages" PR, not by editing `version`. Before pushing a release, run CI's steps in a fresh clone and check `gh run list`. New React features are ported against a moved pin (`react` in `scripts/core-drift.json`).
+14. **Framework-free logic belongs in `@gridwise/core`, not here.** Pure functions, stores without reactivity, constants, locale strings and themes go there; components, reactive code, drag and drop, and anything typed with TanStack Table stay. Change core first, test it here before its release with `node scripts/use-local-core.mjs ../vue-gridwise` (run in `../core-gridwise`; `--restore` undoes it), release it, then raise the `@gridwise/core` range. Never commit that override, a `file:` or `link:` dependency, or core's source. `types.ts` keeps the public types, and core has its own copy of the framework-free ones: change both (`coreTypes.test.ts` fails when they differ). `theme/presets/` keeps only the Element Plus preset and the map that adds it.
 
 ## Commands
 
@@ -81,7 +83,7 @@ The definition of done for a change: `pnpm lint && pnpm typecheck && pnpm test &
 
 - TypeScript strict, `<script setup lang="ts">` SFCs, Composition API only; composables in place of React hooks (`useX`, same names).
 - Same file in the same folder as React (`Foo.tsx` → `Foo.vue`, `useFoo.ts` stays `useFoo.ts`), same Tailwind class strings, same `data-dg-*` attributes, same CSS variables.
-- Pure modules and their tests copied from React stay byte-identical except for `@tanstack/react-table` → `@tanstack/vue-table`. List every copied file in `scripts/core-drift.json`: `same`, or `patch` for an intended Vue change (regenerate with `pnpm check:drift --write` and read the patch diff before committing).
+- Modules and tests still copied from React (the shared pure ones are in `@gridwise/core`) stay byte-identical except for `@tanstack/react-table` → `@tanstack/vue-table`. List every copied file in `scripts/core-drift.json`: `same`, or `patch` for an intended Vue change (regenerate with `pnpm check:drift --write` and read the patch diff before committing).
 - **Events vs props:** notification callbacks are emits with React's exact arguments; `onCellEdit`, `onCellsEdit` and `onCellContextMenu` stay declared function props (awaited / presence-checked), still bindable as `@cell-edit`. Functions that return values stay props.
 - **Slots and props:** every React render prop has a slot *and* keeps its render-function prop; a slot wins.
 - **Booleans:** every optional boolean prop has an explicit default; tri-state ones (`checkboxSelection`, `manualSorting`, `manualFiltering`) default to `undefined`.

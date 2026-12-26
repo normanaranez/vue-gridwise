@@ -3,8 +3,7 @@
 import { computed, shallowRef } from 'vue';
 import { act, renderHook, waitFor } from '../renderHook';
 import { useCellEditing, type UseCellEditingArgs } from '../../src/features/editing/useCellEditing';
-import { createOverlayStore } from '../../src/features/editing/overlay';
-import { en } from '../../src/features/i18n/locales/en';
+import { createOverlayStore, en } from '@gridwise/core';
 import type { ColumnInfo } from '../../src/core/columns';
 import type { CellEditParams, GridColumnMeta, GridRow } from '../../src';
 

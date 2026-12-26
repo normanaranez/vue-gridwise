@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useLocale } from '../../i18n/LocaleProvider';
-import type { TextFilterOp, TextFilterValue } from '../filterFns';
+import type { TextFilterOp, TextFilterValue } from '@gridwise/core';
 import { Field, inputClass } from './shared';
 
 const props = defineProps<{ value: TextFilterValue | undefined; label: string }>();

@@ -1,5 +1,5 @@
 import { act, renderHook } from '../renderHook';
-import { isNearEnd, useInfiniteRows, type DataQuery } from '../../src/features/infinite/useInfiniteRows';
+import { useInfiniteRows, type DataQuery } from '../../src/features/infinite/useInfiniteRows';
 import type { FetchPage, FetchPageParams, FetchPageResult } from '../../src';
 
 interface Item {
@@ -300,22 +300,5 @@ describe('useInfiniteRows: pageIndex', () => {
     const calls = fetchPage.mock.calls.length;
     act(() => result.current.fetchNextPage());
     expect(fetchPage.mock.calls.length).toBe(calls);
-  });
-});
-
-describe('isNearEnd', () => {
-  it('is true when there are no rows', () => {
-    expect(isNearEnd(-1, 0, 10)).toBe(true);
-  });
-
-  it('is true once the last visible row is within the threshold of the end', () => {
-    expect(isNearEnd(89, 100, 10)).toBe(true);
-    expect(isNearEnd(88, 100, 10)).toBe(false);
-    expect(isNearEnd(99, 100, 0)).toBe(true);
-    expect(isNearEnd(98, 100, 0)).toBe(false);
-  });
-
-  it('is true when the threshold is larger than the row count', () => {
-    expect(isNearEnd(0, 5, 10)).toBe(true);
   });
 });

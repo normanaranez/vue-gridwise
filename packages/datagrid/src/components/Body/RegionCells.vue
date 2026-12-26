@@ -4,7 +4,7 @@ import type { GridColumn, GridRow } from '../../types';
 import { useGridUi } from '../GridContext';
 import type { EditingInternal } from '../../features/editing/useCellEditing';
 import Cell from './Cell.vue';
-import { cellBgColor } from '../../core/format';
+import { cellBgColor } from '@gridwise/core';
 
 /** One pin region's cells of a row (React's `RegionCells`, in `Row.tsx`). */
 defineProps<{ row: GridRow<RowData>; columns: GridColumn<RowData>[] }>();

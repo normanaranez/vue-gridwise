@@ -28,7 +28,7 @@ import {
 } from '@tanstack/vue-table';
 import type { GridColumnMeta } from '../types';
 import { serverGroupExpandingFeature } from '../features/grouping/toggleGroup';
-import { isColumnFilterValue, matchFilter, matchGlobal } from '../features/filter/filterFns';
+import { isColumnFilterValue, matchFilter, matchGlobal } from '@gridwise/core';
 
 /**
  * Value-agnostic filter function: the filter value carries its own `kind`, so

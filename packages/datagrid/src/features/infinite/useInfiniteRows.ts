@@ -1,7 +1,7 @@
 import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import { isServerRendering } from '../../core/ssr';
 import type { FetchPage, FilterItem, SortItem } from '../../types';
-import { sameCursor, stableStringify } from '../persistence/config';
+import { sameCursor, stableStringify } from '@gridwise/core';
 
 export interface DataQuery {
   sorting: SortItem[];
@@ -197,9 +197,4 @@ export function useInfiniteRows<TData>(options: MaybeRefOrGetter<UseInfiniteRows
     retry: () => load(state.value.pageCount === 0),
     refresh: () => load(true),
   };
-}
-
-/** True when the last rendered row is within `threshold` rows of the end. */
-export function isNearEnd(lastVisibleIndex: number, rowCount: number, threshold: number): boolean {
-  return rowCount === 0 || lastVisibleIndex >= rowCount - 1 - threshold;
 }

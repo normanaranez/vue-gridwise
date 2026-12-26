@@ -1,20 +1,43 @@
-@@ -1,5 +1,4 @@
+@@ -1,18 +1,28 @@
 -'use client';
 -import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 +import { onScopeDispose, shallowRef, toValue, watchEffect, type MaybeRefOrGetter } from 'vue';
  import type { RowData } from '@tanstack/vue-table';
  import type { CellEditParams, EditMove, GridEditingApi, GridRow } from '../../types';
  import type { ColumnInfo } from '../../core/columns';
-@@ -7,7 +6,7 @@ import { isSystemColumn } from '../../core/columns';
- import type { GridLocale } from '../i18n/locales/en';
- import { TREE_COLUMN_ID } from '../tree/treeData';
- import type { OverlayStore, OverlayEntry } from './overlay';
+ import { isSystemColumn } from '../../core/columns';
+-import type { GridLocale } from '../i18n/locales/en';
+-import { TREE_COLUMN_ID } from '../tree/treeData';
+-import type { OverlayStore, OverlayEntry } from './overlay';
 -import { createEditHistory, type EditHistoryEntry } from './editHistory';
-+import { createEditHistory, type EditHistory, type EditHistoryEntry } from './editHistory';
- import { planPaste } from './pastePlan';
- import { planFill, type FillBounds } from '../fill/planFill';
- import { parseTsv } from '../range/clipboard';
-@@ -128,233 +127,228 @@ export interface UseCellEditingArgs<TData extends RowData> {
+-import { planPaste } from './pastePlan';
+-import { planFill, type FillBounds } from '../fill/planFill';
+-import { parseTsv } from '../range/clipboard';
++import {
++  createEditHistory,
++  editorText,
++  emptyValue,
++  parseEditValue,
++  parseTsv,
++  planFill,
++  planPaste,
++  resolveEditor,
++  TREE_COLUMN_ID,
++  valuesEqual,
++  type EditHistory,
++  type EditHistoryEntry,
++  type FillBounds,
++  type GridLocale,
++  type OverlayEntry,
++  type OverlayStore,
++} from '@gridwise/core';
+ import type { CellSelectionBounds } from '@tanstack/vue-table';
+-import { editorText, emptyValue, parseEditValue, resolveEditor, valuesEqual, type EditorKind } from './parse';
++import type { EditorKind } from './editorKind';
+ 
+ type CellRef = { rowId: string; columnId: string };
+ export interface BatchResult<TData> {
+@@ -128,233 +138,228 @@ export interface UseCellEditingArgs<TData extends RowData> {
  
  const HISTORY_LIMIT = 50;
  
@@ -444,7 +467,7 @@
      for (;;) {
        const editSeq = history.peekUndoSeq();
        const configSeq = config?.peekUndoSeq();
-@@ -369,10 +363,10 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -369,10 +374,10 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
          return;
        }
      }
@@ -458,7 +481,7 @@
      for (;;) {
        const editSeq = history.peekRedoSeq();
        const configSeq = config?.peekRedoSeq();
-@@ -386,244 +380,217 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -386,244 +391,217 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
          return;
        }
      }
@@ -892,7 +915,7 @@
      if (!ctx) return;
      const b = ctx.bounds ?? (ctx.focused && { minRowIndex: ctx.focused.rowIndex, maxRowIndex: ctx.focused.rowIndex, minColumnIndex: ctx.focused.columnIndex, maxColumnIndex: ctx.focused.columnIndex });
      if (!b) return;
-@@ -642,66 +609,63 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -642,66 +620,63 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
        }
      }
      if (edits.length) void applyBatch(edits, true);
@@ -1010,7 +1033,7 @@
      if (!ctx) return null;
      if (ctx.bounds && ctx.bounds.maxRowIndex > ctx.bounds.minRowIndex) {
        return fill({ ...ctx.bounds, maxRowIndex: ctx.bounds.minRowIndex }, ctx.bounds);
-@@ -711,58 +675,100 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -711,58 +686,100 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
      if (!f || f.rowIndex <= (ctx.firstRowIndex ?? 0)) return null;
      const above = { minRowIndex: f.rowIndex - 1, maxRowIndex: f.rowIndex - 1, minColumnIndex: f.columnIndex, maxColumnIndex: f.columnIndex };
      return fill(above, { ...above, maxRowIndex: f.rowIndex });

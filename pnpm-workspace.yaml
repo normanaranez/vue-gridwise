@@ -8,6 +8,7 @@ allowBuilds:
   # Pulled in by @tanstack/vue-pacer → vue-store. Its shipped build already targets Vue 3; the postinstall only switches it for Vue 2.
   vue-demi: false
 minimumReleaseAgeExclude:
+  - '@gridwise/core'
   - write-excel-file@4.1.10
   - '@tanstack/hotkeys@0.50.0'
   - '@tanstack/vue-hotkeys@0.37.0'

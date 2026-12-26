@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue';
 import { useGridUi } from '../../components/GridContext';
-import type { ServerNode } from './serverGroups';
+import type { ServerNode } from '@gridwise/core';
 
 /**
  * The last row of a server group level: loading skeleton, or an error with Retry. When it

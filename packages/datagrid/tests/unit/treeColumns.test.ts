@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/vue';
 import { defineComponent, h, type VNodeChild } from 'vue';
 import { createTreeColumn, type TreeRef } from '../../src/features/tree/treeColumns';
 import { provideGridUi } from '../../src/components/GridContext';
-import { en } from '../../src/features/i18n/locales/en';
+import { en } from '@gridwise/core';
 import { asShape } from '../../src/core/columns';
 import type { DataGridInstance } from '../../src/core/useDataGrid';
 import type { GridRow } from '../../src';

@@ -1,7 +1,6 @@
 import type { RowData } from '@tanstack/vue-table';
 import type { Align, AlignmentConfig, GridColumnDef, GridColumnMeta } from '../types';
-import type { ColumnNode } from './columnTree';
-import { wrapAccessor, type OverlayStore } from '../features/editing/overlay';
+import { wrapAccessor, type ColumnNode, type OverlayStore } from '@gridwise/core';
 
 /** Structural view of a column definition, independent of its row type. */
 export interface ColumnDefShape {

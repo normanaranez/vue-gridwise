@@ -1,4 +1,4 @@
-@@ -1,7 +1,8 @@
+@@ -1,17 +1,18 @@
 -'use client';
 -import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 -import { useDebouncedCallback } from '@tanstack/react-pacer';
@@ -10,6 +10,18 @@
  import {
    createDefaultConfig,
    migrateConfig,
+-  upgradeSchema,
+   parseConfig,
+   sanitizeConfig,
+   stableStringify,
++  upgradeSchema,
+   type ConfigDefaults,
+   type MigrateFn,
+-} from './config';
++} from '@gridwise/core';
+ 
+ export interface UseGridConfigOptions {
+   defaults: ConfigDefaults;
 @@ -70,185 +71,200 @@ export interface GridConfigInternal extends GridConfigApi {
  const CONFIG_KEY = 'config';
  const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -43,7 +55,9 @@
 +    const { storageKey } = opts();
 +    return storageKey ? `${storageKey}:${CONFIG_KEY}` : CONFIG_KEY;
 +  };
-+
+ 
+-  const past = useRef<GridConfig[]>([]);
+-  const future = useRef<GridConfig[]>([]);
 +  // Re-derive defaults only when the column structure itself changes (same identity otherwise).
 +  const treeSignature = computed(() => stableStringify(opts().defaults.tree));
 +  let defaultsFor: string | undefined;
@@ -70,9 +84,7 @@
 +  // The latest config, including one committed in this tick that a controlled parent hasn't passed back yet.
 +  let currentRef = current.value;
 +  watch(current, (value) => (currentRef = value), { flush: 'sync' });
- 
--  const past = useRef<GridConfig[]>([]);
--  const future = useRef<GridConfig[]>([]);
++
 +  let past: GridConfig[] = [];
 +  let future: GridConfig[] = [];
    // Timeline positions, parallel to past/future.

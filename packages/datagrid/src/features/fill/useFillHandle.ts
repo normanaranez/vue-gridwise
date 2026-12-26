@@ -2,7 +2,7 @@ import { computed, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrG
 import type { RowData, Table } from '@tanstack/vue-table';
 import type { GridFeatures } from '../../core/features';
 import type { EditingInternal } from '../editing/useCellEditing';
-import { fillTarget, type FillBounds } from './planFill';
+import { fillTarget, type FillBounds } from '@gridwise/core';
 
 export interface FillUi {
   /** The cell that shows the handle, or null (fill off, nothing focused, or editing). */

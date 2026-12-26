@@ -2,8 +2,15 @@ import { computed, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrG
 import type { RowData } from '@tanstack/vue-table';
 import type { Virtualizer } from '@tanstack/vue-virtual';
 import type { GridRow, RowDropEvent } from '../../types';
-import type { GridLocale } from '../i18n/locales/en';
-import { blockedIds, isNoop, keyboardSlots, pointerPosition, type DropTarget, type SlotRow } from './dropSlots';
+import {
+  blockedIds,
+  isNoop,
+  keyboardSlots,
+  pointerPosition,
+  type DropTarget,
+  type GridLocale,
+  type SlotRow,
+} from '@gridwise/core';
 
 export interface RowDragState {
   rowId: string;

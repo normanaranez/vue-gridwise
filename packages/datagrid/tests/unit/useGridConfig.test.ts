@@ -1,8 +1,7 @@
 import { ref } from 'vue';
 import { act, renderHook, waitFor } from '../renderHook';
 import { useGridConfig, type UseGridConfigOptions } from '../../src/features/persistence/useGridConfig';
-import { SCHEMA, createDefaultConfig } from '../../src/features/persistence/config';
-import { memoryStorageAdapter } from '../../src/features/persistence/storageAdapters';
+import { createDefaultConfig, memoryStorageAdapter, SCHEMA } from '@gridwise/core';
 import type { ConfigChangeMeta, Density, GridConfig, StorageAdapter } from '../../src';
 import { groupedLeafOrder, makeDefaults } from '../fixtures';
 

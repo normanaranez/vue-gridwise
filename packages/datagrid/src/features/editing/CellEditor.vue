@@ -4,7 +4,7 @@ import type { RowData } from '@tanstack/vue-table';
 import type { EditMove, GridColumnMeta, GridRow } from '../../types';
 import { useGridUi } from '../../components/GridContext';
 import type { EditingInternal } from './useCellEditing';
-import type { EditorKind } from './parse';
+import type { EditorKind } from './editorKind';
 
 /** The editor shown in a cell while it is edited: a built-in input, or the column's own component. */
 const props = defineProps<{

@@ -1,4 +1,4 @@
-@@ -1,5 +1,5 @@
+@@ -1,20 +1,21 @@
 -'use client';
 -import { useCallback, useEffect, useMemo, useReducer, useRef, type Dispatch, type SetStateAction } from 'react';
 +import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue';
@@ -6,7 +6,26 @@
  import type { ExpandedState } from '@tanstack/vue-table';
  import type { FetchGroups, FetchPage, GroupResult } from '../../types';
  import type { DataQuery, InfiniteStatus } from '../infinite/useInfiniteRows';
-@@ -38,6 +38,20 @@ export interface ServerGroupsApi<TData> {
+-import { sameCursor, stableStringify } from '../persistence/config';
+ import {
+   buildServerTree,
+   emptyCache,
+   groupPathKey,
+   isServerGroupOpen,
+   isServerNode,
++  sameCursor,
++  stableStringify,
++  TOP_LEVEL_KEY,
+   type PageState,
+   type ServerGroupCache,
+   type ServerNode,
+-  TOP_LEVEL_KEY,
+-} from './serverGroups';
++} from '@gridwise/core';
+ 
+ /** At most this many group/row requests run at once. */
+ export const MAX_IN_FLIGHT = 6;
+@@ -38,6 +39,20 @@ export interface ServerGroupsApi<TData> {
    retry: (node?: ServerNode) => void;
  }
  
@@ -27,7 +46,7 @@
  interface Request {
    target: 'groups' | 'rows';
    path: string[];
-@@ -55,56 +69,53 @@ const requestKey = (r: Pick<Request, 'target' | 'path'>) => `${r.target}:${group
+@@ -55,56 +70,53 @@ const requestKey = (r: Pick<Request, 'target' | 'path'>) => `${r.target}:${group
   * Lazy server-side grouping: one level of groups per request (`fetchGroups`), and the rows of a
   * last-level group through `fetchPage` with its `groupKeys`. Requests are queued (6 at most in
   * flight, one per level); a query or grouping change aborts them all and ignores late responses.
@@ -112,7 +131,7 @@
      setStateOf(req, {
        items: req.append ? (prev?.items ?? []) : [],
        nextCursor: prev?.nextCursor,
-@@ -136,11 +147,11 @@ export function useServerGroups<TData>(options: {
+@@ -136,11 +148,11 @@ export function useServerGroups<TData>(options: {
      promise
        .then(
          (res) => {
@@ -126,7 +145,7 @@
              setStateOf(req, { ...(before ?? { items: [], nextCursor: undefined, hasMore: false }), status: 'error', error });
              return;
            }
-@@ -156,153 +167,159 @@ export function useServerGroups<TData>(options: {
+@@ -156,153 +168,159 @@ export function useServerGroups<TData>(options: {
            followUp = req.target === 'groups' && !req.path.length && !stateOf(req)!.items.length && stateOf(req)!.hasMore;
          },
          (error: unknown) => {

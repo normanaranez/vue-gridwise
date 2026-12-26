@@ -10,8 +10,7 @@ import Row, { SkeletonRow } from './Row.vue';
 import GroupRow from '../../features/grouping/GroupRow.vue';
 import GroupStatusRow from '../../features/grouping/GroupStatusRow.vue';
 import DetailRow from '../../features/detail/DetailRow.vue';
-import { isNearEnd } from '../../features/infinite/useInfiniteRows';
-import { isServerNode } from '../../features/grouping/serverGroups';
+import { isNearEnd, isServerNode } from '@gridwise/core';
 
 /** The virtualized body. Triggers the next page when the user scrolls near the end. */
 const props = defineProps<{ threshold: number }>();

@@ -1,18 +1,8 @@
 import { computed, defineComponent, inject, provide, toValue, type InjectionKey, type MaybeRefOrGetter, type PropType, type Ref } from 'vue';
-import { en, type GridLocale } from './locales/en';
+import { en, mergeLocale, type GridLocale } from '@gridwise/core';
 
 const LocaleKey: InjectionKey<Readonly<Ref<GridLocale>>> = Symbol('dgLocale');
 const ENGLISH = computed(() => en);
-
-/** Merges partial overrides over English so new strings never render blank. */
-export function mergeLocale(overrides?: Partial<GridLocale>, base: GridLocale = en): GridLocale {
-  if (!overrides) return base;
-  return {
-    ...base,
-    ...overrides,
-    shortcutLabels: { ...base.shortcutLabels, ...overrides.shortcutLabels },
-  };
-}
 
 /** Provides the merged locale to the components below; returns it. */
 export function provideLocale(locale: MaybeRefOrGetter<Partial<GridLocale> | undefined>): Readonly<Ref<GridLocale>> {

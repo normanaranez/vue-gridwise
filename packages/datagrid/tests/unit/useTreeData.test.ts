@@ -4,8 +4,7 @@ import { shallowRef, type ShallowRef } from 'vue';
 import type { ExpandedState } from '@tanstack/vue-table';
 import { renderHook } from '../renderHook';
 import { useTreeColumns, useTreeModel } from '../../src/features/tree/useTreeData';
-import { TREE_COLUMN_ID } from '../../src/features/tree/treeData';
-import { en } from '../../src/features/i18n/locales/en';
+import { en, TREE_COLUMN_ID } from '@gridwise/core';
 import { asShape } from '../../src/core/columns';
 import type { FilterItem, GridColumnDef, TreeDataOptions } from '../../src';
 

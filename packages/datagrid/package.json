@@ -91,11 +91,11 @@
     "@dnd-kit/collision": "0.5.4",
     "@dnd-kit/dom": "0.5.4",
     "@dnd-kit/vue": "0.5.4",
+    "@gridwise/core": "^0.1.1",
     "@tanstack/vue-hotkeys": "^0.37.0",
     "@tanstack/vue-pacer": "^0.2.0",
     "@tanstack/vue-table": "^9.3.1",
-    "@tanstack/vue-virtual": "^3.13.60",
-    "write-excel-file": "^4.1.13"
+    "@tanstack/vue-virtual": "^3.13.60"
   },
   "devDependencies": {
     "@size-limit/preset-small-lib": "^14.3.0",

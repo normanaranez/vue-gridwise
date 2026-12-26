@@ -5,11 +5,10 @@ import type { GridColumn, GridRow } from '../../types';
 import { toggleGroupRow } from './toggleGroup';
 import { useGridUi } from '../../components/GridContext';
 import { IconChevronDown, IconChevronRight } from '../../components/Icons';
-import { formatValue } from '../../core/format';
+import { formatValue, isServerNode } from '@gridwise/core';
 import { getAggregatedValue, leafRowsOf } from './useRowGrouping';
 import { Checkbox } from '../selection/SelectionColumn';
 import { SELECT_COLUMN_ID, isBlankGroupValue } from '../../core/columns';
-import { isServerNode } from './serverGroups';
 
 const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;
 
