@@ -31,6 +31,7 @@ jobs:
       - run: pnpm test
 
       - name: Create release PR or publish to npm
+        id: changesets
         uses: changesets/action@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -43,4 +44,15 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: 'true'
+          # Not NPM_CONFIG_PROVENANCE: pnpm ignores it and publishes without provenance.
+          PNPM_CONFIG_PROVENANCE: 'true'
+
+      # npm needs a few minutes before it serves a new version's provenance.
+      - name: Check that the published version has provenance
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          PACKAGES: ${{ steps.changesets.outputs.published-packages }}
+        run: |
+          jq -r '.[] | "\(.name | @uri)@\(.version)"' <<< "$PACKAGES" | while read -r package; do
+            curl -fsS -o /dev/null --retry 20 --retry-delay 30 --retry-all-errors "https://registry.npmjs.org/-/npm/v1/attestations/$package"
+          done
