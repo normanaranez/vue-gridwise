@@ -83,6 +83,7 @@ import Pager from './features/pagination/Pager.vue';
 import GroupPanel, { GROUP_PANEL_ID } from './features/grouping/GroupPanel.vue';
 import FooterTotals from './features/grouping/FooterTotals.vue';
 import PinnedRows from './features/pinnedRows/PinnedRows.vue';
+import { ownElement } from './components/ownElement';
 import { provideGridUi, type DataGridComponentProps, type GridUiContextValue } from './components/GridContext';
 import type { ColumnLayout } from './components/layout';
 import Header from './components/Header/Header.vue';
@@ -359,7 +360,8 @@ watch(
     const id = requestAnimationFrame(() => {
       // An open editor keeps focus; the cell gets it back when the editor closes.
       if (editing.active) return;
-      const el = scrollRef.value?.querySelector<HTMLElement>(
+      const el = ownElement(
+        scrollRef.value,
         `[data-row-id="${CSS.escape(focused.row.id)}"] [data-col-id="${CSS.escape(focused.column.id)}"]`,
       );
       el?.focus({ preventScroll: true });
@@ -386,7 +388,8 @@ const focusCell = (rowId: string, columnId: string, fallbackIndex?: number) => {
       id = (latest[Math.min(fallbackIndex, latest.length - 1)] as (typeof latest)[number]).id;
       table.setFocusedCell(id, columnId);
     }
-    const el = scrollRef.value?.querySelector<HTMLElement>(
+    const el = ownElement(
+      scrollRef.value,
       `[data-row-id="${CSS.escape(id)}"] [role="gridcell"][data-col-id="${CSS.escape(columnId)}"]`,
     );
     el?.focus({ preventScroll: true });
@@ -865,7 +868,7 @@ watch(
       if (!isGridTarget(e.target, el) || editing.active) return;
       const f = table.getFocusedCell();
       const anchor = f
-        ? el.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(f.row.id)}"] [role="gridcell"][data-col-id="${CSS.escape(f.column.id)}"]`)
+        ? ownElement(el, `[data-row-id="${CSS.escape(f.row.id)}"] [role="gridcell"][data-col-id="${CSS.escape(f.column.id)}"]`)
         : null;
       if (!f || !anchor) return;
       e.preventDefault();
@@ -912,7 +915,7 @@ const rowDrag = useRowDrag<TData>(() => {
     locale: locale.value,
     refocus: (rowId) =>
       requestAnimationFrame(() => {
-        scrollRef.value?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(rowId)}"] [data-dg-drag-handle]`)?.focus();
+        ownElement(scrollRef.value, `[data-row-id="${CSS.escape(rowId)}"] [data-dg-drag-handle]`)?.focus();
       }),
   };
 });

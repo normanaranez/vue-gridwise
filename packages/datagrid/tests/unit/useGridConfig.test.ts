@@ -259,6 +259,25 @@ describe('useGridConfig persistence', () => {
     expect(storage.data.has('config')).toBe(true);
   });
 
+  it('stores a change still waiting to be saved when the grid unmounts', () => {
+    vi.useFakeTimers();
+    const storage = memoryStorageAdapter();
+    const set = vi.spyOn(storage, 'set');
+    const { result, unmount } = setup({ storage });
+    act(() => result.current.update(setDensity('compact'), densityChange('compact')));
+    unmount();
+    expect((JSON.parse(storage.data.get('config') ?? '{}') as GridConfig).density).toBe('compact');
+    vi.advanceTimersByTime(1000);
+    expect(set).toHaveBeenCalledTimes(1);
+  });
+
+  it('stores nothing on unmount when nothing changed', () => {
+    const storage = memoryStorageAdapter();
+    const set = vi.spyOn(storage, 'set');
+    setup({ storage }).unmount();
+    expect(set).not.toHaveBeenCalled();
+  });
+
   it('persists undo and redo too', () => {
     vi.useFakeTimers();
     const storage = memoryStorageAdapter();

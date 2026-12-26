@@ -3,6 +3,7 @@ import { computed, type FunctionalComponent } from 'vue';
 import type { RowData } from '@tanstack/vue-table';
 import type { GridRow } from '../../types';
 import { useGridUi } from '../../components/GridContext';
+import { pageOffset } from '../../components/Body/Row.vue';
 import CellErrorBoundary from '../../components/Body/CellErrorBoundary.vue';
 import { isSystemColumn } from '../../core/columns';
 
@@ -21,8 +22,8 @@ const height = computed(() => {
   const h = ui.props.detailHeight ?? 'auto';
   return h === 'auto' ? undefined : typeof h === 'number' ? `${h}px` : h;
 });
-// The number a screen reader announces for the row itself (Row's aria-rowindex counts the header rows).
-const rowNumber = computed(() => ui.headerRowCount + props.index + 1);
+// The number a screen reader announces for the row itself (Row's aria-rowindex).
+const rowNumber = computed(() => ui.headerRowCount + (ui.props.pinnedTopRows?.length ?? 0) + pageOffset(ui.grid) + props.index + 1);
 
 const onKeyDown = (e: KeyboardEvent) => {
   // No stopPropagation here: hotkeys listen on the document, so stopping the key would also silence a

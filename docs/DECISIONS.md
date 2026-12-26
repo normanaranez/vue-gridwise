@@ -271,3 +271,9 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **The drift check covers only files still copied from React.** The pinned React commit didn't move; the regenerated patches add the changed imports.
 - **`theme/presets/index.ts` stays**, because it adds the Element Plus preset. `themePresets.test.ts` checks every preset in it, as React's `misc.test.ts` did here.
 - **`write-excel-file` is now core's dependency**, still loaded on the first Excel export (`@gridwise/core/export-excel`).
+
+## Fixes shared by the four grids (user, 2026-12-26)
+
+- **A pending layout save is flushed on unmount.** The pacer cancels pending calls by default, so a change made in the last 300 ms was lost. The config save passes `onUnmount: (d) => d.flush()`; the other debounced calls (filters, search, sizing callbacks) still cancel.
+- **`components/ownElement.ts` finds a grid's own rows.** A grid nested in a detail panel is inside the outer grid's scroll element and may use the same row ids, so a plain `querySelector` could return its rows.
+- **The detail panel's row number is `Row`'s `aria-rowindex`**, and a header dropped on the group panel is announced as "on the group-by panel".

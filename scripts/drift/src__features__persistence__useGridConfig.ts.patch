@@ -22,7 +22,7 @@
  
  export interface UseGridConfigOptions {
    defaults: ConfigDefaults;
-@@ -70,185 +71,200 @@ export interface GridConfigInternal extends GridConfigApi {
+@@ -70,185 +71,204 @@ export interface GridConfigInternal extends GridConfigApi {
  const CONFIG_KEY = 'config';
  const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
  
@@ -119,24 +119,21 @@
 +      void storage.set(key(), JSON.stringify(next));
      },
 -    { wait: options.persistWait ?? 300 },
-+    { wait: opts().persistWait ?? 300 },
-   );
- 
+-  );
+-
 -  const commit = useCallback(
 -    (next: GridConfig, change: ConfigChangeMeta) => {
 -      if (controlled === undefined) setInternal(next);
 -      currentRef.current = next;
 -      persist(next);
 -      onChangeRef.current?.(next, change);
--    },
++    {
++      wait: opts().persistWait ?? 300,
++      // A change made just before the grid goes away is saved then, not dropped with the timer.
++      onUnmount: (debouncer) => debouncer.flush(),
+     },
 -    [controlled, persist],
--  );
-+  const commit = (next: GridConfig, change: ConfigChangeMeta) => {
-+    if (opts().config === undefined) internal.value = next;
-+    currentRef = next;
-+    persister.maybeExecute(next);
-+    opts().onConfigChange?.(next, change);
-+  };
+   );
  
 -  const pushHistory = useCallback(
 -    (prev: GridConfig, options?: UpdateOptions) => {
@@ -157,6 +154,23 @@
 -    },
 -    [historyLimit],
 -  );
++  const commit = (next: GridConfig, change: ConfigChangeMeta) => {
++    if (opts().config === undefined) internal.value = next;
++    currentRef = next;
++    persister.maybeExecute(next);
++    opts().onConfigChange?.(next, change);
++  };
+ 
+-  const update = useCallback<GridConfigApi['update']>(
+-    (updater, change, updateOptions) => {
+-      const prev = currentRef.current;
+-      const next = updater(prev);
+-      if (next === prev) return;
+-      pushHistory(prev, updateOptions);
+-      commit(next, change);
+-    },
+-    [commit, pushHistory],
+-  );
 +  const pushHistory = (prev: GridConfig, updateOptions?: UpdateOptions) => {
 +    if (updateOptions?.history === false) return;
 +    const now = Date.now();
@@ -174,24 +188,6 @@
 +    historyVersion.value++;
 +  };
  
--  const update = useCallback<GridConfigApi['update']>(
--    (updater, change, updateOptions) => {
--      const prev = currentRef.current;
--      const next = updater(prev);
--      if (next === prev) return;
--      pushHistory(prev, updateOptions);
--      commit(next, change);
--    },
--    [commit, pushHistory],
--  );
-+  const update: GridConfigApi['update'] = (updater, change, updateOptions) => {
-+    const prev = currentRef;
-+    const next = updater(prev);
-+    if (next === prev) return;
-+    pushHistory(prev, updateOptions);
-+    commit(next, change);
-+  };
- 
 -  const setConfig = useCallback<GridConfigApi['setConfig']>(
 -    (partial, source = 'api') => {
 -      const prev = currentRef.current;
@@ -205,6 +201,14 @@
 -    },
 -    [commit, pushHistory],
 -  );
++  const update: GridConfigApi['update'] = (updater, change, updateOptions) => {
++    const prev = currentRef;
++    const next = updater(prev);
++    if (next === prev) return;
++    pushHistory(prev, updateOptions);
++    commit(next, change);
++  };
++
 +  const setConfig: GridConfigApi['setConfig'] = (partial, source = 'api') => {
 +    const prev = currentRef;
 +    // Any config may be in an older grid format (a view, an import, or one an app saved and passes back through

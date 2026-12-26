@@ -1,6 +1,7 @@
 import { computed, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue';
 import type { RowData } from '@tanstack/vue-table';
 import type { Virtualizer } from '@tanstack/vue-virtual';
+import { isOwnElement } from '../../components/ownElement';
 import type { GridRow, RowDropEvent } from '../../types';
 import {
   blockedIds,
@@ -209,7 +210,7 @@ export function useRowDrag<TData extends RowData>(options: MaybeRefOrGetter<UseR
   const targetAt = (rowId: string, x: number, y: number): DropTarget | null => {
     const el = document.elementFromPoint?.(x, y)?.closest<HTMLElement>('[data-row-id]');
     const scroll = a().scrollRef.value;
-    if (!el || !scroll?.contains(el)) return null;
+    if (!el || !scroll || !isOwnElement(scroll, el)) return null;
     const id = el.getAttribute('data-row-id') as string;
     const rows = slotRows();
     const dragIndex = rows.findIndex((r) => r.id === rowId);

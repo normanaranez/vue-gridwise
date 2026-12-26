@@ -96,7 +96,9 @@ const plugins = [
       dragend: ({ operation, canceled }: OperationEvent & { canceled: boolean }) => {
         const name = label(operation.source?.id);
         if (canceled) return `Moving column ${name} was cancelled.`;
-        return operation.target ? `Dropped column ${name} at ${label(operation.target.id)}.` : `Drop cancelled.`;
+        if (!operation.target) return `Drop cancelled.`;
+        if (getDragData(operation.target.data) === null) return `Dropped column ${name} on the group-by panel.`;
+        return `Dropped column ${name} at ${label(operation.target.id)}.`;
       },
     },
     screenReaderInstructions: {
