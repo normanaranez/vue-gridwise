@@ -14,7 +14,7 @@ what was decided or found while building it.
 | `@tanstack/react-pacer` | `@tanstack/vue-pacer` | Official Vue adapter (no `use*Callback` helpers; `useDebouncer`/`useThrottler` instead) |
 | `@tanstack/react-query` (optional peer) | `@tanstack/vue-query` (optional peer) | Official Vue adapter |
 | `@dnd-kit/core`, `sortable`, `modifiers`, `utilities` | `@dnd-kit/vue` (+ `@dnd-kit/abstract/modifiers`), exact pin | Official Vue package (the newer dnd-kit API); pre-1.0, so pinned |
-| `write-excel-file` | same | Framework-free |
+| `write-excel-file` | through `@gridwise/core` | Framework-free |
 | Testing Library React | `@testing-library/vue` + `@vue/test-utils` | Official counterparts; same queries keep assertions identical |
 | MDX + React | MDX + `@mdx-js/vue` | MDX's official Vue support; same pipeline as React's docs |
 
@@ -263,3 +263,11 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **Getting Started has a `description` override**: the Vue page opens with the install tabs and "Vue 3.5 or newer is required", which made a poor search snippet. `<OtherFrameworks />` sits after that sentence, since the Vue page has no package paragraph.
 - **The `toolbar` and `api/ref` descriptions say `toolbar-controls` and "template ref"**, as the Vue pages do.
 
+## Shared logic in `@gridwise/core` (2026-12-26)
+
+- **The framework-free modules moved to `@gridwise/core`**, which the React, Vue, Svelte and Angular packages depend on, so a fix is made once. Their tests moved too. The public API, the types and the built CSS are unchanged. What moved and why is in [`core-gridwise`](https://github.com/normanaranez/core-gridwise/blob/master/docs/DECISIONS.md).
+- **`types.ts` stays here.** Core has its own copy of the framework-free types; `coreTypes` checks that the two are identical.
+- **Files typed with TanStack Table stay here** (`core/columns.ts`, `core/features.ts`, `features/grouping/toggleGroup.ts`, …): the adapters pin `@tanstack/table-core` to different exact versions.
+- **The drift check covers only files still copied from React.** The pinned React commit didn't move; the regenerated patches add the changed imports.
+- **`theme/presets/index.ts` stays**, because it adds the Element Plus preset. `themePresets.test.ts` checks every preset in it, as React's `misc.test.ts` did here.
+- **`write-excel-file` is now core's dependency**, still loaded on the first Excel export (`@gridwise/core/export-excel`).

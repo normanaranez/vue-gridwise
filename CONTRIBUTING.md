@@ -77,6 +77,22 @@ examples/repro-template/  minimal app for bug reproductions
 .github/                  CI, release, docs deploy, issue templates, labels
 ```
 
+## Shared logic: `@gridwise/core`
+
+Logic that needs no framework (filters, editing, export, clipboard, saved config, themes, the English
+locale) is in [`@gridwise/core`](https://github.com/normanaranez/core-gridwise), which all four GridWise
+grids use. Fix it there first; a new core release then reaches this package through its version range.
+
+To try a core change here before it is released, check out `core-gridwise` next to this repo and run, in
+`core-gridwise`:
+
+```sh
+node scripts/use-local-core.mjs ../vue-gridwise            # install your local core here
+node scripts/use-local-core.mjs ../vue-gridwise --restore  # undo
+```
+
+Don't commit what the first command changes (`pnpm-workspace.yaml` and `pnpm-lock.yaml`).
+
 ## Testing
 
 Every bug fix should come with a test that fails without the fix; every feature needs tests for
