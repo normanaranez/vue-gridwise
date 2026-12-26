@@ -117,6 +117,7 @@ const props = withDefaults(defineProps<DataGridComponentProps<TData>>(), {
   columnOverscan: 2,
   loadMoreThreshold: 10,
   floatingFilters: false,
+  columnRenaming: false,
   fitColumns: false,
   showToolbar: true,
   copyHeaders: false,
@@ -544,6 +545,8 @@ const navigate = (key: NavigationKey, extend: boolean) => {
   const focusedNow = table.getFocusedCell();
   if (key === 'activate' || key === 'edit' || key === 'editEmpty' || key === 'escape') {
     if (!focusedNow) return;
+    // F2 on a header renames its column (HeaderCell), so it must not edit the cell focused before.
+    if (key === 'edit' && props.columnRenaming && document.activeElement?.closest('[role="columnheader"]')) return;
     const { row, column } = focusedNow;
     if (key === 'activate' && grid.isGroupRow(row)) {
       toggleGroupRow(row);

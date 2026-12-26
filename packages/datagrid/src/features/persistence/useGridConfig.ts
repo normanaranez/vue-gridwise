@@ -5,6 +5,7 @@ import type { ConfigChangeMeta, GridConfig, GridConfigInput, StorageAdapter } fr
 import { latest } from '../../core/latest';
 import {
   createDefaultConfig,
+  mergeConfig,
   migrateConfig,
   parseConfig,
   sanitizeConfig,
@@ -165,11 +166,7 @@ export function useGridConfig(options: MaybeRefOrGetter<UseGridConfigOptions>): 
 
   const setConfig: GridConfigApi['setConfig'] = (partial, source = 'api') => {
     const prev = currentRef;
-    // Any config may be in an older grid format (a view, an import, or one an app saved and passes back through
-    // ref.setConfig): upgrade it before merging, or it would take the current schemaVersion and skip its migrations.
-    // Migrations are no-ops on configs already in the current format.
-    const input = upgradeSchema(partial as Record<string, unknown>);
-    const next = sanitizeConfig({ ...prev, ...input }, opts().defaults);
+    const next = mergeConfig(prev, partial, opts().defaults);
     if (source !== 'storage') pushHistory(prev);
     commit(next, { type: 'set', source });
   };

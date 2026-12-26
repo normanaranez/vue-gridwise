@@ -29,7 +29,7 @@
    type columnResizingState,
  } from '@tanstack/vue-table';
  import type {
-@@ -25,8 +34,13 @@ import type {
+@@ -25,49 +34,63 @@ import type {
    FilterItem,
    GridColumnDef,
    GridConfig,
@@ -43,7 +43,13 @@
  } from '../types';
  import { gridFeatures, type GridFeatures } from './features';
  import {
-@@ -39,35 +53,42 @@ import {
+   buildTreeFromDefs,
+   getDefaultAlignment,
+   indexColumnDefs,
++  isRenamable,
+   isSystemColumn,
+   asShape,
+   prepareColumnDefs,
    type ColumnInfo,
  } from './columns';
  import {
@@ -63,6 +69,7 @@
    orderTree,
    pinColumn as pinColumnInTree,
 +  sanitizeConfig,
++  setColumnLabel,
 +  setRowsSelected,
 +  setTreeRowSelected,
 +  stableStringify,
@@ -100,7 +107,21 @@
  
  /** Props only the styled `<DataGrid>` reads: with `useDataGrid` you render (and size, and wire up) your own markup. */
  export type DataGridUiProps =
-@@ -176,7 +197,7 @@ export interface GridActions {
+@@ -167,7 +190,12 @@ export interface GridActions {
+   setGrouping: (grouping: string[]) => void;
+   /** Sets the width of the given columns, in pixels. Other columns keep theirs. */
+   setColumnSizes: (sizes: Record<string, number>) => void;
+-  /** Resets a column's (or group's) width, visibility, alignment and pinning to the defaults. */
++  /**
++   * Gives a column (or column group) another title; `undefined` or an empty one restores the original. Works without
++   * `columnRenaming`, which is about the grid's own UI. Does nothing for a column that isn't renamable (`meta.renamable`).
++   */
++  renameColumn: (id: string, label: string | undefined) => void;
++  /** Resets a column's (or group's) title, width, visibility, alignment and pinning to the defaults. */
+   resetColumn: (id: string) => void;
+   /** Resets the whole layout, like `ref.resetConfig()`. */
+   resetColumns: () => void;
+@@ -176,7 +204,7 @@ export interface GridActions {
  /** What `useDataGrid` returns: the grid's state and actions, for rendering your own markup. */
  export interface DataGridInstance<TData extends RowData> {
    /** The underlying TanStack Table instance. */
@@ -109,7 +130,16 @@
    /**
     * The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With
     * `pagination`, only the current page's rows.
-@@ -234,181 +255,226 @@ export interface DataGridInstance<TData extends RowData> {
+@@ -196,7 +224,7 @@ export interface DataGridInstance<TData extends RowData> {
+   columnIndex: Map<string, ColumnNode>;
+   /** A column's definition details (label, meta, parent group), or undefined for an unknown id. */
+   getColumnInfo: (id: string) => ColumnInfo | undefined;
+-  /** A column's plain-text label: `meta.label`, else a string `header`, else the id. */
++  /** A column's plain-text label: the title the user gave it, else `meta.label`, else a string `header`, else the id. */
+   getLabel: (id: string) => string;
+   /** Loading state and actions for the rows. */
+   data: DataState;
+@@ -234,181 +262,226 @@ export interface DataGridInstance<TData extends RowData> {
  }
  
  const EMPTY: never[] = [];
@@ -317,15 +347,7 @@
 -    '[react-gridwise] `pagination` is ignored with `fetchGroups` or `dataSource`, which keep infinite scroll.',
 +    () => !!o.value.pagination && !paginated.value,
 +    '[vue-gridwise] `pagination` is ignored with `fetchGroups` or `dataSource`, which keep infinite scroll.',
-   );
--  const pageQueryKey = stableStringify(query);
--  const [page, setPage] = useState({ pageIndex: 0, pageSize: options.pageSize ?? 25, key: pageQueryKey });
--  if (paginated && page.key !== pageQueryKey) setPage({ ...page, pageIndex: 0, key: pageQueryKey });
--  const [expanded, setExpanded] = useState<ExpandedState>({});
--  const expandedRef = useRef(expanded);
--  expandedRef.current = expanded;
--  const hasDetailRef = useRef(options.hasDetail);
--  hasDetailRef.current = options.hasDetail;
++  );
 +  const pageQueryKey = computed(() => stableStringify(query.value));
 +  const page = shallowRef({ pageIndex: 0, pageSize: o.value.pageSize ?? 25, key: pageQueryKey.value });
 +  // Synchronous, like React's reset during render: the first page is what the next read sees.
@@ -335,7 +357,15 @@
 +      if (paginated.value && page.value.key !== key) page.value = { ...page.value, pageIndex: 0, key };
 +    },
 +    { flush: 'sync' },
-+  );
+   );
+-  const pageQueryKey = stableStringify(query);
+-  const [page, setPage] = useState({ pageIndex: 0, pageSize: options.pageSize ?? 25, key: pageQueryKey });
+-  if (paginated && page.key !== pageQueryKey) setPage({ ...page, pageIndex: 0, key: pageQueryKey });
+-  const [expanded, setExpanded] = useState<ExpandedState>({});
+-  const expandedRef = useRef(expanded);
+-  expandedRef.current = expanded;
+-  const hasDetailRef = useRef(options.hasDetail);
+-  hasDetailRef.current = options.hasDetail;
 +  const expanded = shallowRef<ExpandedState>({});
 +  const setExpanded = (updater: Updater<ExpandedState>) => {
 +    expanded.value = functionalUpdate(updater, expanded.value);
@@ -469,7 +499,7 @@
        return {
          status: infinite.status,
          error: infinite.error,
-@@ -416,9 +482,7 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -416,9 +489,7 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
          isFetching: infinite.isFetching,
          totalCount: infinite.totalCount,
          isServer: true,
@@ -480,7 +510,7 @@
        };
      }
      return {
-@@ -426,17 +490,17 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -426,17 +497,17 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        error: null,
        hasNextPage: false,
        isFetching: false,
@@ -501,7 +531,7 @@
      columnSizingStart: [],
      deltaOffset: null,
      deltaPercentage: null,
-@@ -444,347 +508,324 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -444,347 +515,324 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
      startOffset: null,
      startSize: null,
    });
@@ -1106,7 +1136,7 @@
        if (!row) return [];
        // A collapsed group stands for its rows; an open group's rows are in the range themselves.
        if (isGroupRow(row)) return row.getIsExpanded() ? [] : groupRowLeafIds(row);
-@@ -792,124 +833,134 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -792,124 +840,134 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        return [row.id];
      },
      isSelectable: selectableFn,
@@ -1332,7 +1362,7 @@
            if (i <= merged.maxColumnIndex) max = k;
          });
          if (min !== -1 && max >= min) bounds = { ...merged, minColumnIndex: min, maxColumnIndex: max };
-@@ -922,37 +973,53 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -922,37 +980,53 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
          columnIds,
          bounds,
          focused: rowIndex >= 0 && columnIndex >= 0 ? { rowIndex, columnIndex } : null,
@@ -1405,14 +1435,17 @@
      if (overlay.isEmpty()) return;
      const stale: [string, string][] = [];
      const rebased: [string, string, OverlayEntry][] = [];
-@@ -968,260 +1035,269 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -968,260 +1042,282 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
      });
      for (const [rowId, columnId] of stale) overlay.delete(rowId, columnId);
      for (const [rowId, columnId, entry] of rebased) overlay.set(rowId, columnId, entry);
 -  }, [baseData, overlay, getAnyRow]);
 -  const getLabel = useCallback((id: string) => columnInfo.get(id)?.label ?? id, [columnInfo]);
 +  });
-+  const getLabel = (id: string) => columnInfo.value.get(id)?.label ?? id;
++  const getLabel = (id: string) => {
++    const info = columnInfo.value.get(id);
++    return (isRenamable(info) ? config.value.columnLabels?.[id] : undefined) ?? info?.label ?? id;
++  };
  
 -  const actions: GridActions = useMemo(() => {
 -    const meta = (id: string) => columnInfo.get(id)?.meta ?? {};
@@ -1659,6 +1692,16 @@
 +        { type: 'align', columnId: id, target, from: prev[key], to: align },
 +      );
 +    },
++    renameColumn: (id, label) => {
++      const info = columnInfo.value.get(id);
++      if (!isRenamable(info)) return;
++      update((c) => setColumnLabel(c, id, label, info.label), {
++        type: 'rename',
++        columnId: id,
++        from: config.value.columnLabels?.[id] ?? info.label,
++        to: label?.trim() || info.label,
++      });
++    },
 +    setVisibility: (ids, visible) => {
 +      const index = columnIndex.value;
 +      const leafIds = ids.flatMap((id) => {
@@ -1708,7 +1751,7 @@
 +            delete alignment[x];
 +          }
 +          return {
-+            ...c,
++            ...ids.reduce((next, x) => setColumnLabel(next, x), c),
 +            columnSizing: sizing,
 +            columnVisibility: visibility,
 +            alignment,

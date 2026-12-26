@@ -140,6 +140,12 @@
         "defaultValue": "true"
       },
       {
+        "name": "renamable",
+        "type": "boolean",
+        "optional": true,
+        "description": "With `columnRenaming`, whether users can rename the column. Default: `true` when `header` is a string, `false` when\nit is your own component, whose content a new name replaces."
+      },
+      {
         "name": "lockPosition",
         "type": "boolean",
         "optional": true,
@@ -340,6 +346,12 @@
         "type": "Record<string, AlignmentConfig>",
         "optional": false,
         "description": "Column id → alignment the user chose."
+      },
+      {
+        "name": "columnLabels",
+        "type": "Record<string, string>",
+        "optional": true,
+        "description": "Column id → the title the user gave it. Left out when no column is renamed."
       },
       {
         "name": "grouping",
@@ -1281,6 +1293,13 @@
         "type": "Partial<GridColumnDef<TData>>",
         "optional": true,
         "description": "Options applied to every column; each column's own definition overrides them."
+      },
+      {
+        "name": "columnRenaming",
+        "type": "boolean",
+        "optional": true,
+        "description": "Lets users rename columns: **Rename column** in the header menu, or `F2` on a header. The new title is saved with the\nlayout and used in menus, filters and exports; the column's id doesn't change. Lock a column with\n`meta: { renamable: false }`.",
+        "defaultValue": "false"
       },
       {
         "name": "selectionMode",
@@ -2544,10 +2563,16 @@
         "description": "Sets the width of the given columns, in pixels. Other columns keep theirs."
       },
       {
+        "name": "renameColumn",
+        "type": "(id: string, label: string | undefined) => void",
+        "optional": false,
+        "description": "Gives a column (or column group) another title; `undefined` or an empty one restores the original. Works without\n`columnRenaming`, which is about the grid's own UI. Does nothing for a column that isn't renamable (`meta.renamable`)."
+      },
+      {
         "name": "resetColumn",
         "type": "(id: string) => void",
         "optional": false,
-        "description": "Resets a column's (or group's) width, visibility, alignment and pinning to the defaults."
+        "description": "Resets a column's (or group's) title, width, visibility, alignment and pinning to the defaults."
       },
       {
         "name": "resetColumns",
@@ -2618,7 +2643,7 @@
         "name": "getLabel",
         "type": "(id: string) => string",
         "optional": false,
-        "description": "A column's plain-text label: `meta.label`, else a string `header`, else the id."
+        "description": "A column's plain-text label: the title the user gave it, else `meta.label`, else a string `header`, else the id."
       },
       {
         "name": "data",
@@ -3000,6 +3025,18 @@
       {
         "name": "hideColumn",
         "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "renameColumn",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "columnName",
+        "type": "(column: string) => string",
         "optional": false,
         "description": ""
       },
