@@ -1,6 +1,6 @@
 # Config Persistence
 
-Give the grid a `storageKey` and its layout (order, sizes, visibility, pinning, sorting, filters, alignment, density) is saved and restored. Writes are debounced.
+Give the grid a `storageKey` and its layout (order, sizes, visibility, pinning, sorting, filters, alignment, density) is saved and restored. Writes are debounced, and a change still waiting is saved when the grid unmounts.
 
 <Example name="Persistence" />
 

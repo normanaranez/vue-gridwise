@@ -95,6 +95,14 @@ test.describe('group panel chips', () => {
     await expect.poll(() => order(bar)).toEqual(['country', 'department']);
   });
 
+  test('a header dropped on the panel is announced by the panel, not its id', async ({ page }) => {
+    const { bar, grid } = await panel(page);
+    const last = grid.locator('[role="columnheader"][data-col-id]:not([data-col-id^="__"])').last();
+    await last.scrollIntoViewIfNeeded();
+    await drag(page, last, handle(bar, 'Department'), 0.1);
+    await expect(page.getByText(/^Dropped column .+ on the group-by panel\.$/).first()).toBeAttached();
+  });
+
   test('the keyboard reorders a chip: Space, an arrow, Space', async ({ page }) => {
     const { bar } = await panel(page);
     await handle(bar, 'Country').focus();

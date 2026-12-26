@@ -409,3 +409,32 @@ test('the #detail slot renders the panel like renderDetail', async () => {
   await fireEvent.click(arrow('a')!);
   expect(screen.getByText('Detail Ada')).toBeInTheDocument();
 });
+
+// A nested grid may use the outer grid's row ids (two tables keyed 1, 2, 3).
+describe('a nested grid with the same row ids', () => {
+  const outer = () => screen.getByRole('grid', { name: 'Data grid' });
+  const outerCell = (id: string) =>
+    [...outer().querySelectorAll<HTMLElement>(`[data-row-id="${id}"] [role="gridcell"][data-col-id="name"]`)].find(
+      (c) => c.closest('[role="grid"]') === outer(),
+    )!;
+
+  test("never takes the outer grid's focus", async () => {
+    renderGrid({
+      renderDetail: () => h(DataGrid<Customer>, { 'aria-label': 'Nested', columns, data: customers, getRowId: (r: Customer) => r.id, height: 200 }),
+    });
+    await fireEvent.click(arrow('a')!);
+    await screen.findByRole('grid', { name: 'Nested' });
+    await focusCell(outerCell('a'));
+    await fireEvent.keyDown(outer(), { key: 'ArrowDown' });
+    await waitFor(() => expect(outerCell('b')).toHaveFocus());
+  });
+});
+
+test("a panel's row number matches its row with pinned rows and pages", async () => {
+  renderGrid({ pinnedTopRows: [{ id: 'p', name: 'Pinned', orders: 0 }], pagination: true, pageSize: 2 });
+  await fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+  await waitFor(() => expect(rowEl('c')).not.toBeNull());
+  await fireEvent.click(arrow('c')!);
+  const index = rowEl('c').getAttribute('aria-rowindex');
+  expect(screen.getByRole('region', { name: `Details for row ${index}` })).toBeInTheDocument();
+});
