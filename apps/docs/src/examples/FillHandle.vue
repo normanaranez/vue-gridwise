@@ -27,6 +27,7 @@ const initial: Task[] = Array.from({ length: 14 }, (_, i) => ({
 }));
 
 // Select a cell (or a block), then drag the small square at its corner down or across to copy it.
+// 'series' makes numbers and dates go on: select the hours 2 and 3 and drag to get 4, 5, 6.
 // Ctrl/Cmd+D fills the selection down from its first row. Ctrl/Cmd+Z undoes a whole fill.
 const rows = shallowRef(initial);
 const onCellsEdit = (edits: CellEditParams<Task>[]) => {
@@ -38,5 +39,5 @@ const onCellsEdit = (edits: CellEditParams<Task>[]) => {
 </script>
 
 <template>
-  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="columns" :data="rows" :get-row-id="(r) => r.id" :height="420" fill-handle :on-cells-edit="onCellsEdit" />
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="columns" :data="rows" :get-row-id="(r) => r.id" :height="420" fill-handle="series" :on-cells-edit="onCellsEdit" />
 </template>

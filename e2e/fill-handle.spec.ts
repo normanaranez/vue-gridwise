@@ -32,3 +32,17 @@ test('Ctrl+D fills the selection down and does not open the bookmark dialog', as
   await expect(cell(grid, 't4', 'hours')).toHaveText('3');
   await expect(cell(grid, 't3', 'hours')).toHaveText('3');
 });
+
+test('dragging two numbers goes on counting', async ({ page }) => {
+  const grid = await openExample(page, PATH, 'FillHandle');
+  await cell(grid, 't1', 'hours').click();
+  await page.keyboard.press('Shift+ArrowDown');
+  await expect(cell(grid, 't2', 'hours').locator('[data-dg-fill-handle]')).toBeVisible();
+  const from = (await grid.locator('[data-dg-fill-handle]').boundingBox())!;
+  const to = (await cell(grid, 't5', 'hours').boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  for (const [id, hours] of [['t3', '4'], ['t4', '5'], ['t5', '6']] as const) await expect(cell(grid, id, 'hours')).toHaveText(hours);
+});

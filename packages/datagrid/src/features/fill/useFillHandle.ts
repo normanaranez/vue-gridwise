@@ -25,10 +25,10 @@ interface Drag {
 export function useFillHandle<TData extends RowData>(
   table: Table<GridFeatures, TData>,
   editing: EditingInternal<TData>,
-  enabled: MaybeRefOrGetter<boolean>,
+  mode: MaybeRefOrGetter<boolean | 'series' | undefined>,
 ): FillUi {
   const drag = shallowRef<Drag | null>(null);
-  const on = computed(() => toValue(enabled) && editing.hasEditableColumns && !editing.active);
+  const on = computed(() => !!toValue(mode) && editing.hasEditableColumns && !editing.active);
   const ctx = computed(() => (on.value ? editing.getRangeContext() : undefined));
   const source = computed<FillBounds | null>(() => {
     const c = ctx.value;
@@ -67,7 +67,7 @@ export function useFillHandle<TData extends RowData>(
     const c = ctx.value;
     drag.value = null;
     if (!d?.target || !c) return;
-    const filled = editing.fill(d.source, d.target);
+    const filled = editing.fill(d.source, d.target, toValue(mode) === 'series');
     const first = filled && c.rows[filled.minRowIndex];
     const last = filled && c.rows[filled.maxRowIndex];
     const firstColumn = filled && c.columnIds[filled.minColumnIndex];

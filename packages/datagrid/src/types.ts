@@ -717,9 +717,10 @@ export interface DataGridProps<TData extends RowData> {
   canDropRow?: BivariantFn<[event: RowDropEvent<TData>], boolean>;
   /**
    * Shows a fill handle at the corner of the selected cells: drag it to copy their values into neighbouring cells, like
-   * a spreadsheet. `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`. @default false
+   * a spreadsheet. With `'series'`, two or more numbers or dates with an even step go on instead
+   * (`2, 3` gives `4, 5`). `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`. @default false
    */
-  fillHandle?: boolean;
+  fillHandle?: boolean | 'series';
   /** Infinite loading: how many rows before the end the next page is requested. @default 10 */
   loadMoreThreshold?: number;
   /** Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id. */

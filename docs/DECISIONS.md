@@ -292,3 +292,10 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **The logic is in `@gridwise/core` 0.3.0** (its D16–D19): local dates in copies, CSV and Excel; copying follows `meta.exportValue`; `min` and `max` of dates.
 - **The three searches ignore accents** (quick search, set filter list, column list) through core's `toSearchText`. Column text filters still tell accents apart, because servers copy their semantics.
 - **The tree column's `exportValue` is marked `exportOnly`**, so a copied name doesn't get the indentation that exports have.
+
+## Continuing a series (user, 2026-12-26)
+
+- **`fillHandle` takes `'series'`**; `true` still copies, so nothing changes on upgrade. The rules are in `@gridwise/core` 0.4.0 (its D20).
+- **`Mod+D` always copies**, as in Excel.
+- **The bare `fill-handle` attribute still means `true`**: Vue only does so while `boolean` comes before `'series'` in the prop's type. A test guards it.
+- **The headless size limit moved from 46 kB to 48 kB** (measured 46.16 kB, rounded up, plus 1 kB): the series rules come with cell editing.

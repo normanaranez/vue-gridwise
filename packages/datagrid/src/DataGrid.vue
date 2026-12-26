@@ -898,7 +898,7 @@ const alignFocused = (align: 'left' | 'center' | 'right') => {
   grid.actions.setAlign(id, isHeader && isGroup ? 'header' : 'cell', align);
 };
 
-const fill = useFillHandle(table, editing, () => !!props.fillHandle);
+const fill = useFillHandle(table, editing, () => props.fillHandle);
 const rowDrag = useRowDrag<TData>(() => {
   const labelColumn = navColumns.value[0];
   return {
