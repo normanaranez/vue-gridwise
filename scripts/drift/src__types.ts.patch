@@ -22,6 +22,15 @@
  
  /* -------------------------------------------------------------------------- */
  /* Primitive types                                                            */
+@@ -48,7 +46,7 @@ export type BivariantFn<TArgs extends unknown[], TReturn> = {
+ /** A value written to one cell of a CSV or Excel export. */
+ export type ExportCellValue = string | number | boolean | Date | null;
+ 
+-/** A built-in aggregation for group rows and footer totals. Non-numeric values are ignored, except by `count`. */
++/** A built-in aggregation for group rows and footer totals. Non-numeric values are ignored, except by `count`; `min` and `max` also take dates. */
+ export type AggregationKind = 'sum' | 'avg' | 'min' | 'max' | 'count';
+ 
+ /** Where focus goes after an edit is committed: like Enter (`down`), Shift+Enter (`up`), Tab (`next`), Shift+Tab (`previous`), or nowhere. */
 @@ -78,6 +76,17 @@ export interface CellEditorProps {
    initialText?: string;
  }
@@ -40,7 +49,7 @@
  /* -------------------------------------------------------------------------- */
  /* Column definitions                                                         */
  /* -------------------------------------------------------------------------- */
-@@ -106,6 +115,11 @@ export interface GridColumnMeta {
+@@ -106,13 +115,18 @@ export interface GridColumnMeta {
    filterOptions?: ReadonlyArray<string>;
    /** Set to `false` to stop users hiding the column. @default true */
    hideable?: boolean;
@@ -52,6 +61,14 @@
    /** Keeps the column at its position: it cannot be dragged and others cannot be dropped past it. */
    lockPosition?: boolean;
    /** Set to `false` to leave the column out of CSV/Excel exports and copied rows. @default true */
+   exportable?: boolean;
+   /** Formats the value for display, copy and export. */
+   valueFormatter?: BivariantFn<[value: unknown, row: unknown], string>;
+-  /** Overrides the value written to CSV/Excel. */
++  /** Overrides the value written to CSV/Excel and copied. */
+   exportValue?: BivariantFn<[value: unknown, row: unknown], ExportCellValue>;
+   /** Marks the value as numeric for default alignment, filters and Excel output. */
+   dataType?: 'text' | 'number' | 'date' | 'boolean';
 @@ -125,7 +139,7 @@ export interface GridColumnMeta {
     * Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date',
     * boolean → 'checkbox', otherwise 'text').

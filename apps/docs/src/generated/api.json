@@ -168,7 +168,7 @@
         "name": "exportValue",
         "type": "BivariantFn<[value: unknown, row: unknown], ExportCellValue>",
         "optional": true,
-        "description": "Overrides the value written to CSV/Excel."
+        "description": "Overrides the value written to CSV/Excel and copied."
       },
       {
         "name": "dataType",

@@ -3,6 +3,7 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import { useLocale } from '../../i18n/LocaleProvider';
 import type { SetFilterValue } from '@gridwise/core';
 import { inputClass } from './shared';
+import { toSearchText } from '@gridwise/core';
 
 const props = defineProps<{
   value: SetFilterValue | undefined;
@@ -48,8 +49,8 @@ watch(
 );
 
 const shown = computed(() => {
-  const q = search.value.trim().toLowerCase();
-  return q ? all.value.filter((v) => v.toLowerCase().includes(q)) : all.value;
+  const q = toSearchText(search.value.trim());
+  return q ? all.value.filter((v) => toSearchText(v).includes(q)) : all.value;
 });
 
 // No filter value means everything is selected.

@@ -15,3 +15,5 @@ Scopes:
 <Example name="ExportAll" />
 
 Use `meta.exportValue` to export raw numbers instead of formatted text, and `meta.exportable: false` to leave a column out. The Excel writer is loaded only when someone exports.
+
+Dates are written in the user's time zone, as the grid shows them. In CSV, a date at midnight is written as a day (`2026-03-15`), and one with a time as the exact moment in UTC (`2026-03-15T05:45:00.000Z`).

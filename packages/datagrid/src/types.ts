@@ -46,7 +46,7 @@ export type BivariantFn<TArgs extends unknown[], TReturn> = {
 /** A value written to one cell of a CSV or Excel export. */
 export type ExportCellValue = string | number | boolean | Date | null;
 
-/** A built-in aggregation for group rows and footer totals. Non-numeric values are ignored, except by `count`. */
+/** A built-in aggregation for group rows and footer totals. Non-numeric values are ignored, except by `count`; `min` and `max` also take dates. */
 export type AggregationKind = 'sum' | 'avg' | 'min' | 'max' | 'count';
 
 /** Where focus goes after an edit is committed: like Enter (`down`), Shift+Enter (`up`), Tab (`next`), Shift+Tab (`previous`), or nowhere. */
@@ -126,7 +126,7 @@ export interface GridColumnMeta {
   exportable?: boolean;
   /** Formats the value for display, copy and export. */
   valueFormatter?: BivariantFn<[value: unknown, row: unknown], string>;
-  /** Overrides the value written to CSV/Excel. */
+  /** Overrides the value written to CSV/Excel and copied. */
   exportValue?: BivariantFn<[value: unknown, row: unknown], ExportCellValue>;
   /** Marks the value as numeric for default alignment, filters and Excel output. */
   dataType?: 'text' | 'number' | 'date' | 'boolean';
