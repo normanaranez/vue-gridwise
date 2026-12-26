@@ -9,7 +9,7 @@ Each column gets a filter based on `meta.filterType` or, failing that, `meta.dat
 | date | on, before, after, between, today, last 7 days, this month, blank, not blank |
 | set | pick values from a list (searchable, with select all) |
 
-Active filters show as chips above the grid.
+Active filters show as chips above the grid. The search box in the toolbar searches every column and ignores accents: `jose` finds `José`. The searches in set filters and the column list do too.
 
 <Example name="Filtering" />
 

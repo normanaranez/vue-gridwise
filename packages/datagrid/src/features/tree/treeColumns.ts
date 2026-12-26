@@ -2,7 +2,7 @@ import { defineComponent, h, type PropType } from 'vue';
 import type { RowData } from '@tanstack/vue-table';
 import type { GridColumnDef, GridRow, TreeDataCommonOptions } from '../../types';
 import { asShape, resolveColumnId, type ColumnDefShape } from '../../core/columns';
-import { aggregate, leafDescendantsOf, SET_LEAF_READER, TREE_COLUMN_ID, type TreeModel } from '@gridwise/core';
+import { aggregate, exportOnly, leafDescendantsOf, SET_LEAF_READER, TREE_COLUMN_ID, type TreeModel } from '@gridwise/core';
 import { useGridUi } from '../../components/GridContext';
 import { IconChevronDown, IconChevronRight } from '../../components/Icons';
 
@@ -127,9 +127,10 @@ export function createTreeColumn<TData extends RowData>(
     meta: {
       label: header,
       filterType: 'text',
-      // Exports show the hierarchy with indentation.
-      exportValue: (value: unknown, row: unknown) =>
-        `${'    '.repeat(tree.current?.depth.get(row as TData) ?? 0)}${String(value ?? '')}`,
+      // Exports show the hierarchy with indentation; copied names have none.
+      exportValue: exportOnly(
+        (value: unknown, row: unknown) => `${'    '.repeat(tree.current?.depth.get(row as TData) ?? 0)}${String(value ?? '')}`,
+      ),
     },
   };
   return shape as unknown as GridColumnDef<TData>;

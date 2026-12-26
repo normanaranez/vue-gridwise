@@ -4,7 +4,7 @@ import { useSortable } from '@dnd-kit/vue/sortable';
 import { closestCenter } from '@dnd-kit/collision';
 import type { Align, PinSide } from '../../types';
 import { useGridUi } from '../GridContext';
-import { getLeafIds, type ColumnNode } from '@gridwise/core';
+import { getLeafIds, toSearchText, type ColumnNode } from '@gridwise/core';
 import { SORTABLE_PLUGINS, acceptsSibling } from '../../features/dnd/HeaderDndContext.vue';
 import { syncChecked } from '../../features/selection/SelectionColumn';
 import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconGrip, IconGroup } from '../Icons';
@@ -189,9 +189,9 @@ import ColumnDndContext from '../../features/dnd/HeaderDndContext.vue';
 /** Column tree with visibility, pinning, alignment and drag-to-reorder (same rules as the header). */
 const props = defineProps<{ search: string }>();
 const ui = useGridUi();
-const q = computed(() => props.search.trim().toLowerCase());
+const q = computed(() => toSearchText(props.search.trim()));
 const nodes = computed(() =>
-  q.value ? filterTree(ui.grid.columnTree, (id) => ui.grid.getLabel(id).toLowerCase().includes(q.value)) : ui.grid.columnTree,
+  q.value ? filterTree(ui.grid.columnTree, (id) => toSearchText(ui.grid.getLabel(id)).includes(q.value)) : ui.grid.columnTree,
 );
 </script>
 
