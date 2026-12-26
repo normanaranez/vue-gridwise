@@ -1,4 +1,4 @@
-@@ -1,18 +1,28 @@
+@@ -1,18 +1,29 @@
 -'use client';
 -import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 +import { onScopeDispose, shallowRef, toValue, watchEffect, type MaybeRefOrGetter } from 'vue';
@@ -19,6 +19,7 @@
 +  emptyValue,
 +  parseEditValue,
 +  parseTsv,
++  fillSeries,
 +  planFill,
 +  planPaste,
 +  resolveEditor,
@@ -37,7 +38,18 @@
  
  type CellRef = { rowId: string; columnId: string };
  export interface BatchResult<TData> {
-@@ -128,233 +138,228 @@ export interface UseCellEditingArgs<TData extends RowData> {
+@@ -58,8 +69,8 @@ export interface EditingInternal<TData extends RowData> extends GridEditingApi<T
+   clearRedo: () => void;
+   /** Rows, data columns, range and focus in the positions paste and fill use. */
+   getRangeContext: () => RangeContext<TData> | undefined;
+-  /** Copies the source block over the target (fill handle). Returns the target, or null when nothing was filled. */
+-  fill: (source: FillBounds, target: FillBounds) => FillBounds | null;
++  /** Copies the source block over the target (fill handle); with `series`, numbers and dates go on. Returns the target, or null when nothing was filled. */
++  fill: (source: FillBounds, target: FillBounds, series?: boolean) => FillBounds | null;
+   /** `Mod+D`: the selection's first row fills the rest; one cell copies the cell above. Returns the filled block. */
+   fillDown: () => FillBounds | null;
+ }
+@@ -128,233 +139,228 @@ export interface UseCellEditingArgs<TData extends RowData> {
  
  const HISTORY_LIMIT = 50;
  
@@ -467,7 +479,7 @@
      for (;;) {
        const editSeq = history.peekUndoSeq();
        const configSeq = config?.peekUndoSeq();
-@@ -369,10 +374,10 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -369,10 +375,10 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
          return;
        }
      }
@@ -481,7 +493,7 @@
      for (;;) {
        const editSeq = history.peekRedoSeq();
        const configSeq = config?.peekRedoSeq();
-@@ -386,244 +391,217 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -386,244 +392,217 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
          return;
        }
      }
@@ -915,7 +927,7 @@
      if (!ctx) return;
      const b = ctx.bounds ?? (ctx.focused && { minRowIndex: ctx.focused.rowIndex, maxRowIndex: ctx.focused.rowIndex, minColumnIndex: ctx.focused.columnIndex, maxColumnIndex: ctx.focused.columnIndex });
      if (!b) return;
-@@ -642,66 +620,63 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -642,66 +621,83 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
        }
      }
      if (edits.length) void applyBatch(edits, true);
@@ -943,11 +955,33 @@
 +    if (cleared) announce(a().locale.cellsCleared(cleared));
 +  };
 +
-+  const fill = (source: FillBounds, target: FillBounds): FillBounds | null => {
++  const fill = (source: FillBounds, target: FillBounds, series = false): FillBounds | null => {
 +    const ctx = a().getRangeContext?.();
 +    if (!ctx) return null;
 +    let skipped = 0;
 +    const edits: CellEditParams<TData>[] = [];
++    // A group row's cells show aggregates, not values to copy. Fillers have no value, and a tree
++    // parent's aggregated cell shows its children's total: neither is a source.
++    const isSource = (from: GridRow<TData>, columnId: string) => {
++      const args = a();
++      if (args.isGroupRow(from) || args.isServerNode(from.original) || args.isFiller(from.original)) return false;
++      return !(from.subRows.length > 0 && args.getColumnInfo(columnId)?.meta.aggregation !== undefined);
++    };
++    const seriesValue = series
++      ? fillSeries(
++          source,
++          target,
++          (rowIndex, columnIndex) => {
++            const from = ctx.rows[rowIndex];
++            const columnId = ctx.columnIds[columnIndex];
++            return from && columnId && isSource(from, columnId) ? { value: from.getValue(columnId) } : undefined;
++          },
++          (rowIndex) => {
++            const row = ctx.rows[rowIndex];
++            return !!row && !a().isGroupRow(row) && !a().isServerNode(row.original);
++          },
++        )
++      : undefined;
 +    for (const cell of planFill(source, target)) {
 +      const row = ctx.rows[cell.rowIndex];
 +      const from = ctx.rows[cell.fromRowIndex];
@@ -955,15 +989,13 @@
 +      const fromColumnId = ctx.columnIds[cell.fromColumnIndex];
 +      if (!row || !from || !columnId || !fromColumnId) continue;
 +      const args = a();
-+      // A group row's cells show aggregates, not values to copy.
-+      const fromMeta = args.getColumnInfo(fromColumnId)?.meta ?? {};
-+      // Fillers have no value, and a tree parent's aggregated cell shows its children's total: neither is a source.
-+      const notSource = args.isFiller(from.original) || (from.subRows.length > 0 && fromMeta.aggregation !== undefined);
-+      if (!isEditable(row, columnId) || args.isGroupRow(from) || args.isServerNode(from.original) || notSource) {
++      // The value the series goes on with; without one the source is repeated.
++      const next = seriesValue?.(cell);
++      if (!isEditable(row, columnId) || !(next || isSource(from, fromColumnId))) {
 +        skipped++;
 +        continue;
 +      }
-+      const value = from.getValue(fromColumnId);
++      const value = next ? next.value : from.getValue(fromColumnId);
 +      let newValue: unknown;
 +      if (fromColumnId === columnId) {
 +        // Same column: the value as is, still checked by the column's validate.
@@ -1033,7 +1065,7 @@
      if (!ctx) return null;
      if (ctx.bounds && ctx.bounds.maxRowIndex > ctx.bounds.minRowIndex) {
        return fill({ ...ctx.bounds, maxRowIndex: ctx.bounds.minRowIndex }, ctx.bounds);
-@@ -711,58 +686,100 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -711,58 +707,100 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
      if (!f || f.rowIndex <= (ctx.firstRowIndex ?? 0)) return null;
      const above = { minRowIndex: f.rowIndex - 1, maxRowIndex: f.rowIndex - 1, minColumnIndex: f.columnIndex, maxColumnIndex: f.columnIndex };
      return fill(above, { ...above, maxRowIndex: f.rowIndex });

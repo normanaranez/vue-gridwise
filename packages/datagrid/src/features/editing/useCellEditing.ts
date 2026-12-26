@@ -9,6 +9,7 @@ import {
   emptyValue,
   parseEditValue,
   parseTsv,
+  fillSeries,
   planFill,
   planPaste,
   resolveEditor,
@@ -68,8 +69,8 @@ export interface EditingInternal<TData extends RowData> extends GridEditingApi<T
   clearRedo: () => void;
   /** Rows, data columns, range and focus in the positions paste and fill use. */
   getRangeContext: () => RangeContext<TData> | undefined;
-  /** Copies the source block over the target (fill handle). Returns the target, or null when nothing was filled. */
-  fill: (source: FillBounds, target: FillBounds) => FillBounds | null;
+  /** Copies the source block over the target (fill handle); with `series`, numbers and dates go on. Returns the target, or null when nothing was filled. */
+  fill: (source: FillBounds, target: FillBounds, series?: boolean) => FillBounds | null;
   /** `Mod+D`: the selection's first row fills the rest; one cell copies the cell above. Returns the filled block. */
   fillDown: () => FillBounds | null;
 }
@@ -623,11 +624,33 @@ export function useCellEditing<TData extends RowData>(argsSource: MaybeRefOrGett
     if (cleared) announce(a().locale.cellsCleared(cleared));
   };
 
-  const fill = (source: FillBounds, target: FillBounds): FillBounds | null => {
+  const fill = (source: FillBounds, target: FillBounds, series = false): FillBounds | null => {
     const ctx = a().getRangeContext?.();
     if (!ctx) return null;
     let skipped = 0;
     const edits: CellEditParams<TData>[] = [];
+    // A group row's cells show aggregates, not values to copy. Fillers have no value, and a tree
+    // parent's aggregated cell shows its children's total: neither is a source.
+    const isSource = (from: GridRow<TData>, columnId: string) => {
+      const args = a();
+      if (args.isGroupRow(from) || args.isServerNode(from.original) || args.isFiller(from.original)) return false;
+      return !(from.subRows.length > 0 && args.getColumnInfo(columnId)?.meta.aggregation !== undefined);
+    };
+    const seriesValue = series
+      ? fillSeries(
+          source,
+          target,
+          (rowIndex, columnIndex) => {
+            const from = ctx.rows[rowIndex];
+            const columnId = ctx.columnIds[columnIndex];
+            return from && columnId && isSource(from, columnId) ? { value: from.getValue(columnId) } : undefined;
+          },
+          (rowIndex) => {
+            const row = ctx.rows[rowIndex];
+            return !!row && !a().isGroupRow(row) && !a().isServerNode(row.original);
+          },
+        )
+      : undefined;
     for (const cell of planFill(source, target)) {
       const row = ctx.rows[cell.rowIndex];
       const from = ctx.rows[cell.fromRowIndex];
@@ -635,15 +658,13 @@ export function useCellEditing<TData extends RowData>(argsSource: MaybeRefOrGett
       const fromColumnId = ctx.columnIds[cell.fromColumnIndex];
       if (!row || !from || !columnId || !fromColumnId) continue;
       const args = a();
-      // A group row's cells show aggregates, not values to copy.
-      const fromMeta = args.getColumnInfo(fromColumnId)?.meta ?? {};
-      // Fillers have no value, and a tree parent's aggregated cell shows its children's total: neither is a source.
-      const notSource = args.isFiller(from.original) || (from.subRows.length > 0 && fromMeta.aggregation !== undefined);
-      if (!isEditable(row, columnId) || args.isGroupRow(from) || args.isServerNode(from.original) || notSource) {
+      // The value the series goes on with; without one the source is repeated.
+      const next = seriesValue?.(cell);
+      if (!isEditable(row, columnId) || !(next || isSource(from, fromColumnId))) {
         skipped++;
         continue;
       }
-      const value = from.getValue(fromColumnId);
+      const value = next ? next.value : from.getValue(fromColumnId);
       let newValue: unknown;
       if (fromColumnId === columnId) {
         // Same column: the value as is, still checked by the column's validate.

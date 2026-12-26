@@ -255,3 +255,87 @@ describe('fill handle with tree data', () => {
     expect(onCellsEdit).not.toHaveBeenCalled();
   });
 });
+
+describe("fillHandle 'series'", () => {
+  const rows = [
+    { id: 'a', name: 'Ada', price: 10, qty: 1, dept: 'Sales', due: '2026-01-31' },
+    { id: 'b', name: 'Bob', price: 20, qty: 3, dept: 'Sales', due: '2026-02-28' },
+    { id: 'c', name: 'Cy', price: 0, qty: 0, dept: 'Sales', due: '' },
+    { id: 'd', name: 'Di', price: 0, qty: 0, dept: 'Tech', due: '' },
+  ];
+  const cols = [
+    columns[0]!,
+    columns[1]!,
+    { accessorKey: 'qty', header: 'Quantity', meta: { dataType: 'number', editable: true } },
+    { accessorKey: 'due', header: 'Due', meta: { dataType: 'date', editable: true } },
+    columns[2]!,
+  ] as GridColumnDef<Item>[];
+  const series = (props: Partial<DataGridProps<Item>> = {}) => renderGrid({ data: rows, columns: cols, fillHandle: 'series', ...props });
+  // A grouped grid has the role treegrid.
+  const root = () => document.querySelector<HTMLElement>('[role="grid"], [role="treegrid"]')!;
+  /** Selects from one cell with Shift+arrow, then drags the handle. */
+  const fillFrom = async (row: string, column: string, arrow: string | null, to: HTMLElement) => {
+    await focusCell(cellEl(row, column));
+    if (arrow) await fireEvent.keyDown(root(), { key: arrow, shiftKey: true });
+    await dragHandleTo(to);
+    await flush();
+  };
+
+  test('numbers go on with their step', async () => {
+    const { onCellsEdit } = series();
+    await fillFrom('a', 'price', 'ArrowDown', cellEl('d', 'price'));
+    expect(onCellsEdit).toHaveBeenCalledTimes(1);
+    expect(editsOf(onCellsEdit)).toEqual(['c.price=30:fill', 'd.price=40:fill']);
+  });
+
+  test('dates go on too, by month ends here', async () => {
+    const { onCellsEdit } = series();
+    await fillFrom('a', 'due', 'ArrowDown', cellEl('d', 'due'));
+    expect(editsOf(onCellsEdit)).toEqual(['c.due=2026-03-31:fill', 'd.due=2026-04-30:fill']);
+  });
+
+  test('one cell, and text, are copied', async () => {
+    const { onCellsEdit } = series();
+    await fillFrom('b', 'price', null, cellEl('c', 'price'));
+    expect(editsOf(onCellsEdit)).toEqual(['c.price=20:fill']);
+    await fillFrom('a', 'name', 'ArrowDown', cellEl('d', 'name'));
+    expect(editsOf(onCellsEdit)).toEqual(['c.name=Ada:fill', 'd.name=Bob:fill']);
+  });
+
+  test('sideways, a row goes on into the next column', async () => {
+    const { onCellsEdit } = series({ columns: [cols[1]!, cols[2]!, { accessorKey: 'dept', header: 'Department', meta: { editable: true } }] });
+    await fillFrom('b', 'price', 'ArrowRight', cellEl('b', 'dept'));
+    expect(editsOf(onCellsEdit)).toEqual(['b.dept=-14:fill']);
+  });
+
+  test('a value the column refuses is skipped, and the series goes on after it', async () => {
+    const { onCellsEdit } = series({
+      columns: [{ accessorKey: 'price', header: 'Price', meta: { dataType: 'number', editable: true, validate: (v) => (v === 30 ? 'No' : null) } }],
+    });
+    await fillFrom('a', 'price', 'ArrowDown', cellEl('d', 'price'));
+    expect(editsOf(onCellsEdit)).toEqual(['d.price=40:fill']);
+  });
+
+  test('group rows in between are not counted', async () => {
+    const { onCellsEdit } = series({ initialConfig: { grouping: ['dept'] }, showGroupPanel: true, groupDefaultExpanded: -1 });
+    await waitFor(() => expect(cellEl('a', 'price')).toBeTruthy());
+    await fillFrom('a', 'price', 'ArrowDown', cellEl('d', 'price'));
+    expect(editsOf(onCellsEdit)).toEqual(['c.price=30:fill', 'd.price=40:fill']);
+  });
+
+  test('Mod+D still copies', async () => {
+    const { onCellsEdit } = series();
+    await focusCell(cellEl('b', 'price'));
+    fireEvent.keyDown(root(), { key: 'ArrowDown', shiftKey: true });
+    fireEvent.keyDown(root(), { key: 'd', ctrlKey: true });
+    await flush();
+    expect(editsOf(onCellsEdit)).toEqual(['c.price=20:fill']);
+  });
+
+  // Vue: with a text value allowed too, the attribute alone must still mean true, not ''.
+  test('the bare fill-handle attribute turns the handle on, and it copies', async () => {
+    const { onCellsEdit } = renderGrid({ data: rows, columns: cols, fillHandle: '' as never });
+    await fillFrom('a', 'price', 'ArrowDown', cellEl('d', 'price'));
+    expect(editsOf(onCellsEdit)).toEqual(['c.price=10:fill', 'd.price=20:fill']);
+  });
+});
