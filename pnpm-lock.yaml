@@ -317,8 +317,8 @@ importers:
         specifier: 0.5.4
         version: 0.5.4(vue@3.5.47(typescript@5.9.3))
       '@gridwise/core':
-        specifier: ^0.1.1
-        version: 0.1.1(bare-buffer@3.7.4)
+        specifier: ^0.2.0
+        version: 0.2.0(bare-buffer@3.7.4)
       '@tanstack/vue-hotkeys':
         specifier: ^0.37.0
         version: 0.37.0(vue@3.5.47(typescript@5.9.3))
@@ -813,8 +813,8 @@ packages:
   '@fontsource-variable/plus-jakarta-sans@5.3.1':
     resolution: {integrity: sha512-gAU0yNCltN+rvUKNdc5KkVfI8fli4yNd9LFvxQd+EQ7qArbV9CmcfrrDQMZvKYQat6XDqpQSOVZr0OKOJopqEg==}
 
-  '@gridwise/core@0.1.1':
-    resolution: {integrity: sha512-wJnrKvI13XFTifIjpTVCO5K6zJjf1tdPdEqZyocXX6YkcDJ7EOmX4nEwniIWGBmV71ShbsWf1HaQdwmGr4qwuw==}
+  '@gridwise/core@0.2.0':
+    resolution: {integrity: sha512-ELKAJpMOUcon4YFR+zytvus0y/o7zNCsmy5TO8EB5+iZTshwgYTzUBb9KFxmTeg0yWq0gOvfUNK03CjLHcOm8w==}
 
   '@isaacs/nonrecursive-glob-match@1.1.11':
     resolution: {integrity: sha512-sOusAQgGncjOTVw+B4F9fZOiyW4Azu+iMCg7zGOSCCUE6G3NgYL7FITkl2vb1sKbSTbZq+7vbd9OYqcGi4ls2g==}
@@ -4029,7 +4029,7 @@ snapshots:
 
   '@fontsource-variable/plus-jakarta-sans@5.3.1': {}
 
-  '@gridwise/core@0.1.1(bare-buffer@3.7.4)':
+  '@gridwise/core@0.2.0(bare-buffer@3.7.4)':
     dependencies:
       write-excel-file: 4.1.23(bare-buffer@3.7.4)
     transitivePeerDependencies:

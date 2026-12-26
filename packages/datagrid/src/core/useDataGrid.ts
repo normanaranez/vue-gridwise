@@ -47,6 +47,7 @@ import {
   buildTreeFromDefs,
   getDefaultAlignment,
   indexColumnDefs,
+  isRenamable,
   isSystemColumn,
   asShape,
   prepareColumnDefs,
@@ -69,6 +70,7 @@ import {
   orderTree,
   pinColumn as pinColumnInTree,
   sanitizeConfig,
+  setColumnLabel,
   setRowsSelected,
   setTreeRowSelected,
   stableStringify,
@@ -188,7 +190,12 @@ export interface GridActions {
   setGrouping: (grouping: string[]) => void;
   /** Sets the width of the given columns, in pixels. Other columns keep theirs. */
   setColumnSizes: (sizes: Record<string, number>) => void;
-  /** Resets a column's (or group's) width, visibility, alignment and pinning to the defaults. */
+  /**
+   * Gives a column (or column group) another title; `undefined` or an empty one restores the original. Works without
+   * `columnRenaming`, which is about the grid's own UI. Does nothing for a column that isn't renamable (`meta.renamable`).
+   */
+  renameColumn: (id: string, label: string | undefined) => void;
+  /** Resets a column's (or group's) title, width, visibility, alignment and pinning to the defaults. */
   resetColumn: (id: string) => void;
   /** Resets the whole layout, like `ref.resetConfig()`. */
   resetColumns: () => void;
@@ -217,7 +224,7 @@ export interface DataGridInstance<TData extends RowData> {
   columnIndex: Map<string, ColumnNode>;
   /** A column's definition details (label, meta, parent group), or undefined for an unknown id. */
   getColumnInfo: (id: string) => ColumnInfo | undefined;
-  /** A column's plain-text label: `meta.label`, else a string `header`, else the id. */
+  /** A column's plain-text label: the title the user gave it, else `meta.label`, else a string `header`, else the id. */
   getLabel: (id: string) => string;
   /** Loading state and actions for the rows. */
   data: DataState;
@@ -1036,7 +1043,10 @@ export function useDataGrid<TData extends RowData>(options: MaybeRefOrGetter<Use
     for (const [rowId, columnId] of stale) overlay.delete(rowId, columnId);
     for (const [rowId, columnId, entry] of rebased) overlay.set(rowId, columnId, entry);
   });
-  const getLabel = (id: string) => columnInfo.value.get(id)?.label ?? id;
+  const getLabel = (id: string) => {
+    const info = columnInfo.value.get(id);
+    return (isRenamable(info) ? config.value.columnLabels?.[id] : undefined) ?? info?.label ?? id;
+  };
 
   /* ------------------------------- actions ------------------------------- */
 
@@ -1124,6 +1134,16 @@ export function useDataGrid<TData extends RowData>(options: MaybeRefOrGetter<Use
         { type: 'align', columnId: id, target, from: prev[key], to: align },
       );
     },
+    renameColumn: (id, label) => {
+      const info = columnInfo.value.get(id);
+      if (!isRenamable(info)) return;
+      update((c) => setColumnLabel(c, id, label, info.label), {
+        type: 'rename',
+        columnId: id,
+        from: config.value.columnLabels?.[id] ?? info.label,
+        to: label?.trim() || info.label,
+      });
+    },
     setVisibility: (ids, visible) => {
       const index = columnIndex.value;
       const leafIds = ids.flatMap((id) => {
@@ -1173,7 +1193,7 @@ export function useDataGrid<TData extends RowData>(options: MaybeRefOrGetter<Use
             delete alignment[x];
           }
           return {
-            ...c,
+            ...ids.reduce((next, x) => setColumnLabel(next, x), c),
             columnSizing: sizing,
             columnVisibility: visibility,
             alignment,

@@ -277,3 +277,12 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **A pending layout save is flushed on unmount.** The pacer cancels pending calls by default, so a change made in the last 300 ms was lost. The config save passes `onUnmount: (d) => d.flush()`; the other debounced calls (filters, search, sizing callbacks) still cancel.
 - **`components/ownElement.ts` finds a grid's own rows.** A grid nested in a detail panel is inside the outer grid's scroll element and may use the same row ids, so a plain `querySelector` could return its rows.
 - **The detail panel's row number is `Row`'s `aria-rowindex`**, and a header dropped on the group panel is announced as "on the group-by panel".
+
+## Renaming columns (user, 2026-12-26)
+
+- **Users rename a column from the header menu or with `F2`, only with `columnRenaming`.** It is off by default, so existing grids don't change. There is no double-click: a click on a header already sorts.
+- **The title is layout: `config.columnLabels`**, so storage, saved views and undo work without more code. The column's id never changes. `getLabel` returns the new title, so menus, filters, exports and announcements use it.
+- **The rules are in `@gridwise/core`** (`setColumnLabel`, `mergeConfig`): a saved layout without `columnLabels` restores the original titles, and doesn't keep the current ones.
+- **A header that is the app's own component can't be renamed** unless `meta.renamable` is `true`, because the title replaces its content.
+- **`RenameInput.vue` takes focus after `nextTick`**: the closing menu gives focus back to its button first, which would blur the text box and end the rename.
+- **The size limit stays at 154 kB** (measured 151.02 kB).

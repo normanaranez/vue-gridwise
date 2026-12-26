@@ -17,8 +17,12 @@ import {
   IconPin,
 } from '../Icons';
 
-/** Builds the header menu entries for a column, honouring its `meta` flags. */
-export function useHeaderMenuItems(column: () => GridColumn<RowData>, isGroup: () => boolean): ComputedRef<MenuEntry[]> {
+/** Builds the header menu entries for a column, honouring its `meta` flags. `rename` adds **Rename column**. */
+export function useHeaderMenuItems(
+  column: () => GridColumn<RowData>,
+  isGroup: () => boolean,
+  rename: () => (() => void) | undefined = () => undefined,
+): ComputedRef<MenuEntry[]> {
   const ui = useGridUi();
   return computed(() => {
     const { grid, formatHotkey } = ui;
@@ -57,6 +61,10 @@ export function useHeaderMenuItems(column: () => GridColumn<RowData>, isGroup: (
         { id: 'pinRight', label: t.pinRight, checked: pinSide === 'right', onSelect: () => grid.actions.pinColumn(id, 'right') },
         { id: 'unpin', label: t.unpin, disabled: !pinSide, onSelect: () => grid.actions.pinColumn(id, false) },
       );
+    }
+    const onRename = rename();
+    if (onRename) {
+      items.push({ id: 'rename', label: t.renameColumn, shortcut: 'F2', separatorBefore: items.length > 0, onSelect: onRename });
     }
     const target = group ? 'header' : 'cell';
     const current = group ? align.headerAlign : align.align;
@@ -124,12 +132,15 @@ const props = defineProps<{
   isGroup: boolean;
   anchor: HTMLElement | null;
   open: boolean;
+  /** Starts renaming the column; left out when it can't be renamed. */
+  rename: (() => void) | undefined;
 }>();
 const emit = defineEmits<{ close: [] }>();
 const ui = useGridUi();
 const items = useHeaderMenuItems(
   () => props.column,
   () => props.isGroup,
+  () => props.rename,
 );
 </script>
 

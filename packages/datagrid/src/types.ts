@@ -115,6 +115,11 @@ export interface GridColumnMeta {
   filterOptions?: ReadonlyArray<string>;
   /** Set to `false` to stop users hiding the column. @default true */
   hideable?: boolean;
+  /**
+   * With `columnRenaming`, whether users can rename the column. Default: `true` when `header` is a string, `false` when
+   * it is your own component, whose content a new name replaces.
+   */
+  renamable?: boolean;
   /** Keeps the column at its position: it cannot be dragged and others cannot be dropped past it. */
   lockPosition?: boolean;
   /** Set to `false` to leave the column out of CSV/Excel exports and copied rows. @default true */
@@ -227,6 +232,8 @@ export interface GridConfig {
   globalFilter: string;
   /** Column id → alignment the user chose. */
   alignment: Record<string, AlignmentConfig>;
+  /** Column id → the title the user gave it. Left out when no column is renamed. */
+  columnLabels?: Record<string, string>;
   /** Grouped column ids, outermost first. */
   grouping: string[];
   /** Whether the sidebar is open. */
@@ -252,6 +259,7 @@ export type ConfigChangeMeta =
   | { type: 'filter'; columnId: string | null; value: unknown }
   | { type: 'globalFilter'; value: string }
   | { type: 'align'; columnId: string; target: 'cell' | 'header'; from: Align | undefined; to: Align | undefined }
+  | { type: 'rename'; columnId: string; from: string; to: string }
   | { type: 'grouping'; grouping: string[] }
   | { type: 'sidebar'; open: boolean }
   | { type: 'density'; density: Density }
@@ -745,6 +753,13 @@ export interface DataGridProps<TData extends RowData> {
   fitColumns?: boolean;
   /** Options applied to every column; each column's own definition overrides them. */
   defaultColumn?: Partial<GridColumnDef<TData>>;
+
+  /**
+   * Lets users rename columns: **Rename column** in the header menu, or `F2` on a header. The new title is saved with the
+   * layout and used in menus, filters and exports; the column's id doesn't change. Lock a column with
+   * `meta: { renamable: false }`. @default false
+   */
+  columnRenaming?: boolean;
 
   /** Row selection: none, one row, or many rows. @default 'none' */
   selectionMode?: SelectionMode;

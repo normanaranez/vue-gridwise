@@ -7,3 +7,16 @@
  
  /** Structural view of a column definition, independent of its row type. */
  export interface ColumnDefShape {
+@@ -76,6 +75,12 @@ export function indexColumnDefs(defs: ReadonlyArray<ColumnDefShape>, parentId: s
+   return map;
+ }
+ 
++/** Whether a column can take another title. One drawn by the app's own component can't, unless its meta allows it. */
++export function isRenamable(info: ColumnInfo | undefined): info is ColumnInfo {
++  if (!info) return false;
++  return info.meta.renamable ?? (info.def.header === undefined || typeof info.def.header === 'string');
++}
++
+ /** Alignment declared in meta. Numbers default to right, everything else to left. */
+ export function getDefaultAlignment(info: ColumnInfo | undefined): Required<AlignmentConfig> {
+   const meta = info?.meta ?? {};

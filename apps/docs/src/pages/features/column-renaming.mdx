@@ -1,0 +1,35 @@
+# Column Renaming
+
+Add `column-renaming` and users can give columns their own titles. Choose **Rename column** in the header menu, or press <Kbd>F2</Kbd> on a header. <Kbd>Enter</Kbd> or clicking elsewhere saves, <Kbd>Escape</Kbd> cancels, and an empty name restores the original.
+
+<Example name="ColumnRenaming" />
+
+```vue
+<script setup lang="ts">
+const columns: GridColumnDef<Person>[] = [
+  { accessorKey: 'firstName', header: 'First name' },
+  { accessorKey: 'email', header: 'Email', meta: { renamable: false } }, // keeps its title
+];
+</script>
+
+<template>
+  <DataGrid :columns="columns" :data="people" :get-row-id="(p) => p.id" column-renaming />
+</template>
+```
+
+- The new title is used everywhere the column is named: menus, sidebar, filters, group panel, CSV and Excel exports, copied headers and screen-reader labels.
+- The column's `id` doesn't change, so sorting, filters and requests to your server work as before.
+- Titles are saved with the layout and in saved views, in `config.columnLabels`, and can be undone. **Reset this column** restores the original.
+- Column groups can be renamed too.
+- A column whose `header` is your own component can't be renamed, because the new title would replace it. Allow it with `meta: { renamable: true }`.
+
+## From your code
+
+With `useDataGrid`, call `grid.actions.renameColumn`. It works without `column-renaming`, which only adds the menu item and the shortcut:
+
+```ts
+grid.actions.renameColumn('email', 'Work email');
+grid.actions.renameColumn('email', undefined); // the original title
+```
+
+With `<DataGrid>`, titles are part of the layout: start with `:initial-config="{ columnLabels: { email: 'Work email' } }"`, or replace them later with `grid.value.setConfig({ columnLabels: {…} })` on the template ref. `@config-change` reports each rename as `{ type: 'rename', columnId, from, to }`.

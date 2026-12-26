@@ -17,13 +17,14 @@ import { closestCenter } from '@dnd-kit/collision';
 import type { GridHeader } from '../../types';
 import { useGridUi } from '../GridContext';
 import HeaderMenu from './HeaderMenu.vue';
+import RenameInput from './RenameInput.vue';
 import Popover from '../Menu/Popover.vue';
 import ColumnFilter from '../../features/filter/ColumnFilter.vue';
 import ResizeHandle from '../../features/resize/ResizeHandle.vue';
 import SortIndicator from '../../features/sort/SortIndicator.vue';
 import { SORTABLE_PLUGINS, acceptsSibling } from '../../features/dnd/HeaderDndContext.vue';
 import { IconFilter, IconMenu } from '../Icons';
-import { isSystemColumn } from '../../core/columns';
+import { isRenamable, isSystemColumn } from '../../core/columns';
 
 const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;
 const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end' } as const;
@@ -56,6 +57,11 @@ const menuRef = ref<HTMLButtonElement | null>(null);
 const filterRef = ref<HTMLButtonElement | null>(null);
 const menuOpen = ref(false);
 const filterOpen = computed(() => ui.filterOpenFor === id.value);
+const renaming = ref(false);
+const renamable = computed(() => isRenamable(ui.grid.getColumnInfo(id.value)));
+const canRename = computed(() => !!ui.props.columnRenaming && renamable.value);
+const renamed = computed(() => renamable.value && !!ui.grid.config.columnLabels?.[id.value]);
+const startRename = () => (renaming.value = true);
 
 // System columns never register, so dnd-kit adds no drag attributes to them (React doesn't spread them either).
 const sortable = useSortable({
@@ -90,7 +96,10 @@ const onKeyDown = (e: KeyboardEvent) => {
   if (e.target !== e.currentTarget) return;
   // dnd-kit's keyboard sensor owns the keys while a column is picked up (Enter drops it, not sorts).
   if (e.defaultPrevented || isDragging.value) return;
-  if (e.key === 'Enter' && canSort.value) {
+  if (e.key === 'F2' && canRename.value) {
+    e.preventDefault();
+    startRename();
+  } else if (e.key === 'Enter' && canSort.value) {
     e.preventDefault();
     column.value.toggleSorting(undefined, e.shiftKey);
   } else if (e.key === 'ArrowDown' && e.altKey && canFilter.value) {
@@ -135,8 +144,10 @@ const autosizeLeaves = () => ui.autosize(props.header.getLeafHeaders().map((h) =
   >
     <span v-if="over" aria-hidden="true" class="absolute inset-y-1 start-0 w-0.5 rounded bg-dg-accent" />
     <div :class="`flex min-w-0 flex-1 items-center gap-1 ${justify[headerAlign]}`">
-      <span :class="`truncate ${textAlign[headerAlign]}`">
-        <FlexRender v-if="!header.isPlaceholder" :header="header" />
+      <RenameInput v-if="renaming" :id="id" @close="renaming = false" />
+      <span v-else :class="`truncate ${textAlign[headerAlign]}`">
+        <template v-if="renamed && !header.isPlaceholder">{{ label }}</template>
+        <FlexRender v-else-if="!header.isPlaceholder" :header="header" />
       </span>
       <SortIndicator :direction="sorted" :index="column.getSortIndex()" :multi="ui.grid.config.sorting.length > 1" />
     </div>
@@ -144,7 +155,7 @@ const autosizeLeaves = () => ui.autosize(props.header.getLeafHeaders().map((h) =
       <IconFilter fill="currentColor" :width="12" :height="12" />
     </span>
     <span
-      v-if="canFilter || !isSystem"
+      v-if="!renaming && (canFilter || !isSystem)"
       :class="`absolute inset-y-0 end-1.5 flex items-center gap-0.5 bg-dg-header ps-1 opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 ${menuOpen || filterOpen ? 'opacity-100' : ''}`"
       :style="headerBg ? { backgroundColor: headerBg } : undefined"
     >
@@ -193,6 +204,6 @@ const autosizeLeaves = () => ui.autosize(props.header.getLeafHeaders().map((h) =
     >
       <ColumnFilter :column="column" />
     </Popover>
-    <HeaderMenu v-if="menuOpen" :column="column" :is-group="isGroup" :anchor="menuRef" open @close="menuOpen = false" />
+    <HeaderMenu v-if="menuOpen" :column="column" :is-group="isGroup" :anchor="menuRef" open :rename="canRename ? startRename : undefined" @close="menuOpen = false" />
   </div>
 </template>
