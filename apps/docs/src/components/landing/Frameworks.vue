@@ -15,7 +15,7 @@ import Reveal from './Reveal.vue';
           match, so a team can switch frameworks without learning a new grid.
         </p>
       </Reveal>
-      <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul class="mt-10 grid gap-4 sm:grid-cols-2">
         <Reveal
           v-for="(f, n) in FRAMEWORKS"
           :key="f.id"
