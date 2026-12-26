@@ -1,5 +1,20 @@
 # @gridwise/vue
 
+## 2.8.0
+
+### Minor Changes
+
+- [#38](https://github.com/normanaranez/vue-gridwise/pull/38) [`818f348`](https://github.com/normanaranez/vue-gridwise/commit/818f348c6c30ebd1b20370774c6b67011844bdaa) Thanks [@normanaranez](https://github.com/normanaranez)! - Users can rename columns with `column-renaming`: **Rename column** in the header menu, or `F2` on a header. The new title is saved with the layout (`config.columnLabels`) and used in menus, filters and exports, and the column's id doesn't change. Lock a column with `meta: { renamable: false }`, or rename from code with `grid.actions.renameColumn`.
+
+### Patch Changes
+
+- [#37](https://github.com/normanaranez/vue-gridwise/pull/37) [`ae8eab0`](https://github.com/normanaranez/vue-gridwise/commit/ae8eab072587955d3e71a61bba80a006632bb912) Thanks [@normanaranez](https://github.com/normanaranez)! - Bug fixes:
+  
+  - A layout change made less than 300 ms before the grid goes away is now saved. It used to be lost.
+  - With a nested grid whose row ids match the outer grid's, keyboard focus and row drops stay in the outer grid.
+  - Dropping a header on the group panel is announced as "on the group-by panel", not with the panel's internal id.
+  - A detail panel's row number, as screen readers announce it, matches its row with pinned rows and on later pages.
+
 ## 2.7.2
 
 ### Patch Changes
