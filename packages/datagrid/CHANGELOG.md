@@ -1,5 +1,13 @@
 # @gridwise/vue
 
+## 2.7.2
+
+### Patch Changes
+
+- [#35](https://github.com/normanaranez/vue-gridwise/pull/35) [`23dc3a6`](https://github.com/normanaranez/vue-gridwise/commit/23dc3a6e7b2bce1ca7076e37489d56d07cd7c818) Thanks [@normanaranez](https://github.com/normanaranez)! - The framework-independent logic now comes from `@gridwise/core`, a new dependency. The public API and behaviour are unchanged.
+  
+  Development warnings no longer appear in production browser builds.
+
 ## 2.7.1
 
 ### Patch Changes
