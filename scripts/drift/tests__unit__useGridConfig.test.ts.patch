@@ -1,11 +1,15 @@
-@@ -1,4 +1,5 @@
+@@ -1,7 +1,7 @@
 -import { act, renderHook, waitFor } from '@testing-library/react';
 +import { ref } from 'vue';
 +import { act, renderHook, waitFor } from '../renderHook';
  import { useGridConfig, type UseGridConfigOptions } from '../../src/features/persistence/useGridConfig';
- import { SCHEMA, createDefaultConfig } from '../../src/features/persistence/config';
- import { memoryStorageAdapter } from '../../src/features/persistence/storageAdapters';
-@@ -13,7 +14,7 @@ const resize: ConfigChangeMeta = { type: 'resize', columnIds: ['age'] };
+-import { SCHEMA, createDefaultConfig } from '../../src/features/persistence/config';
+-import { memoryStorageAdapter } from '../../src/features/persistence/storageAdapters';
++import { createDefaultConfig, memoryStorageAdapter, SCHEMA } from '@gridwise/core';
+ import type { ConfigChangeMeta, Density, GridConfig, StorageAdapter } from '../../src';
+ import { groupedLeafOrder, makeDefaults } from '../fixtures';
+ 
+@@ -13,7 +13,7 @@ const resize: ConfigChangeMeta = { type: 'resize', columnIds: ['age'] };
  
  function setup(options: Partial<UseGridConfigOptions> = {}) {
    const onConfigChange = vi.fn<(c: GridConfig, change: ConfigChangeMeta) => void>();
@@ -14,7 +18,7 @@
      initialProps: options,
    });
    return { ...hook, onConfigChange };
-@@ -332,11 +333,11 @@ describe('useGridConfig (controlled)', () => {
+@@ -332,11 +332,11 @@ describe('useGridConfig (controlled)', () => {
    });
  
    it('supports undo when the parent applies every change', () => {

@@ -3,18 +3,19 @@ import { isServerRendering } from '../../core/ssr';
 import type { ExpandedState } from '@tanstack/vue-table';
 import type { FetchGroups, FetchPage, GroupResult } from '../../types';
 import type { DataQuery, InfiniteStatus } from '../infinite/useInfiniteRows';
-import { sameCursor, stableStringify } from '../persistence/config';
 import {
   buildServerTree,
   emptyCache,
   groupPathKey,
   isServerGroupOpen,
   isServerNode,
+  sameCursor,
+  stableStringify,
+  TOP_LEVEL_KEY,
   type PageState,
   type ServerGroupCache,
   type ServerNode,
-  TOP_LEVEL_KEY,
-} from './serverGroups';
+} from '@gridwise/core';
 
 /** At most this many group/row requests run at once. */
 export const MAX_IN_FLIGHT = 6;

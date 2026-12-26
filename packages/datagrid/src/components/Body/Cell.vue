@@ -4,7 +4,7 @@ import { FlexRender, type RowData } from '@tanstack/vue-table';
 import type { GridCell } from '../../types';
 import { useGridUi } from '../GridContext';
 import CellErrorBoundary from './CellErrorBoundary.vue';
-import { formatValue } from '../../core/format';
+import { formatValue } from '@gridwise/core';
 import { isSystemColumn } from '../../core/columns';
 import type { EditingInternal } from '../../features/editing/useCellEditing';
 import CellEditor from '../../features/editing/CellEditor.vue';

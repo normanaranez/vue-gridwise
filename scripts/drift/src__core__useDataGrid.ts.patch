@@ -43,19 +43,64 @@
  } from '../types';
  import { gridFeatures, type GridFeatures } from './features';
  import {
-@@ -62,10 +76,9 @@ import type { GridLocale } from '../features/i18n/locales/en';
- import { isFilterEmpty } from '../features/filter/filterFns';
+@@ -39,35 +53,42 @@ import {
+   type ColumnInfo,
+ } from './columns';
+ import {
++  CONFIG_VERSION,
++  countSelected,
++  createOverlayStore,
+   getLeafIds,
+   getPinSide,
+   getRootId,
+   indexTree,
++  isFilterEmpty,
++  isServerGroupOpen,
++  isServerNode,
++  mergeBounds,
++  mergeLocale,
+   moveColumn as moveColumnInTree,
+   orderTree,
+   pinColumn as pinColumnInTree,
++  sanitizeConfig,
++  setRowsSelected,
++  setTreeRowSelected,
++  stableStringify,
++  treeCheckState,
++  valuesEqual,
++  type ColumnFilterValue,
+   type ColumnNode,
+-} from './columnTree';
+-import { CONFIG_VERSION, sanitizeConfig, stableStringify, type ConfigDefaults } from '../features/persistence/config';
++  type ConfigDefaults,
++  type GridLocale,
++  type OverlayEntry,
++} from '@gridwise/core';
+ import { useGridConfig, type GridConfigApi } from '../features/persistence/useGridConfig';
+ import { useViews, type ViewsApi } from '../features/persistence/views';
+ import { useInfiniteRows, type DataQuery, type InfiniteStatus } from '../features/infinite/useInfiniteRows';
+-import { useRowSelection, countSelected, setRowsSelected, type RowSelectionApi } from '../features/selection/useRowSelection';
++import { useRowSelection, type RowSelectionApi } from '../features/selection/useRowSelection';
+ import { groupCheckState, groupLeafIds } from '../features/grouping/groupSelection';
+ import { useServerGroups, type ServerGroupsApi } from '../features/grouping/useServerGroups';
+-import { isServerGroupOpen, isServerNode } from '../features/grouping/serverGroups';
+ import { useWarnOnce } from './warnOnce';
+-import { mergeLocale } from '../features/i18n/LocaleProvider';
+-import type { GridLocale } from '../features/i18n/locales/en';
+-import { isFilterEmpty } from '../features/filter/filterFns';
  import { useTreeColumns, useTreeModel, type TreeState } from '../features/tree/useTreeData';
- import { setTreeRowSelected, treeCheckState } from '../features/tree/treeData';
+-import { setTreeRowSelected, treeCheckState } from '../features/tree/treeData';
 -import type { GridEditingApi, GridHistory, GridPaginationApi, PaginationState, SelectionState } from '../types';
- import type { ColumnFilterValue } from '../features/filter/filterFns';
- import { createOverlayStore, type OverlayEntry } from '../features/editing/overlay';
+-import type { ColumnFilterValue } from '../features/filter/filterFns';
+-import { createOverlayStore, type OverlayEntry } from '../features/editing/overlay';
 -import { useCellEditing, type EditingInternal, type RangeContext } from '../features/editing/useCellEditing';
+-import { mergeBounds } from '../features/range/useCellRange';
+-import { valuesEqual } from '../features/editing/parse';
 +import { useCellEditing, type RangeContext } from '../features/editing/useCellEditing';
- import { mergeBounds } from '../features/range/useCellRange';
- import { valuesEqual } from '../features/editing/parse';
  
-@@ -176,7 +189,7 @@ export interface GridActions {
+ /** Props only the styled `<DataGrid>` reads: with `useDataGrid` you render (and size, and wire up) your own markup. */
+ export type DataGridUiProps =
+@@ -176,7 +197,7 @@ export interface GridActions {
  /** What `useDataGrid` returns: the grid's state and actions, for rendering your own markup. */
  export interface DataGridInstance<TData extends RowData> {
    /** The underlying TanStack Table instance. */
@@ -64,7 +109,7 @@
    /**
     * The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With
     * `pagination`, only the current page's rows.
-@@ -234,181 +247,226 @@ export interface DataGridInstance<TData extends RowData> {
+@@ -234,181 +255,226 @@ export interface DataGridInstance<TData extends RowData> {
  }
  
  const EMPTY: never[] = [];
@@ -424,7 +469,7 @@
        return {
          status: infinite.status,
          error: infinite.error,
-@@ -416,9 +474,7 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -416,9 +482,7 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
          isFetching: infinite.isFetching,
          totalCount: infinite.totalCount,
          isServer: true,
@@ -435,7 +480,7 @@
        };
      }
      return {
-@@ -426,17 +482,17 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -426,17 +490,17 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        error: null,
        hasNextPage: false,
        isFetching: false,
@@ -456,7 +501,7 @@
      columnSizingStart: [],
      deltaOffset: null,
      deltaPercentage: null,
-@@ -444,347 +500,324 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -444,347 +508,324 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
      startOffset: null,
      startSize: null,
    });
@@ -1061,7 +1106,7 @@
        if (!row) return [];
        // A collapsed group stands for its rows; an open group's rows are in the range themselves.
        if (isGroupRow(row)) return row.getIsExpanded() ? [] : groupRowLeafIds(row);
-@@ -792,124 +825,134 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -792,124 +833,134 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        return [row.id];
      },
      isSelectable: selectableFn,
@@ -1287,7 +1332,7 @@
            if (i <= merged.maxColumnIndex) max = k;
          });
          if (min !== -1 && max >= min) bounds = { ...merged, minColumnIndex: min, maxColumnIndex: max };
-@@ -922,37 +965,53 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -922,37 +973,53 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
          columnIds,
          bounds,
          focused: rowIndex >= 0 && columnIndex >= 0 ? { rowIndex, columnIndex } : null,
@@ -1360,7 +1405,7 @@
      if (overlay.isEmpty()) return;
      const stale: [string, string][] = [];
      const rebased: [string, string, OverlayEntry][] = [];
-@@ -968,260 +1027,269 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -968,260 +1035,269 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
      });
      for (const [rowId, columnId] of stale) overlay.delete(rowId, columnId);
      for (const [rowId, columnId, entry] of rebased) overlay.set(rowId, columnId, entry);

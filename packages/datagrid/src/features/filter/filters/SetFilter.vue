@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue';
 import { useLocale } from '../../i18n/LocaleProvider';
-import type { SetFilterValue } from '../filterFns';
+import type { SetFilterValue } from '@gridwise/core';
 import { inputClass } from './shared';
 
 const props = defineProps<{

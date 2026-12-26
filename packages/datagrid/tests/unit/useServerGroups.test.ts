@@ -6,7 +6,7 @@ import { act, renderHook } from '../renderHook';
 import { MAX_IN_FLIGHT, useServerGroups } from '../../src/features/grouping/useServerGroups';
 import type { DataQuery } from '../../src/features/infinite/useInfiniteRows';
 import type { FetchGroups, FetchGroupsParams, FetchPage, FetchPageParams, GroupResult } from '../../src';
-import { isServerNode, type ServerNode } from '../../src/features/grouping/serverGroups';
+import { isServerNode, type ServerNode } from '@gridwise/core';
 
 interface Item {
   id: string;

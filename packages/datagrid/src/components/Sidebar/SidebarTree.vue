@@ -4,7 +4,7 @@ import { useSortable } from '@dnd-kit/vue/sortable';
 import { closestCenter } from '@dnd-kit/collision';
 import type { Align, PinSide } from '../../types';
 import { useGridUi } from '../GridContext';
-import { getLeafIds, type ColumnNode } from '../../core/columnTree';
+import { getLeafIds, type ColumnNode } from '@gridwise/core';
 import { SORTABLE_PLUGINS, acceptsSibling } from '../../features/dnd/HeaderDndContext.vue';
 import { syncChecked } from '../../features/selection/SelectionColumn';
 import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconGrip, IconGroup } from '../Icons';

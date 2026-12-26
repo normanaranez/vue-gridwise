@@ -1,7 +1,16 @@
 <script lang="ts">
 import type { GridColumnMeta } from '../../types';
 import { getFilterType } from '../filter/ColumnFilter.vue';
-import { toDayKey, toText, type ColumnFilterValue } from '../filter/filterFns';
+import {
+  formatValue,
+  getCopyValue,
+  isServerNode,
+  toDayKey,
+  toText,
+  toTsv,
+  writeClipboard,
+  type ColumnFilterValue,
+} from '@gridwise/core';
 
 export interface CellMenuTarget {
   rowId: string;
@@ -28,10 +37,6 @@ import type { ContextMenuItem } from '../../types';
 import { useGridUi } from '../../components/GridContext';
 import Menu, { type MenuEntry } from '../../components/Menu/Menu.vue';
 import { IconColumns, IconDownload, IconPin } from '../../components/Icons';
-import { formatValue } from '../../core/format';
-import { isServerNode } from '../grouping/serverGroups';
-import { getCopyValue } from '../export/buildExportTable';
-import { toTsv, writeClipboard } from '../range/clipboard';
 
 /** The grid's right-click menu on a cell (`cellContextMenu`). */
 const props = defineProps<{ target: CellMenuTarget }>();

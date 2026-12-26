@@ -6,7 +6,7 @@ import { computed, shallowRef, toValue, type ComputedRef, type MaybeRefOrGetter,
 import { useInfiniteQuery, type QueryKey } from '@tanstack/vue-query';
 import type { ExternalDataSource, FetchPage, FetchPageResult, FilterItem, SortItem } from './types';
 import type { DataQuery } from './features/infinite/useInfiniteRows';
-import { stableStringify } from './features/persistence/config';
+import { stableStringify } from '@gridwise/core';
 
 /** Options for `useGridInfiniteQuery`. */
 export interface UseGridInfiniteQueryOptions<TData> {

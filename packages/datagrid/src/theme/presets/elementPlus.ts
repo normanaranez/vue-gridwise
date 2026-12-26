@@ -1,5 +1,4 @@
-import type { GridTheme } from '../tokens';
-import { defaultTheme } from './default';
+import { defaultTheme, type GridTheme } from '@gridwise/core';
 
 const font = '"Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", Arial, sans-serif';
 

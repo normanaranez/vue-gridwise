@@ -2,7 +2,7 @@
 import type { RowData } from '@tanstack/vue-table';
 import type { GridColumn, GridLocale } from './types';
 import type { TreeState } from './features/tree/useTreeData';
-import { countVisible } from './features/tree/treeData';
+import { countVisible } from '@gridwise/core';
 
 /** Keys and pastes aimed at the grid or a cell, not at an editor or a control inside a cell, header or detail panel. */
 const INTERACTIVE =
@@ -41,6 +41,30 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
  */
 import { computed, getCurrentInstance, h, onBeforeUnmount, onBeforeUpdate, ref, shallowRef, watch, type FunctionalComponent, type VNodeChild } from 'vue';
 import { useFormatForDisplay } from '@tanstack/vue-hotkeys';
+import {
+  buildExportHeaderRows,
+  defaultTheme,
+  exportCsv,
+  fitWidths,
+  formatValue,
+  getCopyValue,
+  getExportValue,
+  groupInsertIndex,
+  innerWidth,
+  isServerNode,
+  mergeBounds,
+  parseConfig,
+  rangeToMatrix,
+  resolveHotkeys,
+  resolveSidebarTabs,
+  resolveTheme,
+  themeToCssVars,
+  toTsv,
+  TREE_COLUMN_ID,
+  writeClipboard,
+  type ExportTable,
+  type NavigationKey,
+} from '@gridwise/core';
 import type {
   DataGridEmits,
   DataGridRef,
@@ -54,11 +78,9 @@ import type {
 } from './types';
 import { useDataGrid, type UseDataGridOptions } from './core/useDataGrid';
 import { isSystemColumn } from './core/columns';
-import { fitWidths } from './core/columnTree';
 import { useFillHandle } from './features/fill/useFillHandle';
 import Pager from './features/pagination/Pager.vue';
 import GroupPanel, { GROUP_PANEL_ID } from './features/grouping/GroupPanel.vue';
-import { groupInsertIndex } from './features/grouping/groupInsertIndex';
 import FooterTotals from './features/grouping/FooterTotals.vue';
 import PinnedRows from './features/pinnedRows/PinnedRows.vue';
 import { provideGridUi, type DataGridComponentProps, type GridUiContextValue } from './components/GridContext';
@@ -71,29 +93,17 @@ import { createSelectionColumn } from './features/selection/SelectionColumn';
 import { useRowDrag } from './features/rowDrag/useRowDrag';
 import { createDragColumn } from './features/rowDrag/DragColumn';
 import RowDragPreview from './features/rowDrag/RowDragPreview.vue';
-import { formatValue } from './core/format';
 import { createExpandColumn, detailModeOf, setAllDetails, setDetail, type DetailTable } from './features/detail/useMasterDetail';
 import Announcer, { type AnnouncerHandle } from './components/Announcer.vue';
 import Toolbar from './components/Toolbar/Toolbar.vue';
-import { resolveSidebarTabs } from './components/Sidebar/sidebarTabs';
 import ColumnsSidebar from './components/Sidebar/ColumnsSidebar.vue';
 import ShortcutsDialog from './components/Overlay/ShortcutsDialog.vue';
 import CellMenu, { type CellMenuTarget } from './features/menu/CellMenu.vue';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
-import { TREE_COLUMN_ID } from './features/tree/treeData';
 import { useGridVirtualizer } from './features/virtual/useGridVirtualizer';
-import { useGridHotkeys, resolveHotkeys, type NavigationKey } from './features/hotkeys/useGridHotkeys';
+import { useGridHotkeys } from './features/hotkeys/useGridHotkeys';
 import { provideLocale } from './features/i18n/LocaleProvider';
-import { mergeBounds, rangeToMatrix } from './features/range/useCellRange';
-import { toTsv, writeClipboard } from './features/range/clipboard';
-import { buildExportHeaderRows, getCopyValue, getExportValue } from './features/export/buildExportTable';
-import type { ExportTable } from './features/export/exportModel';
-import { exportCsv } from './features/export/exportCsv';
 import { useThemeContext } from './theme/ThemeProvider';
-import { resolveTheme, themeToCssVars } from './theme/tokens';
-import { defaultTheme } from './theme/presets/default';
-import { parseConfig } from './features/persistence/config';
-import { isServerNode } from './features/grouping/serverGroups';
 import { toggleGroupRow } from './features/grouping/toggleGroup';
 import { useWarnOnce } from './core/warnOnce';
 import { useClientReady } from './core/ssr';
@@ -752,7 +762,7 @@ const exportData = async (options: ExportOptions) => {
   const fileName = options.fileName ?? 'export';
   const includeHeaders = options.includeHeaders ?? true;
   if (options.format === 'xlsx') {
-    const { exportExcel } = await import('./features/export/exportExcel');
+    const { exportExcel } = await import('@gridwise/core/export-excel');
     await exportExcel(exportTable, fileName, includeHeaders);
   } else {
     exportCsv(exportTable, fileName, includeHeaders);
@@ -796,19 +806,6 @@ const autosize = (columnIds?: string[]) => {
 const scrollStyle = computed(() => (props.fitColumns ? 'overflow-anchor: none; scrollbar-gutter: stable' : 'overflow-anchor: none'));
 
 // `record` adds an undo step (menu, ref); automatic fits (`fitColumns`) don't.
-/**
- * The whole pixels a scroll element's content can fill without overflowing. `clientWidth` rounds, sometimes up: at 150%
- * display scale a 17.33px scrollbar leaves e.g. 1857.35px, which it reports as 1858, and columns fitted to that showed
- * a horizontal scrollbar. A block child's width is the unrounded inner width.
- */
-const innerWidth = (el: HTMLElement): number => {
-  const probe = el.appendChild(document.createElement('div'));
-  const width = probe.getBoundingClientRect().width;
-  probe.remove();
-  // No box means no layout (jsdom): fall back to the rounded width.
-  return width > 0 ? Math.floor(width) : el.clientWidth;
-};
-
 const fitToWidth = (record: boolean) => {
   const width = scrollRef.value ? innerWidth(scrollRef.value) : 0;
   if (!width) return;

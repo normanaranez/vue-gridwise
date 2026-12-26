@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { act, renderHook } from '../renderHook';
 import { DataGrid, type CellEditorProps, type CellEditParams, type DataGridProps, type GridColumnDef } from '../../src';
 import type { EditingInternal } from '../../src/features/editing/useCellEditing';
-import { createEditHistory } from '../../src/features/editing/editHistory';
+import { createEditHistory } from '@gridwise/core';
 import { useDataGrid } from '../../src/core/useDataGrid';
 
 interface Item {

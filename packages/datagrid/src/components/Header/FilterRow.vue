@@ -5,7 +5,7 @@ import type { RowData } from '@tanstack/vue-table';
 import type { GridColumn } from '../../types';
 import { useGridUi } from '../GridContext';
 import { getFilterType } from '../../features/filter/ColumnFilter.vue';
-import { isColumnFilterValue, type ColumnFilterValue } from '../../features/filter/filterFns';
+import { isColumnFilterValue, type ColumnFilterValue } from '@gridwise/core';
 import { isSystemColumn } from '../../core/columns';
 import { IconFilter } from '../Icons';
 

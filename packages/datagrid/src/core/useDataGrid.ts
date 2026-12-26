@@ -53,34 +53,42 @@ import {
   type ColumnInfo,
 } from './columns';
 import {
+  CONFIG_VERSION,
+  countSelected,
+  createOverlayStore,
   getLeafIds,
   getPinSide,
   getRootId,
   indexTree,
+  isFilterEmpty,
+  isServerGroupOpen,
+  isServerNode,
+  mergeBounds,
+  mergeLocale,
   moveColumn as moveColumnInTree,
   orderTree,
   pinColumn as pinColumnInTree,
+  sanitizeConfig,
+  setRowsSelected,
+  setTreeRowSelected,
+  stableStringify,
+  treeCheckState,
+  valuesEqual,
+  type ColumnFilterValue,
   type ColumnNode,
-} from './columnTree';
-import { CONFIG_VERSION, sanitizeConfig, stableStringify, type ConfigDefaults } from '../features/persistence/config';
+  type ConfigDefaults,
+  type GridLocale,
+  type OverlayEntry,
+} from '@gridwise/core';
 import { useGridConfig, type GridConfigApi } from '../features/persistence/useGridConfig';
 import { useViews, type ViewsApi } from '../features/persistence/views';
 import { useInfiniteRows, type DataQuery, type InfiniteStatus } from '../features/infinite/useInfiniteRows';
-import { useRowSelection, countSelected, setRowsSelected, type RowSelectionApi } from '../features/selection/useRowSelection';
+import { useRowSelection, type RowSelectionApi } from '../features/selection/useRowSelection';
 import { groupCheckState, groupLeafIds } from '../features/grouping/groupSelection';
 import { useServerGroups, type ServerGroupsApi } from '../features/grouping/useServerGroups';
-import { isServerGroupOpen, isServerNode } from '../features/grouping/serverGroups';
 import { useWarnOnce } from './warnOnce';
-import { mergeLocale } from '../features/i18n/LocaleProvider';
-import type { GridLocale } from '../features/i18n/locales/en';
-import { isFilterEmpty } from '../features/filter/filterFns';
 import { useTreeColumns, useTreeModel, type TreeState } from '../features/tree/useTreeData';
-import { setTreeRowSelected, treeCheckState } from '../features/tree/treeData';
-import type { ColumnFilterValue } from '../features/filter/filterFns';
-import { createOverlayStore, type OverlayEntry } from '../features/editing/overlay';
 import { useCellEditing, type RangeContext } from '../features/editing/useCellEditing';
-import { mergeBounds } from '../features/range/useCellRange';
-import { valuesEqual } from '../features/editing/parse';
 
 /** Props only the styled `<DataGrid>` reads: with `useDataGrid` you render (and size, and wire up) your own markup. */
 export type DataGridUiProps =

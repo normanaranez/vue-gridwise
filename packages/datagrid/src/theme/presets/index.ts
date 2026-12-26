@@ -1,10 +1,5 @@
-import { antdTheme } from './antd';
-import { bootstrapTheme } from './bootstrap';
-import { chakraTheme } from './chakra';
-import { defaultTheme } from './default';
+import { antdTheme, bootstrapTheme, chakraTheme, defaultTheme, materialTheme, shadcnTheme } from '@gridwise/core';
 import { elementPlusTheme } from './elementPlus';
-import { materialTheme } from './material';
-import { shadcnTheme } from './shadcn';
 
 export { antdTheme, bootstrapTheme, chakraTheme, defaultTheme, elementPlusTheme, materialTheme, shadcnTheme };
 

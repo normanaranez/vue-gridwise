@@ -1,7 +1,7 @@
 import { act, renderHook } from '../renderHook';
 import { describe, expect, test, vi } from 'vitest';
 import { useDataGrid, type UseDataGridOptions } from '../../src/core/useDataGrid';
-import { OVERLAY_ACCESSOR } from '../../src/features/editing/overlay';
+import { OVERLAY_ACCESSOR } from '@gridwise/core';
 import type { EditingInternal } from '../../src/features/editing/useCellEditing';
 import type { CellEditParams, GridColumnDef } from '../../src/types';
 

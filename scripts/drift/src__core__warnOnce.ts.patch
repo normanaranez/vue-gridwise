@@ -1,14 +1,14 @@
-@@ -1,5 +1,4 @@
+@@ -1,30 +1,13 @@
 -'use client';
 -import { useEffect } from 'react';
-+import { watch } from 'vue';
- 
- const warned = new Set<string>();
- 
-@@ -8,16 +7,18 @@ const isDev = (): boolean => {
-   return env?.NODE_ENV !== 'production';
- };
- 
+-
+-const warned = new Set<string>();
+-
+-const isDev = (): boolean => {
+-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+-  return env?.NODE_ENV !== 'production';
+-};
+-
 -/** Logs `message` once per page load while `condition` holds, in development only. */
 -export function useWarnOnce(condition: boolean, message: string): void {
 -  useEffect(() => {
@@ -16,6 +16,21 @@
 -    warned.add(message);
 -    console.warn(message);
 -  }, [condition, message]);
+-}
+-
+-/** Outside React: logs `message` once per page load, in development only. */
+-export function warnOnce(message: string): void {
+-  if (warned.has(message) || !isDev()) return;
+-  warned.add(message);
+-  console.warn(message);
+-}
+-
+-/** Test helper: forget which warnings were logged. */
+-export function resetWarnings(): void {
+-  warned.clear();
++import { watch } from 'vue';
++import { warnOnce } from '@gridwise/core';
++
 +/** Logs `message` once, in development, the first time `condition` is true. */
 +export function useWarnOnce(condition: () => boolean, message: string): void {
 +  watch(
@@ -26,9 +41,3 @@
 +    { immediate: true },
 +  );
  }
- 
--/** Outside React: logs `message` once per page load, in development only. */
-+/** Logs `message` once per page load, in development only. */
- export function warnOnce(message: string): void {
-   if (warned.has(message) || !isDev()) return;
-   warned.add(message);

@@ -8,14 +8,12 @@ import type {
   RowData,
 } from '@tanstack/vue-table';
 import type { GridFeatures } from './core/features';
-import type { GridLocale } from './features/i18n/locales/en';
-import type { ColumnFilterValue } from './features/filter/filterFns';
-import type { ThemeInput } from './theme/tokens';
+import type { ColumnFilterValue, GridLocale, ThemeInput } from '@gridwise/core';
 import type { ViewsApi } from './features/persistence/views';
 
 export type { GridFeatures } from './core/features';
-export type { GridLocale, ShortcutLabel } from './features/i18n/locales/en';
-export type { GridTheme, ThemeInput } from './theme/tokens';
+export type { GridLocale, ShortcutLabel } from '@gridwise/core';
+export type { GridTheme, ThemeInput } from '@gridwise/core';
 
 /* -------------------------------------------------------------------------- */
 /* Primitive types                                                            */

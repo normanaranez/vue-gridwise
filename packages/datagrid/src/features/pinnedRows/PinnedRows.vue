@@ -3,7 +3,7 @@ import { computed, defineComponent, h, shallowRef, toRaw, watch, type PropType }
 import { FlexRender, tableFeatures, useTable, type ColumnDef, type RowData, type TableOptions } from '@tanstack/vue-table';
 import type { GridColumn } from '../../types';
 import { useGridUi } from '../../components/GridContext';
-import { formatValue } from '../../core/format';
+import { formatValue } from '@gridwise/core';
 import { isSystemColumn } from '../../core/columns';
 
 /**

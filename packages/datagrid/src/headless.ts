@@ -6,25 +6,27 @@ export { useDataGrid } from './core/useDataGrid';
 export type { DataGridInstance, GridActions, DataState, UseDataGridOptions } from './core/useDataGrid';
 export type * from './publicTypes';
 
-export { matchFilter, matchText, matchNumber, matchDate, matchSet, matchGlobal } from './features/filter/filterFns';
-export type * from './features/filter/filterFns';
-export {
-  isRowSelected,
-  toggleRow,
-  setRowsSelected,
-  selectAllAcrossPages,
-  countSelected,
-} from './features/selection/useRowSelection';
-export { toTsv, parseTsv } from './features/range/clipboard';
-export { toCsv } from './features/export/exportCsv';
-export { configsEqual, CONFIG_VERSION } from './features/persistence/config';
-export {
-  localStorageAdapter,
-  sessionStorageAdapter,
-  noopStorageAdapter,
-  memoryStorageAdapter,
-} from './features/persistence/storageAdapters';
-export { en } from './features/i18n/locales/en';
-export { TREE_COLUMN_ID } from './features/tree/treeData';
+export { matchFilter, matchText, matchNumber, matchDate, matchSet, matchGlobal } from '@gridwise/core';
+export type {
+  ColumnFilterValue,
+  DateFilterOp,
+  DateFilterValue,
+  isColumnFilterValue,
+  isFilterEmpty,
+  NumberFilterOp,
+  NumberFilterValue,
+  SetFilterValue,
+  TextFilterOp,
+  TextFilterValue,
+  toDayKey,
+  toText,
+} from '@gridwise/core';
+export { isRowSelected, toggleRow, setRowsSelected, selectAllAcrossPages, countSelected } from '@gridwise/core';
+export { toTsv, parseTsv } from '@gridwise/core';
+export { toCsv } from '@gridwise/core';
+export { configsEqual, CONFIG_VERSION } from '@gridwise/core';
+export { localStorageAdapter, sessionStorageAdapter, noopStorageAdapter, memoryStorageAdapter } from '@gridwise/core';
+export { en } from '@gridwise/core';
+export { TREE_COLUMN_ID } from '@gridwise/core';
 export type * from './types';
 

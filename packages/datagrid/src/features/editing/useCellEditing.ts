@@ -3,15 +3,26 @@ import type { RowData } from '@tanstack/vue-table';
 import type { CellEditParams, EditMove, GridEditingApi, GridRow } from '../../types';
 import type { ColumnInfo } from '../../core/columns';
 import { isSystemColumn } from '../../core/columns';
-import type { GridLocale } from '../i18n/locales/en';
-import { TREE_COLUMN_ID } from '../tree/treeData';
-import type { OverlayStore, OverlayEntry } from './overlay';
-import { createEditHistory, type EditHistory, type EditHistoryEntry } from './editHistory';
-import { planPaste } from './pastePlan';
-import { planFill, type FillBounds } from '../fill/planFill';
-import { parseTsv } from '../range/clipboard';
+import {
+  createEditHistory,
+  editorText,
+  emptyValue,
+  parseEditValue,
+  parseTsv,
+  planFill,
+  planPaste,
+  resolveEditor,
+  TREE_COLUMN_ID,
+  valuesEqual,
+  type EditHistory,
+  type EditHistoryEntry,
+  type FillBounds,
+  type GridLocale,
+  type OverlayEntry,
+  type OverlayStore,
+} from '@gridwise/core';
 import type { CellSelectionBounds } from '@tanstack/vue-table';
-import { editorText, emptyValue, parseEditValue, resolveEditor, valuesEqual, type EditorKind } from './parse';
+import type { EditorKind } from './editorKind';
 
 type CellRef = { rowId: string; columnId: string };
 export interface BatchResult<TData> {
