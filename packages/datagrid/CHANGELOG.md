@@ -1,5 +1,11 @@
 # @gridwise/vue
 
+## 2.10.0
+
+### Minor Changes
+
+- [#42](https://github.com/normanaranez/vue-gridwise/pull/42) [`a56d416`](https://github.com/normanaranez/vue-gridwise/commit/a56d4168577cca1701f1d9c859e2997ebfb561b1) Thanks [@normanaranez](https://github.com/normanaranez)! - `fill-handle="series"` continues a series of numbers or dates when the fill handle is dragged: `2, 3` gives `4, 5`. `fillHandle` on its own still copies.
+
 ## 2.9.0
 
 ### Minor Changes
