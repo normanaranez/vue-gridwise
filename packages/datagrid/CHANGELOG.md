@@ -1,5 +1,17 @@
 # @gridwise/vue
 
+## 2.15.0
+
+### Minor Changes
+
+- [#55](https://github.com/normanaranez/vue-gridwise/pull/55) [`6bac869`](https://github.com/normanaranez/vue-gridwise/commit/6bac8695fb20af8af1762d73254b1a194257acd7) Thanks [@normanaranez](https://github.com/normanaranez)! - Export options: `exportData` takes `columns` (in your order, hidden ones too), `csvDelimiter`, `csvDecimal` and `sheetName`, and `:export-defaults` sets options for every export, including the toolbar's and the cell menu's.
+  
+  Fixed:
+  
+  - On a server grid, exporting the selected rows after "select all" across pages now writes all of them, through `fetchAllForExport`. It wrote only the loaded ones. With row grouping or tree data it still writes the loaded ones.
+  - That export leaves out rows `isRowSelectable` rejects.
+  - Excel files show the time of dates that have one, instead of only the day. A `Date` made from a day in UTC, such as `new Date('2026-03-15')`, has a time in other time zones: use local midnight for plain days.
+
 ## 2.14.0
 
 ### Minor Changes
