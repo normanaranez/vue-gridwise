@@ -2,7 +2,7 @@ import { render } from '@testing-library/vue';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { describe, expect, test } from 'vitest';
 import { act } from '../renderHook';
-import { DataGrid, useDataGrid, type DataGridInstance, type DataGridRef, type GridColumnDef } from '../../src';
+import { DataGrid, useDataGrid, type DataGridInstance, type DataGridRef, type GridColumnDef, type GridConfig } from '../../src';
 
 interface Item {
   id: string;
@@ -11,11 +11,11 @@ interface Item {
 const data: Item[] = [{ id: 'a', name: 'Ada' }];
 const columns: GridColumnDef<Item>[] = [{ accessorKey: 'name', header: 'Name', meta: { editable: true } }];
 
-function renderHeadless() {
+function renderHeadless(onFilterChange?: (filters: GridConfig['columnFilters']) => void) {
   const current: { grid: DataGridInstance<Item> | null } = { grid: null };
   const Probe = defineComponent({
     setup() {
-      current.grid = useDataGrid<Item>({ columns, data, getRowId: (r) => r.id });
+      current.grid = useDataGrid<Item>({ columns, data, getRowId: (r) => r.id, onFilterChange });
       return () => null;
     },
   });
@@ -23,6 +23,24 @@ function renderHeadless() {
   return () => current.grid!;
 }
 const nameOf = (grid: DataGridInstance<Item>) => grid.rows[0]!.getValue('name');
+
+describe('headless filters', () => {
+  test('a filter set by an action or through the table keeps only its finished conditions', () => {
+    const seen: unknown[] = [];
+    const grid = renderHeadless((filters) => seen.push(filters));
+    act(() => grid().actions.setColumnFilter('name', { kind: 'text', op: 'contains', value: '', join: 'or', more: [{ op: 'equals', value: 'Ada' }] }));
+    expect(grid().config.columnFilters).toEqual([{ id: 'name', value: { kind: 'text', op: 'equals', value: 'Ada' } }]);
+    act(() => grid().table.getColumn('name')!.setFilterValue({ kind: 'text', op: 'contains', value: 'A', more: [{ op: 'equals' }] }));
+    expect(grid().config.columnFilters).toEqual([{ id: 'name', value: { kind: 'text', op: 'contains', value: 'A' } }]);
+    act(() => grid().actions.setColumnFilter('name', { kind: 'text', op: 'contains', value: '' }));
+    expect(grid().config.columnFilters).toEqual([]);
+    expect(seen).toEqual([
+      [{ id: 'name', value: { kind: 'text', op: 'equals', value: 'Ada' } }],
+      [{ id: 'name', value: { kind: 'text', op: 'contains', value: 'A' } }],
+      [],
+    ]);
+  });
+});
 
 describe('headless history', () => {
   test('history undoes and redoes edits and layout changes on one timeline', () => {

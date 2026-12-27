@@ -48,3 +48,27 @@ test('the sidebar strip labels stay readable when the theme makes the header dar
   const close = section.getByRole('complementary').getByRole('button', { name: 'Close' });
   expect(await labelContrast(page, title.locator('..'), close)).toBeGreaterThanOrEqual(4.5);
 });
+
+test('a filter section keeps its condition while its value is empty, and closes only when the user closes it', async ({ page }) => {
+  const { section, strip: s } = await strip(page);
+  await s.getByRole('tab', { name: 'Filters' }).click();
+  const details = section.locator('details').filter({ has: page.locator('input[type="number"]') }).first();
+  const summary = details.locator('summary');
+  const condition = details.locator('select');
+  const value = details.locator('input[type="number"]').first();
+
+  await summary.click();
+  await condition.selectOption('greaterThan');
+  await value.pressSequentially('5');
+  await expect(details.getByLabel('Active filters')).toBeVisible();
+  await value.press('Backspace');
+  await expect(details.getByLabel('Active filters')).toHaveCount(0);
+  await expect(details).toHaveAttribute('open');
+  await expect(value).toBeFocused();
+  await expect(condition).toHaveValue('greaterThan');
+
+  await summary.click();
+  await expect(details).not.toHaveAttribute('open');
+  await summary.click();
+  await expect(condition).toHaveValue('equals');
+});

@@ -777,6 +777,11 @@ export interface DataGridProps<TData extends RowData> {
   copyHeaders?: boolean;
   /** Shows a row of filters under the column headers. @default false */
   floatingFilters?: boolean;
+  /**
+   * How many conditions a column's text, number or date filter can hold, joined by "and" or "or". On a server grid,
+   * use `2` only when the server handles `join` and `more`; one that ignores them applies the first condition only. @default 1
+   */
+  filterConditions?: 1 | 2;
   /** Shows the toolbar above the grid. Choose its controls with `toolbarControls`. @default true */
   showToolbar?: boolean;
   /** Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and the sidebar's Views tab. @default { search: true } */

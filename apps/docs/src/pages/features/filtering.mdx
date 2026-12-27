@@ -13,6 +13,20 @@ Active filters show as chips above the grid. The search box in the toolbar searc
 
 <Example name="Filtering" />
 
+## Two conditions
+
+With `:filter-conditions="2"`, a text, number or date filter can hold two conditions, such as "greater than 30 and less than 50". The second one appears once the first has a value. **And** needs both to match, **Or** needs one.
+
+Such a filter keeps its first condition where it always was, and the others in `more`:
+
+```json
+{ "id": "age", "value": { "kind": "number", "op": "greaterThan", "value": 30, "join": "and", "more": [{ "op": "lessThan", "value": 50 }] } }
+```
+
+- You can set `join` and `more` yourself in a view, in `initialConfig` or with `setColumnFilter`, with more than two conditions too. The grid always applies and shows them, with or without `filterConditions`.
+- Blank cells don't match "not equal". To keep them, use "not equal 5 **or** blank".
+- A column with its own `filterFn` isn't offered a second condition, because the function wouldn't know about it. If you set `more` on such a column yourself, the function has to handle it, for example with `matchFilter`.
+
 ## On the server
 
 With `fetchPage`, filters are sent to the server. Set filter options can come from `meta.filterOptions` or from `getFilterOptions(columnId, { signal, columnFilters, globalFilter })`, which may be async. `columnFilters` holds the other columns' filters, so the list can narrow to what they allow, and `signal` aborts when the filter closes.
@@ -24,3 +38,7 @@ The server receives each filter's `op` by name. Number ops are `equals`, `notEqu
 Filter values are plain JSON, so they persist and travel in the URL:
 
 <PropsTable of="NumberFilterValue" />
+
+### Two conditions on the server
+
+**Use `:filter-conditions="2"` on a server grid only when the server handles `join` and `more`.** A server that ignores them applies the first condition only, and nothing reports an error. A JavaScript server can use `matchFilter(cellValue, filter)`, which reads them.

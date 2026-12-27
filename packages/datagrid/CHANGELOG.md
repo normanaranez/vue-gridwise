@@ -1,5 +1,15 @@
 # @gridwise/vue
 
+## 2.13.0
+
+### Minor Changes
+
+- [#49](https://github.com/normanaranez/vue-gridwise/pull/49) [`3af7bb0`](https://github.com/normanaranez/vue-gridwise/commit/3af7bb0626306ec33363f7758e0ed62db9194895) Thanks [@normanaranez](https://github.com/normanaranez)! - `:filter-conditions="2"` lets users filter a text, number or date column by two conditions joined by "and" or "or", such as "greater than 30 and less than 50". Off by default. Filters keep the extra conditions in `join` and `more`; a server has to handle them before you turn this on for a server grid. The filter popup also stays inside the window when its content grows.
+
+### Patch Changes
+
+- [#48](https://github.com/normanaranez/vue-gridwise/pull/48) [`86a5853`](https://github.com/normanaranez/vue-gridwise/commit/86a58539641e409e91e9041486e2967b66c19cbe) Thanks [@normanaranez](https://github.com/normanaranez)! - Filter editors keep a condition chosen before its value. The menu used to show the chosen condition while the grid filtered by the default one ("Equals" for "Greater than"). Sections in the sidebar's Filters tab also stay open when you empty their value; they open when a filter arrives, and after that only you close them.
+
 ## 2.12.0
 
 ### Minor Changes
