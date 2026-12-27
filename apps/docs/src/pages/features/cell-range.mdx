@@ -5,3 +5,13 @@ With `cellSelection`, drag across cells, or use <Kbd>Shift</Kbd>+arrow keys, to 
 <Example name="CellRange" />
 
 Copied values use `meta.exportValue` if it's set, otherwise the formatted value. Dates without a formatter are copied as `2026-03-15`.
+
+## Selection summary
+
+With `showSelectionSummary`, selecting more than one cell shows the average, count, minimum, maximum and sum below the grid, as in Excel. Try it on the numbers in the example above.
+
+- Blank cells aren't counted. Text adds to the count only, and dates have a minimum and a maximum.
+- Group rows, and the totals of parents in tree data, aren't counted: they add up cells that may be selected too.
+- Numbers from one column keep its `meta.valueFormatter`; numbers from several columns are shown as plain numbers.
+- Only the rows the grid has loaded can be selected, so on a server grid the figures cover those.
+- The texts are in the grid's [language](/features/i18n-rtl): `selectionAverage`, `selectionCount`, `selectionMin`, `selectionMax` and `selectionSum`.

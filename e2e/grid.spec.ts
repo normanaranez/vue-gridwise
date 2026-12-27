@@ -109,6 +109,22 @@ test('global search filters rows', async ({ page }) => {
   expect(names.every((n) => n === 'Lamarr')).toBe(true);
 });
 
+test('sums up the selected cells', async ({ page }) => {
+  const grid = await openExample(page, '/features/cell-range', 'CellRange');
+  const root = exampleSection(page, 'CellRange').locator('.dg-root');
+  const summary = root.locator('.dg-selection-summary');
+  const age = (row: number) => grid.locator(`[role="row"][data-index="${row}"] [role="gridcell"][data-col-id="age"]`);
+  await age(0).click();
+  await expect(summary).toHaveCount(0);
+  await page.keyboard.press('Shift+ArrowDown');
+  const sum = Number(await age(0).textContent()) + Number(await age(1).textContent());
+  await expect(summary).toContainText(`Sum: ${sum}`);
+  const box = (await summary.boundingBox())!;
+  const bar = (await root.boundingBox())!;
+  expect(box.height).toBeLessThan(24); // on one line
+  expect(box.x + box.width).toBeLessThanOrEqual(bar.x + bar.width);
+});
+
 test('copies a cell range as TSV', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const grid = await openExample(page, '/features/cell-range', 'CellRange');
