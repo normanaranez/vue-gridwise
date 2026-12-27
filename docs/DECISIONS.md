@@ -327,3 +327,6 @@ From the approved design for two-condition filters in `core-gridwise` (step 1).
 - **A column with its own `filterFn` isn't offered a second condition** when the grid filters, because the function doesn't know `more`. With server filtering and tree data the function isn't used.
 - **An offered block nobody has touched has no "Remove condition"**: there is nothing to remove.
 - **The popup is placed again when its size changes**, because the editor grows while it is open.
+- **While it is open, the popup keeps its side of the header as long as it fits there**, so typing in a filter list doesn't make it jump.
+- **Text still waiting in the floating filter is dropped when a filter with several conditions arrives**, because it would erase the other conditions.
+- **The size limits stay** (measured 153.89 of 154 kB).
