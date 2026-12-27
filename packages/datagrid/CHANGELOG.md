@@ -1,5 +1,11 @@
 # @gridwise/vue
 
+## 2.12.0
+
+### Minor Changes
+
+- [#46](https://github.com/normanaranez/vue-gridwise/pull/46) [`3730805`](https://github.com/normanaranez/vue-gridwise/commit/37308051db76a4cf0725b972c736a98093eed68c) Thanks [@normanaranez](https://github.com/normanaranez)! - `show-selection-summary` shows the average, count, minimum, maximum and sum of the selected cells below the grid, as in Excel. It is off by default.
+
 ## 2.11.0
 
 ### Minor Changes
