@@ -25,27 +25,19 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 
 Naming: the product is **GridWise**; the npm package is `@gridwise/vue`; the component is `<DataGrid>`.
 
-Default branch: `master`; work happens on `develop`. Releases come from Changesets via `.github/workflows/release.yml`, on `master` only (see [Branches and releases](#branches-and-releases)).
+Default branch: `master` (not `main`). Releases come from Changesets via `.github/workflows/release.yml`.
 
 ## Branches and releases
 
-Features and fixes collect on `develop`. `master` is what is released: every push to it can publish to npm, and deploys the docs site (user, 2026-12-27).
-
-- **Branch from `develop`** for every feature and fix, and open the PR into `develop`.
-- **Never open a PR into `master`, or merge or push to `master`, unless the user explicitly says "release" in their current message.** "Done", "merge it" and "looks good" do not mean release.
-- **When the user says "release"**, open one PR from `develop` into `master`:
-  1. On an up-to-date `develop` with green CI, run `GITHUB_TOKEN=$(gh auth token) pnpm version-packages` and commit the result as `chore: version packages`. It uses up the changesets, so that merging the PR publishes at once. Merged with changesets still pending, `release.yml` would only prepare another PR into `master`.
-  2. The PR lists all unreleased changes and the expected next version.
-  3. Don't merge it: the user does, **with a merge commit, not a squash**, so that the individual commits are kept.
-  4. Until it is merged, merge nothing else into `develop`. If something must go in, run step 1 again and update the PR.
-- **After the release**, check that npm has the new version and the docs are deployed, then merge `master` back into `develop` and push, so that they stay in sync.
+- **Branch from `master` and open the PR into `master`.** There is no `develop` step (user, 2026-12-27).
+- **Before a PR is merged, everything has been tested:** every check in the definition of done and the browser tests ran on the final code, and CI is green. A failure is fixed or explained to the user first, never waved through.
 
 ## Rules (always)
 
 1. **Ask before changing the public API.** That is anything exported from the package: `types.ts`, `DataGridRef` methods, column `meta`, `GridConfig` (a stored-shape change bumps `SCHEMA.version` in `features/persistence/config.ts` of `@gridwise/core` and adds a `SCHEMA.migrations` entry; `CONFIG_VERSION`/`configVersion` belong to the app), locale keys, CSS variables, `classNames` slots and default hotkeys. Show the TypeScript signature and a usage example, and wait for a yes. Widening a type so valid code compiles (for example `BivariantFn`) is still worth a mention.
 2. **After each step, run the app and the tests before moving on.** "Tests pass" means the commands below were run in this session and their output was read.
 3. **Never add Claude attribution** (`Co-Authored-By: Claude`, "Generated with Claude Code") to commits or PRs.
-4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`) from `develop`, never directly on `master`.
+4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`), never directly on `master`.
 5. **Never paste, store or use secrets** (npm tokens and the like). If one shows up in chat, tell the user to revoke it.
 6. **Write tests first.** Write the test, watch it fail for the right reason, then implement. Every bug fix ships with a test that fails without the fix.
 7. **Record what you learn.** When something surprising costs you time, add a dated line to [Lessons learned](#lessons-learned) in the same change (see [Self-learning](#self-learning)).
@@ -54,7 +46,7 @@ Features and fixes collect on `develop`. `master` is what is released: every pus
 10. **Official Vue libraries only.** Use each dependency's official Vue package; bridge a gap with a thin wrapper on top of it, never by swapping it for the core package or a hand-written copy. If it can't match React's behaviour even with a wrapper, stop and report.
 11. **Vite for everything** (library, docs, repro template). No VitePress or Nuxt.
 12. **Parity is the product.** Every change keeps `docs/FEATURE_PARITY.md` true. A behaviour React doesn't have, or a deliberate difference, needs a `docs/DECISIONS.md` entry.
-13. **Releases** (user, 2026-12-15): `@gridwise/vue` is public on npm; 1.0.0 (parity with React 3.0) makes the API stable, so only a major release may break anything. Every push to `master` publishes a version not yet on npm, so a user-visible change needs a changeset (`pnpm changeset`) and ships through the release PR (see [Branches and releases](#branches-and-releases)), not by editing `version`. Before pushing a release, run CI's steps in a fresh clone and check `gh run list`. New React features are ported against a moved pin (`react` in `scripts/core-drift.json`).
+13. **Releases** (user, 2026-12-15): `@gridwise/vue` is public on npm; 1.0.0 (parity with React 3.0) makes the API stable, so only a major release may break anything. Every push to `master` publishes a version not yet on npm, so a user-visible change needs a changeset (`pnpm changeset`) and ships through the "Version Packages" PR, not by editing `version`. Before pushing a release, run CI's steps in a fresh clone and check `gh run list`. New React features are ported against a moved pin (`react` in `scripts/core-drift.json`).
 14. **Framework-free logic belongs in `@gridwise/core`, not here.** Pure functions, stores without reactivity, constants, locale strings and themes go there; components, reactive code, drag and drop, and anything typed with TanStack Table stay. Change core first, test it here before its release with `node scripts/use-local-core.mjs ../vue-gridwise` (run in `../core-gridwise`; `--restore` undoes it), release it, then raise the `@gridwise/core` range. Never commit that override, a `file:` or `link:` dependency, or core's source. `types.ts` keeps the public types, and core has its own copy of the framework-free ones: change both (`coreTypes.test.ts` fails when they differ). `theme/presets/` keeps only the Element Plus preset and the map that adds it.
 
 ## Commands

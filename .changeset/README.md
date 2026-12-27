@@ -26,7 +26,7 @@ app and `examples/repro-template` are private and ignored.
 
 ## Releasing
 
-Changesets collect on `develop`. For a release, `pnpm version-packages` runs on `develop`, and one pull request
-takes it into `master` with the new version and changelog. Merging that pull request makes the
-[release workflow](../.github/workflows/release.yml) publish to npm with provenance (`pnpm release`).
-Nothing is published from `develop`.
+Maintainers don't run anything by hand. On every push to `master` the
+[release workflow](../.github/workflows/release.yml) either opens/updates a
+"Version Packages" pull request (`pnpm version-packages`) or, once that PR is
+merged, publishes to npm with provenance (`pnpm release`).
