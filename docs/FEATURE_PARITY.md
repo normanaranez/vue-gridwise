@@ -141,6 +141,7 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `copyHeaders` | `boolean` |  | false | Copying cells or rows puts the column headers on the first line. | prop (same name) | ☑ done (e2e copy range) |
 | `floatingFilters` | `boolean` |  | false | Shows a row of filters under the column headers. | prop (same name) | ☑ done (twin `classNames.filterCell`) |
 | `filterConditions` | `1 \| 2` |  | 1 | How many conditions a text, number or date filter can hold, joined by "and" or "or". | prop (same name) | ☑ done (`FilterConditions` twins, e2e `filter-conditions.spec.ts`) |
+| `dateFilterPresets` | `DateFilterPreset[]` |  | ['today', 'last7Days', 'thisMonth'] | The presets a date filter offers, in order. | prop (same name) | ☑ done (`DatePresets` twins, e2e `date-presets.spec.ts`) |
 | `showToolbar` | `boolean` |  | true | Shows the toolbar above the grid. Choose its controls with `toolbarControls`. | prop (same name) | ☑ done (Phase 4.5) |
 | `toolbarControls` | `ToolbarControls` |  | { search: true } | Which built-in toolbar controls show (React 2.0). | prop (same name) | ☑ done (`ToolbarControls.test` twin, 5 tests) |
 | `theme` | `ThemeInput` |  |  | Theme overrides for this grid. Takes precedence over a surrounding `ThemeProvider`. | prop (same name) | ☑ done (Phase 4.15; `ThemeProvider` tests, `visual.spec`) |

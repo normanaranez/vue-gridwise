@@ -1,4 +1,4 @@
-@@ -6,25 +6,31 @@ export { useDataGrid } from './core/useDataGrid';
+@@ -6,25 +6,32 @@ export { useDataGrid } from './core/useDataGrid';
  export type { DataGridInstance, GridActions, DataState, UseDataGridOptions } from './core/useDataGrid';
  export type * from './publicTypes';
  
@@ -27,6 +27,7 @@
 +  ColumnFilterValue,
 +  DateFilterCondition,
 +  DateFilterOp,
++  DateFilterPreset,
 +  DateFilterValue,
 +  FilterJoin,
 +  isColumnFilterValue,

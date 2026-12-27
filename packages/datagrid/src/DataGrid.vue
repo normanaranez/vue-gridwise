@@ -119,6 +119,7 @@ const props = withDefaults(defineProps<DataGridComponentProps<TData>>(), {
   loadMoreThreshold: 10,
   floatingFilters: false,
   filterConditions: undefined,
+  dateFilterPresets: undefined,
   columnRenaming: false,
   fitColumns: false,
   showToolbar: true,

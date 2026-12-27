@@ -1361,6 +1361,13 @@
         "defaultValue": "1"
       },
       {
+        "name": "dateFilterPresets",
+        "type": "DateFilterPreset[]",
+        "optional": true,
+        "description": "The presets a date filter offers, in this order. On a server grid, offer only the ones the server knows. A filter\nthat already uses another preset still works.",
+        "defaultValue": "['today', 'last7Days', 'thisMonth']"
+      },
+      {
         "name": "showToolbar",
         "type": "boolean",
         "optional": true,
@@ -3217,6 +3224,42 @@
       },
       {
         "name": "filterThisMonth",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterYesterday",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterLast30Days",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterLastMonth",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterThisQuarter",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterThisYear",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterLastYear",
         "type": "string",
         "optional": false,
         "description": ""

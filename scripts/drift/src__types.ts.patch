@@ -11,7 +11,7 @@
 -import type { GridLocale } from './features/i18n/locales/en';
 -import type { ColumnFilterValue } from './features/filter/filterFns';
 -import type { ThemeInput } from './theme/tokens';
-+import type { ColumnFilterValue, GridLocale, ThemeInput } from '@gridwise/core';
++import type { ColumnFilterValue, DateFilterPreset, GridLocale, ThemeInput } from '@gridwise/core';
  import type { ViewsApi } from './features/persistence/views';
  
  export type { GridFeatures } from './core/features';
@@ -160,7 +160,7 @@
    /** Row selection: none, one row, or many rows. @default 'none' */
    selectionMode?: SelectionMode;
    /**
-@@ -752,6 +777,11 @@ export interface DataGridProps<TData extends RowData> {
+@@ -752,6 +777,16 @@ export interface DataGridProps<TData extends RowData> {
    copyHeaders?: boolean;
    /** Shows a row of filters under the column headers. @default false */
    floatingFilters?: boolean;
@@ -169,10 +169,15 @@
 +   * use `2` only when the server handles `join` and `more`; one that ignores them applies the first condition only. @default 1
 +   */
 +  filterConditions?: 1 | 2;
++  /**
++   * The presets a date filter offers, in this order. On a server grid, offer only the ones the server knows. A filter
++   * that already uses another preset still works. @default ['today', 'last7Days', 'thisMonth']
++   */
++  dateFilterPresets?: DateFilterPreset[];
    /** Shows the toolbar above the grid. Choose its controls with `toolbarControls`. @default true */
    showToolbar?: boolean;
    /** Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and the sidebar's Views tab. @default { search: true } */
-@@ -791,9 +821,9 @@ export interface DataGridProps<TData extends RowData> {
+@@ -791,9 +826,9 @@ export interface DataGridProps<TData extends RowData> {
    hotkeys?: HotkeysOptions;
  
    /** Called when a row is clicked. */
@@ -184,7 +189,7 @@
    /** Called when a cell is clicked. */
    onCellClick?: (params: CellEventParams<TData>) => void;
    /** Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. */
-@@ -828,13 +858,13 @@ export interface DataGridProps<TData extends RowData> {
+@@ -828,13 +863,13 @@ export interface DataGridProps<TData extends RowData> {
    /** Changes the items of a column's header menu. Gets the built-in items and returns the items to show. */
    getContextMenuItems?: (params: ContextMenuParams<TData>) => ContextMenuItem[];
    /** Shown when there are no rows to display. */
@@ -202,7 +207,7 @@
  
    /**
     * Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and
-@@ -852,7 +882,7 @@ export interface DataGridProps<TData extends RowData> {
+@@ -852,7 +887,7 @@ export interface DataGridProps<TData extends RowData> {
     * Renders a detail panel under a row when it's expanded (master-detail). Adds an expand column. Ignored with
     * `treeData`, and turns row grouping off.
     */
@@ -211,7 +216,7 @@
    /** Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. */
    hasDetail?: BivariantFn<[row: TData], boolean>;
    /** Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. @default 'auto' */
-@@ -869,6 +899,11 @@ export interface DataGridProps<TData extends RowData> {
+@@ -869,6 +904,11 @@ export interface DataGridProps<TData extends RowData> {
    groupPanelHeight?: number;
    /** Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows. */
    showFooterTotals?: boolean;
@@ -223,7 +228,7 @@
    /**
     * Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows
     * through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows.
-@@ -904,7 +939,7 @@ export interface TreeDataCommonOptions<TData extends RowData> {
+@@ -904,7 +944,7 @@ export interface TreeDataCommonOptions<TData extends RowData> {
      /** Show the number of children after a parent's label. */
      showChildCount?: boolean;
      /** Custom label content; indentation and the expand button are added around it. */
@@ -232,7 +237,7 @@
    };
    /** How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. */
    defaultExpanded?: number;
-@@ -956,6 +991,65 @@ export type TreeDataOptions<TData extends RowData> = TreeDataCommonOptions<TData
+@@ -956,6 +996,65 @@ export type TreeDataOptions<TData extends RowData> = TreeDataCommonOptions<TData
    );
  
  /** The grid's undo timeline: cell edits and layout changes in the order they happened (`grid.history`). */
@@ -298,7 +303,7 @@
  export interface GridHistory {
    /** Undoes the latest step, an edit or a layout change. */
    undo: () => void;
-@@ -983,7 +1077,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -983,7 +1082,7 @@ export interface DataGridRef<TData extends RowData> {
    undo: () => void;
    /** Redoes the latest undone step. */
    redo: () => void;
@@ -307,7 +312,7 @@
    canUndo: () => boolean;
    /** Whether `redo` has a step to redo, as of the last render. */
    canRedo: () => boolean;
-@@ -1020,7 +1114,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -1020,7 +1119,7 @@ export interface DataGridRef<TData extends RowData> {
    /**
     * Saved views: the list and the current view (`state`, `activeView`, `modified`) and actions (`apply`,
     * `saveAsNew`, `saveActive`, `rename`, `duplicate`, `remove`, `setDefault`, `clearActive`). Read it again after a
