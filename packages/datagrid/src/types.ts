@@ -504,6 +504,14 @@ export interface ExportOptions {
   fileName?: string;
   /** Whether the file starts with the column headers. @default true */
   includeHeaders?: boolean;
+  /** Ids of the columns to export, in this order, hidden ones too. Default: the columns on screen. */
+  columns?: string[];
+  /** What separates the fields of a CSV file. Excel expects `';'` where the decimal separator is a comma. @default ',' */
+  csvDelimiter?: ',' | ';' | '\t';
+  /** Decimal separator of the numbers in a CSV file. @default '.' */
+  csvDecimal?: '.' | ',';
+  /** Name of the sheet in an Excel file. Characters Excel doesn't accept become spaces, and it is cut at 31. @default 'Sheet1' */
+  sheetName?: string;
 }
 
 /** Where a dragged row was dropped, as `onRowDrop` and `canDropRow` receive it. */
@@ -670,8 +678,9 @@ export interface DataGridProps<TData extends RowData> {
   /** Rows loaded by an external loader such as Vue Query. */
   dataSource?: ExternalDataSource<TData>;
   /**
-   * Server data: loads every row matching the current sort and filters for an `'all'` export. Without it, an `'all'`
-   * export of server data includes only the loaded rows.
+   * Server data: loads every row matching the current sort and filters for an `'all'` export, and for a `'selected'` one
+   * after "select all" across pages (not with row grouping or tree data). Without it, those exports include only the
+   * loaded rows.
    */
   fetchAllForExport?: (params: FetchAllParams) => Promise<TData[]>;
   /**
@@ -787,6 +796,11 @@ export interface DataGridProps<TData extends RowData> {
    * that already uses another preset still works. @default ['today', 'last7Days', 'thisMonth']
    */
   dateFilterPresets?: DateFilterPreset[];
+  /**
+   * Options for every export: from the toolbar, the cell menu and `exportData`, whose own options win. `format` and
+   * `scope` only choose what the export menu starts with.
+   */
+  exportDefaults?: Partial<ExportOptions>;
   /** Shows the toolbar above the grid. Choose its controls with `toolbarControls`. @default true */
   showToolbar?: boolean;
   /** Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and the sidebar's Views tab. @default { search: true } */

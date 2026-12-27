@@ -45,6 +45,7 @@ import {
   buildExportHeaderRows,
   defaultTheme,
   exportCsv,
+  filterSelected,
   fitWidths,
   formatValue,
   getCopyValue,
@@ -53,7 +54,9 @@ import {
   innerWidth,
   isServerNode,
   mergeBounds,
+  mergeExportOptions,
   parseConfig,
+  pickExportColumns,
   rangeToMatrix,
   resolveHotkeys,
   resolveSidebarTabs,
@@ -120,6 +123,7 @@ const props = withDefaults(defineProps<DataGridComponentProps<TData>>(), {
   floatingFilters: false,
   filterConditions: undefined,
   dateFilterPresets: undefined,
+  exportDefaults: undefined,
   columnRenaming: false,
   fitColumns: false,
   showToolbar: true,
@@ -713,11 +717,12 @@ const exportProgress = shallowRef<{ loaded: number; total?: number } | null>(nul
 const exportMenuOpen = ref(false);
 let exportAbort: AbortController | null = null;
 
-const exportData = async (options: ExportOptions) => {
+const exportData = async (given: ExportOptions) => {
+  const options = mergeExportOptions(given, props.exportDefaults);
   const data = grid.data;
   const config = grid.config;
   const scope = options.scope ?? (data.isServer ? 'loaded' : 'all');
-  const cols = navColumns.value.filter((c) => c.columnDef.meta?.exportable !== false);
+  const cols = pickExportColumns(navColumns.value, grid.table.getAllLeafColumns().filter((c) => !isSystemColumn(c.id)), options.columns);
   const leaves = cols.map((c) => {
     const node = grid.columnIndex.get(c.id);
     const path: { id: string; label: string }[] = [];
@@ -732,7 +737,12 @@ const exportData = async (options: ExportOptions) => {
     getExportValue(col.accessorFn ? col.accessorFn(original, index) : undefined, original, col.columnDef.meta);
 
   let originals: TData[];
-  if (scope === 'all' && data.isServer && props.fetchAllForExport) {
+  // "Select all" across pages: the selected rows include ones that are not loaded. A group's or a tree's are not fetched:
+  // the selection can't tell which of them were unticked with their group or parent.
+  const selection = grid.selection.state;
+  const allSelected = scope === 'selected' && selection.mode === 'all';
+  const fetchSelected = allSelected && !grid.serverGroups && !grid.tree;
+  if ((scope === 'all' || fetchSelected) && data.isServer && props.fetchAllForExport) {
     const controller = new AbortController();
     exportAbort = controller;
     exportProgress.value = { loaded: 0 };
@@ -749,10 +759,7 @@ const exportData = async (options: ExportOptions) => {
       exportAbort = null;
     }
     if (controller.signal.aborted) return;
-    if (grid.selection.state.mode === 'all' && options.scope === 'selected') {
-      const excluded = new Set(grid.selection.state.excludedIds);
-      originals = originals.filter((o, i) => !excluded.has(props.getRowId(o, i)));
-    }
+    if (allSelected) originals = filterSelected(originals, selection, props.getRowId);
   } else if (grid.serverGroups) {
     // Server grouping: loaded rows, whether their group is open or not.
     originals = scope === 'selected' ? grid.selection.selectedRows() : grid.serverGroups.loadedRows();
@@ -763,6 +770,8 @@ const exportData = async (options: ExportOptions) => {
   } else {
     originals = dataRowsInOrder().map((r) => r.original);
   }
+  const selectable = props.isRowSelectable;
+  if (allSelected && selectable) originals = originals.filter((o) => selectable(o));
 
   const exportTable: ExportTable = {
     headerRows: buildExportHeaderRows(leaves),
@@ -773,9 +782,9 @@ const exportData = async (options: ExportOptions) => {
   const includeHeaders = options.includeHeaders ?? true;
   if (options.format === 'xlsx') {
     const { exportExcel } = await import('@gridwise/core/export-excel');
-    await exportExcel(exportTable, fileName, includeHeaders);
+    await exportExcel(exportTable, fileName, includeHeaders, options.sheetName);
   } else {
-    exportCsv(exportTable, fileName, includeHeaders);
+    exportCsv(exportTable, fileName, includeHeaders, { delimiter: options.csvDelimiter, decimal: options.csvDecimal });
   }
   emit('export', { ...options, scope });
 };

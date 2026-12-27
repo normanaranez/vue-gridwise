@@ -337,3 +337,10 @@ From the approved design for two-condition filters in `core-gridwise` (step 1).
 - **The option only controls what the editor offers.** A preset in use always filters, shows in the chip and is in the menu.
 - **Chips and the floating row show a date only for conditions that use one**, and a date typed in the floating row replaces a preset. The editor keeps the date when a preset is picked from the menu, so that going back doesn't lose it.
 - **The size limit for all features moved from 154 kB to 156 kB** (measured 154.43 kB, rounded up, plus 1 kB).
+
+## Export options (user, 2026-12-27)
+
+- **`exportDefaults` applies to every export, so the toolbar, the cell menu and `exportData` write the same kind of file.** Its `format` and `scope` only preselect the export menu: "Export CSV" always writes a CSV. Merging, picking columns, the CSV format and the sheet name are in `@gridwise/core` 0.10.0 (its D26).
+- **The export menu has no new choices.** An app that wants them offers its own buttons.
+- **The menu's rows are worked out, not stored:** what the user picked, else the default, else the usual ones, as long as the menu offers it. So a default of "selected" does nothing while no row is selected.
+- **After "select all" across pages, the selected rows are fetched with `fetchAllForExport`,** minus the unticked ones and those `isRowSelectable` rejects. Not with server grouping or tree data: unticking a group excludes only its loaded rows, so its other rows would end up in the file. Without that function only the loaded rows can be written, as the docs say.

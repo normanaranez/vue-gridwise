@@ -9,8 +9,9 @@ defineProps<{ anchor: HTMLElement | null; open: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 const ui = useGridUi();
 const t = computed(() => ui.grid.locale);
-const format = ref<ExportFormat>('csv');
-const scope = ref<ExportScope>(ui.grid.data.isServer ? 'loaded' : 'all');
+const pickedFormat = ref<ExportFormat>();
+const format = computed(() => pickedFormat.value ?? ui.props.exportDefaults?.format ?? 'csv');
+const pickedScope = ref<ExportScope>();
 const scopes = computed(() => {
   const sel = ui.grid.selection.state;
   const hasSelection = sel.mode === 'all' || sel.selectedIds.length > 0;
@@ -23,6 +24,12 @@ const scopes = computed(() => {
     ] as const
   ).filter(([, , show]) => show);
 });
+// What the user picked, else `exportDefaults`, else the usual rows, as long as the menu offers it.
+const scope = computed<ExportScope>(
+  () =>
+    [pickedScope.value, ui.props.exportDefaults?.scope].find((s) => scopes.value.some(([id]) => id === s)) ??
+    (ui.grid.data.isServer ? 'loaded' : 'all'),
+);
 const run = () => {
   const close = () => emit('close');
   void ui.exportData({ format: format.value, scope: scope.value }).then(close, close);
@@ -35,14 +42,14 @@ const run = () => {
       <fieldset class="flex flex-col gap-1">
         <legend class="mb-1 text-xs text-dg-muted">{{ t.export }}</legend>
         <label v-for="f in ['csv', 'xlsx'] as const" :key="f" class="flex items-center gap-2">
-          <input type="radio" name="dg-export-format" :checked="format === f" @change="format = f" />
+          <input type="radio" name="dg-export-format" :checked="format === f" @change="pickedFormat = f" />
           {{ f === 'csv' ? t.exportCsv : t.exportExcel }}
         </label>
       </fieldset>
       <fieldset class="flex flex-col gap-1">
         <legend class="mb-1 text-xs text-dg-muted">{{ t.exportScope }}</legend>
         <label v-for="[s, label] in scopes" :key="s" class="flex items-center gap-2">
-          <input type="radio" name="dg-export-scope" :checked="scope === s" @change="scope = s" />
+          <input type="radio" name="dg-export-scope" :checked="scope === s" @change="pickedScope = s" />
           {{ label }}
         </label>
       </fieldset>
