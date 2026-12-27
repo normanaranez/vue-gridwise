@@ -4,7 +4,7 @@
 
 <InstallTabs />
 
-Vue 3.5 or newer is required.
+Vue 3.5 or newer is required. `@tanstack/vue-query` is an optional peer dependency, needed only for the Vue Query adapter.
 
 <OtherFrameworks />
 
@@ -23,7 +23,13 @@ If your app uses Tailwind v4 and you want to restyle the grid with utility class
 @source '../node_modules/@gridwise/vue/dist';
 ```
 
-## Register the component
+## Your first grid
+
+Define the columns once in `<script setup>` (or in a module), not inline in the template, so they keep the same identity between renders.
+
+<Example name="BasicGrid" />
+
+Every row needs a stable id: pass `getRowId`. The grid uses it for selection, persistence and virtualization.
 
 Import `DataGrid` where you use it, or install the plugin once to register `<DataGrid>` globally (with types for templates):
 
@@ -34,12 +40,6 @@ import App from './App.vue';
 
 createApp(App).use(GridWise).mount('#app');
 ```
-
-## Your first grid
-
-<Example name="BasicGrid" />
-
-Every row needs a stable id: pass `getRowId`. The grid uses it for selection, persistence and virtualization.
 
 ## Size
 
@@ -55,11 +55,28 @@ The grid is 480px tall and as wide as its container. Set either with `height` an
 - `height="100%"` fills a container that has a height of its own, such as a flex column.
 - With [`fitColumns`](/features/resizing), the columns fit whatever width the grid gets.
 
+## Server data
+
+Replace `data` with `fetchPage` to load pages as the user scrolls. See [Infinite Scroll](/features/infinite-scroll).
+
+## Server-side rendering
+
+The grid renders a skeleton on the server and measures itself after hydration. With `fetchPage`, nothing is fetched on the server: the first page loads in the browser. Storage adapters do nothing on the server.
+
+In Nuxt, add the stylesheet to the config and use the grid in any page:
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@gridwise/vue/styles.css'],
+});
+```
+
 ## Entry points
 
 | Import | What it gives you |
 | --- | --- |
-| `@gridwise/vue` | `DataGrid` and the `GridWise` plugin (default export) |
-| `@gridwise/vue/styles.css` | The stylesheet (also as `@gridwise/vue/style.css`) |
-| `@gridwise/vue/headless` | `useDataGrid` and the filter, selection, clipboard, export and storage helpers, without markup |
-| `@gridwise/vue/vue-query` | `useGridInfiniteQuery`, for infinite loading cached by [Vue Query](/features/infinite-scroll#vue-query) (optional peer `@tanstack/vue-query`) |
+| `@gridwise/vue` | `DataGrid`, the `GridWise` plugin (default export), themes, storage adapters, types |
+| `@gridwise/vue/headless` | `useDataGrid` and the pure helpers, with no UI |
+| `@gridwise/vue/vue-query` | `useGridInfiniteQuery` |
+| `@gridwise/vue/styles.css` | The stylesheet |

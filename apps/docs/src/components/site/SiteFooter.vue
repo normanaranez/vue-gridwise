@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BMC_URL, GITHUB_URL, NPM_URL, SPONSOR_URL } from '../../brand/links';
+import { BMC_URL, CONTACT_URL, GITHUB_URL, NPM_URL, SPONSOR_URL } from '../../brand/links';
 import BrandLogo from './BrandLogo.vue';
 import { CoffeeIcon, GithubIcon, HeartIcon, NpmIcon } from './Icons';
 
@@ -33,6 +33,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: 'Support',
     links: [
+      { label: 'Priority support', href: CONTACT_URL },
       { label: 'Sponsor on GitHub', href: SPONSOR_URL },
       { label: 'Buy me a coffee', href: BMC_URL },
       { label: 'npm package', href: NPM_URL },
@@ -73,7 +74,7 @@ const iconLink =
         <ul class="mt-4 space-y-2.5">
           <li v-for="l in col.links" :key="l.label">
             <RouterLink v-if="l.to" :to="l.to" :class="linkClass">{{ l.label }}</RouterLink>
-            <a v-else :href="l.href" target="_blank" rel="noreferrer" :class="linkClass">{{ l.label }}</a>
+            <a v-else :href="l.href" :target="l.href?.startsWith('mailto:') ? undefined : '_blank'" rel="noreferrer" :class="linkClass">{{ l.label }}</a>
           </li>
         </ul>
       </nav>

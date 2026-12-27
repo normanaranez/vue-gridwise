@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { BMC_URL, GITHUB_URL, SPONSOR_URL } from '../../brand/links';
-import { CoffeeIcon, GithubIcon, HeartIcon } from '../site/Icons';
+import { BMC_URL, CONTACT_URL, GITHUB_URL, SPONSOR_URL } from '../../brand/links';
+import { CoffeeIcon, GithubIcon, HeartIcon, MailIcon } from '../site/Icons';
 import Reveal from './Reveal.vue';
 
 const BASE = import.meta.env.BASE_URL;
@@ -43,6 +43,13 @@ const BASE = import.meta.env.BASE_URL;
               <img :src="`${BASE}brand/bmc-qr.png`" alt="" :width="112" :height="112" loading="lazy" class="size-28" />
             </a>
           </div>
+        </div>
+        <div class="relative mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-line pt-8">
+          <div>
+            <p class="font-bold text-heading">Need priority support or a custom feature?</p>
+            <p class="mt-1 text-sm break-words text-fg-muted">Tell me what you need and by when.</p>
+          </div>
+          <a :href="CONTACT_URL" class="ov-btn ov-btn-secondary"><MailIcon /> Contact me</a>
         </div>
       </Reveal>
     </div>
