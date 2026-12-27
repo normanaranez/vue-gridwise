@@ -69,8 +69,12 @@ test('a tall panel pushes the rows below it down without overlap', async ({ page
 test('single mode with hasDetail: one panel at a time, no arrow without orders', async ({ page }) => {
   const grid = await openExample(page, PATH, 'MasterDetailSingle');
   const arrows = grid.getByRole('button', { name: 'Expand row' });
-  const rowsWithArrow = await arrows.count();
-  const rows = await grid.locator('[role="row"][data-row-id]').count();
+  // Counted in one step: the rendered rows can change between two counts while the page settles.
+  const [rowsWithArrow, rows] = await grid.evaluate((el) => {
+    const all = [...el.querySelectorAll('[role="row"][data-row-id]')];
+    return [all.filter((row) => row.querySelector('button[aria-label="Expand row"]')).length, all.length] as const;
+  });
+  expect(rowsWithArrow).toBeGreaterThan(0);
   expect(rowsWithArrow).toBeLessThan(rows);
   await arrows.nth(0).click();
   await arrows.nth(0).click();

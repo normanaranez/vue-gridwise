@@ -5,7 +5,7 @@ import { splitConditions } from './conditions';
 export function describeFilter(v: ColumnFilterValue, t: GridLocale): string {
   if (v.kind !== 'set' && v.more?.length) {
     const join = (v.join === 'or' ? t.filterOr : t.filterAnd).toLowerCase();
-    return splitConditions(v).map((c) => describeFilter(c, t)).join(` ${join} `);
+    return splitConditions(v).map((c) => describeFilter(c, t)).reduce((first, second) => t.filterJoined(first, join, second));
   }
   switch (v.kind) {
     case 'text': {
