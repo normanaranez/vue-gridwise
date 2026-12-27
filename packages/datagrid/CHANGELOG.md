@@ -1,5 +1,11 @@
 # @gridwise/vue
 
+## 2.14.0
+
+### Minor Changes
+
+- [#53](https://github.com/normanaranez/vue-gridwise/pull/53) [`e340871`](https://github.com/normanaranez/vue-gridwise/commit/e340871409e626764bfb138f865c81e0de66b18c) Thanks [@normanaranez](https://github.com/normanaranez)! - `:date-filter-presets` chooses which presets date filters offer. Six are new: `yesterday`, `last30Days`, `lastMonth`, `thisQuarter`, `thisYear` and `lastYear`. Without it, users see the same three as before. On a server grid, offer only the presets the server knows. Also, chips and the floating filter row no longer show an old date after a preset was picked from the menu, and a date typed in the floating row now replaces a preset.
+
 ## 2.13.1
 
 ### Patch Changes
