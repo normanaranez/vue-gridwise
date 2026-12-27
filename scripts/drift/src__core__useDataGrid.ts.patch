@@ -107,7 +107,7 @@
  
  /** Props only the styled `<DataGrid>` reads: with `useDataGrid` you render (and size, and wire up) your own markup. */
  export type DataGridUiProps =
-@@ -82,7 +105,10 @@ export type DataGridUiProps =
+@@ -82,7 +105,11 @@ export type DataGridUiProps =
    | 'groupPanelSize'
    | 'groupPanelHeight'
    | 'showFooterTotals'
@@ -115,10 +115,11 @@
    | 'floatingFilters'
 +  | 'filterConditions'
 +  | 'dateFilterPresets'
++  | 'exportDefaults'
    | 'checkboxSelection'
    | 'copyHeaders'
    | 'hotkeys'
-@@ -167,7 +193,12 @@ export interface GridActions {
+@@ -167,7 +194,12 @@ export interface GridActions {
    setGrouping: (grouping: string[]) => void;
    /** Sets the width of the given columns, in pixels. Other columns keep theirs. */
    setColumnSizes: (sizes: Record<string, number>) => void;
@@ -132,7 +133,7 @@
    resetColumn: (id: string) => void;
    /** Resets the whole layout, like `ref.resetConfig()`. */
    resetColumns: () => void;
-@@ -176,7 +207,7 @@ export interface GridActions {
+@@ -176,7 +208,7 @@ export interface GridActions {
  /** What `useDataGrid` returns: the grid's state and actions, for rendering your own markup. */
  export interface DataGridInstance<TData extends RowData> {
    /** The underlying TanStack Table instance. */
@@ -141,7 +142,7 @@
    /**
     * The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With
     * `pagination`, only the current page's rows.
-@@ -196,7 +227,7 @@ export interface DataGridInstance<TData extends RowData> {
+@@ -196,7 +228,7 @@ export interface DataGridInstance<TData extends RowData> {
    columnIndex: Map<string, ColumnNode>;
    /** A column's definition details (label, meta, parent group), or undefined for an unknown id. */
    getColumnInfo: (id: string) => ColumnInfo | undefined;
@@ -150,7 +151,7 @@
    getLabel: (id: string) => string;
    /** Loading state and actions for the rows. */
    data: DataState;
-@@ -234,181 +265,226 @@ export interface DataGridInstance<TData extends RowData> {
+@@ -234,181 +266,226 @@ export interface DataGridInstance<TData extends RowData> {
  }
  
  const EMPTY: never[] = [];
@@ -510,7 +511,7 @@
        return {
          status: infinite.status,
          error: infinite.error,
-@@ -416,9 +492,7 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -416,9 +493,7 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
          isFetching: infinite.isFetching,
          totalCount: infinite.totalCount,
          isServer: true,
@@ -521,7 +522,7 @@
        };
      }
      return {
-@@ -426,17 +500,17 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -426,17 +501,17 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        error: null,
        hasNextPage: false,
        isFetching: false,
@@ -542,7 +543,7 @@
      columnSizingStart: [],
      deltaOffset: null,
      deltaPercentage: null,
-@@ -444,347 +518,327 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -444,347 +519,327 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
      startOffset: null,
      startSize: null,
    });
@@ -1150,7 +1151,7 @@
        if (!row) return [];
        // A collapsed group stands for its rows; an open group's rows are in the range themselves.
        if (isGroupRow(row)) return row.getIsExpanded() ? [] : groupRowLeafIds(row);
-@@ -792,124 +846,134 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -792,124 +847,134 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        return [row.id];
      },
      isSelectable: selectableFn,
@@ -1376,7 +1377,7 @@
            if (i <= merged.maxColumnIndex) max = k;
          });
          if (min !== -1 && max >= min) bounds = { ...merged, minColumnIndex: min, maxColumnIndex: max };
-@@ -922,37 +986,53 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -922,37 +987,53 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
          columnIds,
          bounds,
          focused: rowIndex >= 0 && columnIndex >= 0 ? { rowIndex, columnIndex } : null,
@@ -1449,7 +1450,7 @@
      if (overlay.isEmpty()) return;
      const stale: [string, string][] = [];
      const rebased: [string, string, OverlayEntry][] = [];
-@@ -968,260 +1048,282 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -968,260 +1049,282 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
      });
      for (const [rowId, columnId] of stale) overlay.delete(rowId, columnId);
      for (const [rowId, columnId, entry] of rebased) overlay.set(rowId, columnId, entry);

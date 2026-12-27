@@ -142,6 +142,7 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `floatingFilters` | `boolean` |  | false | Shows a row of filters under the column headers. | prop (same name) | ☑ done (twin `classNames.filterCell`) |
 | `filterConditions` | `1 \| 2` |  | 1 | How many conditions a text, number or date filter can hold, joined by "and" or "or". | prop (same name) | ☑ done (`FilterConditions` twins, e2e `filter-conditions.spec.ts`) |
 | `dateFilterPresets` | `DateFilterPreset[]` |  | ['today', 'last7Days', 'thisMonth'] | The presets a date filter offers, in order. | prop (same name) | ☑ done (`DatePresets` twins, e2e `date-presets.spec.ts`) |
+| `exportDefaults` | `Partial<ExportOptions>` |  |  | Options for every export; `exportData`'s own win. | prop (same name) | ☑ done (`ExportOptions` twins, e2e `export-options.spec.ts`) |
 | `showToolbar` | `boolean` |  | true | Shows the toolbar above the grid. Choose its controls with `toolbarControls`. | prop (same name) | ☑ done (Phase 4.5) |
 | `toolbarControls` | `ToolbarControls` |  | { search: true } | Which built-in toolbar controls show (React 2.0). | prop (same name) | ☑ done (`ToolbarControls.test` twin, 5 tests) |
 | `theme` | `ThemeInput` |  |  | Theme overrides for this grid. Takes precedence over a surrounding `ThemeProvider`. | prop (same name) | ☑ done (Phase 4.15; `ThemeProvider` tests, `visual.spec`) |

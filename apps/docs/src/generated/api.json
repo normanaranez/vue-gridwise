@@ -856,6 +856,33 @@
         "optional": true,
         "description": "Whether the file starts with the column headers.",
         "defaultValue": "true"
+      },
+      {
+        "name": "columns",
+        "type": "string[]",
+        "optional": true,
+        "description": "Ids of the columns to export, in this order, hidden ones too. Default: the columns on screen."
+      },
+      {
+        "name": "csvDelimiter",
+        "type": "',' | ';' | '\\t'",
+        "optional": true,
+        "description": "What separates the fields of a CSV file. Excel expects `';'` where the decimal separator is a comma.",
+        "defaultValue": "','"
+      },
+      {
+        "name": "csvDecimal",
+        "type": "'.' | ','",
+        "optional": true,
+        "description": "Decimal separator of the numbers in a CSV file.",
+        "defaultValue": "'.'"
+      },
+      {
+        "name": "sheetName",
+        "type": "string",
+        "optional": true,
+        "description": "Name of the sheet in an Excel file. Characters Excel doesn't accept become spaces, and it is cut at 31.",
+        "defaultValue": "'Sheet1'"
       }
     ]
   },
@@ -1151,7 +1178,7 @@
         "name": "fetchAllForExport",
         "type": "(params: FetchAllParams) => Promise<TData[]>",
         "optional": true,
-        "description": "Server data: loads every row matching the current sort and filters for an `'all'` export. Without it, an `'all'`\nexport of server data includes only the loaded rows."
+        "description": "Server data: loads every row matching the current sort and filters for an `'all'` export, and for a `'selected'` one\nafter \"select all\" across pages (not with row grouping or tree data). Without it, those exports include only the\nloaded rows."
       },
       {
         "name": "getFilterOptions",
@@ -1366,6 +1393,12 @@
         "optional": true,
         "description": "The presets a date filter offers, in this order. On a server grid, offer only the ones the server knows. A filter\nthat already uses another preset still works.",
         "defaultValue": "['today', 'last7Days', 'thisMonth']"
+      },
+      {
+        "name": "exportDefaults",
+        "type": "Partial<ExportOptions>",
+        "optional": true,
+        "description": "Options for every export: from the toolbar, the cell menu and `exportData`, whose own options win. `format` and\n`scope` only choose what the export menu starts with."
       },
       {
         "name": "showToolbar",

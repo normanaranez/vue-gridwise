@@ -8,12 +8,35 @@ Export to CSV or Excel (`.xlsx`) from the toolbar (turn its button on with `:too
 
 Scopes:
 
-- **selected**: the selected rows,
+- **selected**: the selected rows. After "select all" across pages on a server grid, that includes rows that aren't loaded: they come from `fetchAllForExport`, and without it only the loaded ones are written. With row grouping or tree data, it is always the loaded ones,
 - **loaded**: all rows currently loaded,
 - **all**: every row on the server, from `fetchAllForExport`. The grid shows progress and the export can be cancelled.
 
 <Example name="ExportAll" />
 
+## Columns, CSV format and sheet name
+
+`exportData` takes the columns to write, in the order you give, whether they are on screen or hidden:
+
+```ts
+grid.value?.exportData({ format: 'xlsx', columns: ['customer', 'total'], sheetName: 'Q1' });
+```
+
+`:export-defaults` sets options for every export: from the toolbar, the cell menu and `exportData`, whose own options win.
+
+```vue-html
+<DataGrid :export-defaults="{ fileName: 'orders', csvDelimiter: ';', csvDecimal: ',' }" />
+```
+
+- **`csvDelimiter: ';'` and `csvDecimal: ','`** are for people whose Excel uses a decimal comma, as in Germany, France or Brazil: it opens a file with commas as one single column. The grid never picks them from the language, so everyone gets the same file.
+- **`format` and `scope`** in `:export-defaults` only choose what the export menu starts with.
+- **`columns`** never includes a column with `meta.exportable: false`, and skips ids that don't exist. If none are left, the file has no columns.
+- **`sheetName`** can be any text: characters Excel doesn't accept, such as `/`, become spaces, and it is cut at 31 characters.
+
+## Values
+
 Use `meta.exportValue` to export raw numbers instead of formatted text, and `meta.exportable: false` to leave a column out. The Excel writer is loaded only when someone exports.
 
-Dates are written in the user's time zone, as the grid shows them. In CSV, a date at midnight is written as a day (`2026-03-15`), and one with a time as the exact moment in UTC (`2026-03-15T05:45:00.000Z`).
+Dates are written in the user's time zone, as the grid shows them. In CSV, a date at midnight is written as a day (`2026-03-15`), and one with a time as the exact moment in UTC (`2026-03-15T05:45:00.000Z`). Excel shows the day, and the time when there is one (`2026-03-15 13:45`).
+
+A date without a time is one at midnight *in the user's time zone*. `new Date('2026-03-15')` is midnight in UTC, so elsewhere it gets a time, or even the day before. For plain days, use strings (`'2026-03-15'`), `new Date(2026, 2, 15)`, or `meta.exportValue`.
