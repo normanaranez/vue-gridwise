@@ -1077,6 +1077,18 @@
     "description": "Pagination state and actions, returned by `useDataGrid` as `grid.pagination` (null without `pagination`).",
     "members": [
       {
+        "name": "pageIndex",
+        "type": "number",
+        "optional": false,
+        "description": "Zero-based page number."
+      },
+      {
+        "name": "pageSize",
+        "type": "number",
+        "optional": false,
+        "description": "Rows per page."
+      },
+      {
         "name": "pageCount",
         "type": "number | undefined",
         "optional": false,
@@ -1340,6 +1352,13 @@
         "optional": true,
         "description": "Shows a row of filters under the column headers.",
         "defaultValue": "false"
+      },
+      {
+        "name": "filterConditions",
+        "type": "1 | 2",
+        "optional": true,
+        "description": "How many conditions a column's text, number or date filter can hold, joined by \"and\" or \"or\". On a server grid,\nuse `2` only when the server handles `join` and `more`; one that ignores them applies the first condition only.",
+        "defaultValue": "1"
       },
       {
         "name": "showToolbar",
@@ -3233,6 +3252,36 @@
         "description": ""
       },
       {
+        "name": "filterAnd",
+        "type": "string",
+        "optional": false,
+        "description": "Joins two conditions of a column filter: both must match. Chips show it in lower case."
+      },
+      {
+        "name": "filterOr",
+        "type": "string",
+        "optional": false,
+        "description": "Joins two conditions of a column filter: one must match. Chips show it in lower case."
+      },
+      {
+        "name": "filterJoin",
+        "type": "string",
+        "optional": false,
+        "description": "Names the choice between \"And\" and \"Or\"."
+      },
+      {
+        "name": "filterRemoveCondition",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "filterConditionNumber",
+        "type": "(number: number) => string",
+        "optional": false,
+        "description": "Names each condition after the first one, from 2."
+      },
+      {
         "name": "apply",
         "type": "string",
         "optional": false,
@@ -3834,15 +3883,9 @@
       }
     ]
   },
-  "TextFilterValue": {
+  "TextFilterCondition": {
     "description": "",
     "members": [
-      {
-        "name": "kind",
-        "type": "'text'",
-        "optional": false,
-        "description": ""
-      },
       {
         "name": "op",
         "type": "TextFilterOp",
@@ -3857,15 +3900,44 @@
       }
     ]
   },
-  "NumberFilterValue": {
+  "TextFilterValue": {
     "description": "",
     "members": [
       {
-        "name": "kind",
-        "type": "'number'",
+        "name": "op",
+        "type": "TextFilterOp",
         "optional": false,
         "description": ""
       },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "kind",
+        "type": "'text'",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "join",
+        "type": "FilterJoin",
+        "optional": true,
+        "description": "How the conditions are joined. Only with `more`."
+      },
+      {
+        "name": "more",
+        "type": "TextFilterCondition[]",
+        "optional": true,
+        "description": "Conditions after the first one."
+      }
+    ]
+  },
+  "NumberFilterCondition": {
+    "description": "",
+    "members": [
       {
         "name": "op",
         "type": "NumberFilterOp",
@@ -3886,15 +3958,50 @@
       }
     ]
   },
-  "DateFilterValue": {
+  "NumberFilterValue": {
     "description": "",
     "members": [
       {
-        "name": "kind",
-        "type": "'date'",
+        "name": "op",
+        "type": "NumberFilterOp",
         "optional": false,
         "description": ""
       },
+      {
+        "name": "value",
+        "type": "number",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "valueTo",
+        "type": "number",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "kind",
+        "type": "'number'",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "join",
+        "type": "FilterJoin",
+        "optional": true,
+        "description": "How the conditions are joined. Only with `more`."
+      },
+      {
+        "name": "more",
+        "type": "NumberFilterCondition[]",
+        "optional": true,
+        "description": "Conditions after the first one."
+      }
+    ]
+  },
+  "DateFilterCondition": {
+    "description": "",
+    "members": [
       {
         "name": "op",
         "type": "DateFilterOp",
@@ -3912,6 +4019,47 @@
         "type": "string",
         "optional": true,
         "description": ""
+      }
+    ]
+  },
+  "DateFilterValue": {
+    "description": "",
+    "members": [
+      {
+        "name": "op",
+        "type": "DateFilterOp",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "description": "ISO date string `YYYY-MM-DD`."
+      },
+      {
+        "name": "valueTo",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "kind",
+        "type": "'date'",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "join",
+        "type": "FilterJoin",
+        "optional": true,
+        "description": "How the conditions are joined. Only with `more`."
+      },
+      {
+        "name": "more",
+        "type": "DateFilterCondition[]",
+        "optional": true,
+        "description": "Conditions after the first one."
       }
     ]
   },

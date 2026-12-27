@@ -1,4 +1,4 @@
-@@ -6,25 +6,27 @@ export { useDataGrid } from './core/useDataGrid';
+@@ -6,25 +6,31 @@ export { useDataGrid } from './core/useDataGrid';
  export type { DataGridInstance, GridActions, DataState, UseDataGridOptions } from './core/useDataGrid';
  export type * from './publicTypes';
  
@@ -22,16 +22,20 @@
 -} from './features/persistence/storageAdapters';
 -export { en } from './features/i18n/locales/en';
 -export { TREE_COLUMN_ID } from './features/tree/treeData';
-+export { matchFilter, matchText, matchNumber, matchDate, matchSet, matchGlobal } from '@gridwise/core';
++export { matchFilter, matchText, matchNumber, matchDate, matchSet, matchGlobal, normalizeFilter } from '@gridwise/core';
 +export type {
 +  ColumnFilterValue,
++  DateFilterCondition,
 +  DateFilterOp,
 +  DateFilterValue,
++  FilterJoin,
 +  isColumnFilterValue,
 +  isFilterEmpty,
++  NumberFilterCondition,
 +  NumberFilterOp,
 +  NumberFilterValue,
 +  SetFilterValue,
++  TextFilterCondition,
 +  TextFilterOp,
 +  TextFilterValue,
 +  toDayKey,

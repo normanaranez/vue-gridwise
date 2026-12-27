@@ -6,7 +6,8 @@ import { Field, inputClass } from './shared';
 
 const PRESETS: DateFilterOp[] = ['today', 'last7Days', 'thisMonth'];
 
-const props = defineProps<{ value: DateFilterValue | undefined; label: string }>();
+/** `presets: false` leaves out the preset buttons; the menu still has them. */
+const props = withDefaults(defineProps<{ value: DateFilterValue | undefined; label: string; presets?: boolean }>(), { presets: true });
 const emit = defineEmits<{ change: [value: DateFilterValue | undefined] }>();
 const locale = useLocale();
 const op = computed<DateFilterOp>(() => props.value?.op ?? 'on');
@@ -30,7 +31,7 @@ const text = (e: Event) => (e.target as HTMLInputElement).value || undefined;
 
 <template>
   <div class="flex flex-col gap-2">
-    <div class="flex flex-wrap gap-1" role="group" :aria-label="label">
+    <div v-if="presets" class="flex flex-wrap gap-1" role="group" :aria-label="label">
       <button
         v-for="p in PRESETS"
         :key="p"

@@ -6,16 +6,20 @@ export { useDataGrid } from './core/useDataGrid';
 export type { DataGridInstance, GridActions, DataState, UseDataGridOptions } from './core/useDataGrid';
 export type * from './publicTypes';
 
-export { matchFilter, matchText, matchNumber, matchDate, matchSet, matchGlobal } from '@gridwise/core';
+export { matchFilter, matchText, matchNumber, matchDate, matchSet, matchGlobal, normalizeFilter } from '@gridwise/core';
 export type {
   ColumnFilterValue,
+  DateFilterCondition,
   DateFilterOp,
   DateFilterValue,
+  FilterJoin,
   isColumnFilterValue,
   isFilterEmpty,
+  NumberFilterCondition,
   NumberFilterOp,
   NumberFilterValue,
   SetFilterValue,
+  TextFilterCondition,
   TextFilterOp,
   TextFilterValue,
   toDayKey,

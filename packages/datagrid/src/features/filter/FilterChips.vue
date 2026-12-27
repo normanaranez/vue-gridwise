@@ -1,7 +1,12 @@
 <script lang="ts">
 import { isColumnFilterValue, type ColumnFilterValue, type GridLocale } from '@gridwise/core';
+import { splitConditions } from './conditions';
 
 export function describeFilter(v: ColumnFilterValue, t: GridLocale): string {
+  if (v.kind !== 'set' && v.more?.length) {
+    const join = (v.join === 'or' ? t.filterOr : t.filterAnd).toLowerCase();
+    return splitConditions(v).map((c) => describeFilter(c, t)).join(` ${join} `);
+  }
   switch (v.kind) {
     case 'text': {
       const ops = { contains: t.filterContains, notContains: t.filterNotContains, equals: t.filterEquals, startsWith: t.filterStartsWith, endsWith: t.filterEndsWith, blank: t.filterBlank, notBlank: t.filterNotBlank };

@@ -7,7 +7,8 @@ import { people } from './mockApi';
 const data = people(2000);
 
 // Text, number, date and set filters are picked from `meta.filterType`
-// or `meta.dataType`. Floating filters add a quick-filter row under the headers.
+// or `meta.dataType`. Floating filters add a quick-filter row under the headers,
+// and `:filter-conditions="2"` lets a column filter by two conditions.
 </script>
 
 <template>
@@ -17,6 +18,7 @@ const data = people(2000);
     :get-row-id="(r) => r.id"
     :height="460"
     floating-filters
+    :filter-conditions="2"
     :initial-config="{ columnFilters: [{ id: 'age', value: { kind: 'number', op: 'greaterThanOrEqual', value: 40 } }] }"
   />
 </template>

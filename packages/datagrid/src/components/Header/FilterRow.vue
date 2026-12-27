@@ -5,6 +5,7 @@ import type { RowData } from '@tanstack/vue-table';
 import type { GridColumn } from '../../types';
 import { useGridUi } from '../GridContext';
 import { getFilterType } from '../../features/filter/ColumnFilter.vue';
+import { describeFilter } from '../../features/filter/FilterChips.vue';
 import { isColumnFilterValue, type ColumnFilterValue } from '@gridwise/core';
 import { isSystemColumn } from '../../core/columns';
 import { IconFilter } from '../Icons';
@@ -28,6 +29,11 @@ export const FloatingFilter = defineComponent({
       const raw = ui.grid.config.columnFilters.find((f) => f.id === props.column.id)?.value;
       return isColumnFilterValue(raw) ? raw : undefined;
     });
+    // The filter, when it has several conditions. An input holds one: typing would erase the others.
+    const several = computed(() => {
+      const v = value.value;
+      return v && v.kind !== 'set' && v.more?.length ? v : undefined;
+    });
     const text = ref(toText(value.value));
     watch(value, (v) => {
       text.value = toText(v);
@@ -35,6 +41,8 @@ export const FloatingFilter = defineComponent({
 
     const debouncer = useDebouncer(
       (s: string) => {
+        // Text typed before a filter with several conditions arrived would erase them.
+        if (several.value) return;
         const id = props.column.id;
         const v = value.value;
         if (type.value === 'number') {
@@ -57,6 +65,7 @@ export const FloatingFilter = defineComponent({
         return h('div', { role: 'gridcell', class: 'h-full shrink-0 border-e border-b border-dg-border bg-dg-header', style: { width } });
       }
       const label = `${ui.grid.locale.filter} ${ui.grid.getLabel(column.id)}`;
+      const v = several.value;
       return h(
         'div',
         {
@@ -64,7 +73,7 @@ export const FloatingFilter = defineComponent({
           class: `flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header px-1 ${ui.classNames.filterCell ?? ''}`,
           style: { width },
         },
-        type.value === 'set'
+        type.value === 'set' || v
           ? h(
               'button',
               {
@@ -74,7 +83,7 @@ export const FloatingFilter = defineComponent({
                 'aria-label': label,
                 onClick: () => ui.setFilterOpenFor(column.id),
               },
-              [h(IconFilter), h('span', { class: 'truncate' }, toText(value.value))],
+              [h(IconFilter), h('span', { class: 'truncate' }, v ? describeFilter(v, ui.grid.locale) : toText(value.value))],
             )
           : h('input', {
               type: type.value === 'number' ? 'number' : type.value === 'date' ? 'date' : 'text',
