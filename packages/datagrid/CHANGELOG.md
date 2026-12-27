@@ -1,5 +1,13 @@
 # @gridwise/vue
 
+## 2.11.0
+
+### Minor Changes
+
+- [#44](https://github.com/normanaranez/vue-gridwise/pull/44) [`0c2340b`](https://github.com/normanaranez/vue-gridwise/commit/0c2340b42ae1f0ba5a30a9805c62bedc1696cb0f) Thanks [@normanaranez](https://github.com/normanaranez)! - Ready-made languages: import `de`, `fr`, `es`, `ja` or `ar` and pass it as `locale`. The screen-reader texts for dragging columns, which were always English, are now locale strings too.
+  
+  The pin menu in the columns sidebar has a maximum width, so long texts no longer squeeze out the column names.
+
 ## 2.10.0
 
 ### Minor Changes
