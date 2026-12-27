@@ -10,7 +10,7 @@ export function getFilterType(meta: GridColumnMeta | undefined): FilterType {
 </script>
 
 <script setup lang="ts">
-import { computed, shallowRef, watch } from 'vue';
+import { computed, shallowRef, useId, useTemplateRef, watch } from 'vue';
 import type { RowData } from '@tanstack/vue-table';
 import type { GridColumn } from '../../types';
 import { useGridUi } from '../../components/GridContext';
@@ -19,12 +19,15 @@ import DateFilter from './filters/DateFilter.vue';
 import NumberFilter from './filters/NumberFilter.vue';
 import SetFilter from './filters/SetFilter.vue';
 import TextFilter from './filters/TextFilter.vue';
+import { joinConditions, splitConditions, type ConditionFilter } from './conditions';
 import {
   isColumnFilterValue,
   isFilterEmpty,
+  normalizeFilter,
   stableStringify,
   type ColumnFilterValue,
   type DateFilterValue,
+  type FilterJoin,
   type NumberFilterValue,
   type SetFilterValue,
   type TextFilterValue,
@@ -33,7 +36,7 @@ import {
 /**
  * The filter editor for one column, chosen by `meta.filterType`. The grid stores only finished filters, so the editor
  * keeps what the user entered (a condition without its value) as a draft. `active: false` (a collapsed sidebar
- * section) drops the draft.
+ * section) drops the draft. A filter with several conditions shows one block for each.
  */
 const props = withDefaults(defineProps<{ column: GridColumn<RowData>; active?: boolean }>(), { active: true });
 const ui = useGridUi();
@@ -48,7 +51,7 @@ const value = computed(() => {
 const onChange = (v: ColumnFilterValue | undefined) => ui.grid.actions.setColumnFilter(props.column.id, v);
 
 /** What the grid stores for a filter, as a key; the same for no filter and an unfinished one. */
-const filterKey = (v: ColumnFilterValue | undefined) => (isFilterEmpty(v) ? '' : stableStringify(v));
+const filterKey = (v: ColumnFilterValue | undefined) => stableStringify((v && normalizeFilter(v)) ?? '');
 const key = computed(() => filterKey(value.value));
 const draft = shallowRef<{ value: ColumnFilterValue | undefined; sent: string } | null>(null);
 // Compared when the filter changes, not on every render: an app may apply its `config` prop later.
@@ -68,6 +71,38 @@ const onEdit = (v: ColumnFilterValue | undefined) => {
   const last = draft.value ? draft.value.sent : key.value;
   draft.value = { value: v, sent };
   if (sent !== last) onChange(v);
+};
+const DEFAULT_CONDITION = {
+  text: { kind: 'text', op: 'contains' },
+  number: { kind: 'number', op: 'equals' },
+  date: { kind: 'date', op: 'on' },
+} as const satisfies Record<string, ConditionFilter>;
+const root = useTemplateRef<HTMLElement>('root');
+const radioName = useId();
+const joined = computed(() => {
+  const v = shown.value;
+  return v && v.kind !== 'set' && v.kind === type.value ? v : undefined;
+});
+const join = computed<FilterJoin>(() => (joined.value?.join === 'or' ? 'or' : 'and'));
+/** The conditions to show; undefined for one that isn't there yet. */
+const blocks = computed<(ConditionFilter | undefined)[]>(() => {
+  const conditions = joined.value ? splitConditions(joined.value) : [];
+  // An app's own filterFn doesn't know a second condition. A server and tree data don't use it.
+  const customFn = props.column.columnDef.filterFn !== 'grid' && !ui.grid.table.options.manualFiltering;
+  const offered = ui.props.filterConditions === 2 && !customFn && conditions.length === 1 && !isFilterEmpty(conditions[0]);
+  return offered || !conditions.length ? [...conditions, undefined] : conditions;
+});
+const conditionLabel = (index: number) => (index ? `${label.value} ${locale.value.filterConditionNumber(index + 1)}` : label.value);
+const setCondition = (index: number, v: ConditionFilter | undefined) =>
+  onEdit(joinConditions(blocks.value.flatMap((c, i) => (i === index ? (v ?? []) : (c ?? []))), join.value));
+const setJoin = (next: FilterJoin) => {
+  const kind = type.value;
+  if (kind !== 'set') onEdit(joinConditions(blocks.value.map((c) => c ?? DEFAULT_CONDITION[kind]), next));
+};
+const removeCondition = (index: number) => {
+  // Every block has one menu.
+  root.value?.querySelectorAll('select')[index - 1]?.focus();
+  setCondition(index, undefined);
 };
 const onClear = () => {
   draft.value = null;
@@ -109,16 +144,31 @@ watch(
 </script>
 
 <template>
-  <div class="flex w-64 flex-col gap-2 p-2">
-    <TextFilter v-if="type === 'text'" :value="shown?.kind === 'text' ? (shown as TextFilterValue) : undefined" :label="label" @change="onEdit" />
-    <NumberFilter
-      v-else-if="type === 'number'"
-      :value="shown?.kind === 'number' ? (shown as NumberFilterValue) : undefined"
-      :label="label"
-      @change="onEdit"
-    />
-    <DateFilter v-else-if="type === 'date'" :value="shown?.kind === 'date' ? (shown as DateFilterValue) : undefined" :label="label" @change="onEdit" />
-    <SetFilter v-else :value="value?.kind === 'set' ? (value as SetFilterValue) : undefined" :label="label" :options="options" @change="onChange" />
+  <div ref="root" class="flex w-64 flex-col gap-2 p-2">
+    <SetFilter v-if="type === 'set'" :value="value?.kind === 'set' ? (value as SetFilterValue) : undefined" :label="label" :options="options" @change="onChange" />
+    <template v-for="(condition, i) in blocks" v-else :key="i">
+      <div v-if="i === 1" role="radiogroup" :aria-label="`${label} ${locale.filterJoin}`" class="flex gap-2 text-xs">
+        <label v-for="j in ['and', 'or'] as const" :key="j" class="flex items-center gap-1">
+          <input type="radio" :name="radioName" :checked="join === j" @change="setJoin(j)" />
+          {{ j === 'and' ? locale.filterAnd : locale.filterOr }}
+        </label>
+      </div>
+      <div :role="i ? 'group' : undefined" :aria-label="i ? conditionLabel(i) : undefined" class="flex flex-col gap-2">
+        <TextFilter v-if="type === 'text'" :value="condition as TextFilterValue | undefined" :label="conditionLabel(i)" @change="setCondition(i, $event)" />
+        <NumberFilter
+          v-else-if="type === 'number'"
+          :value="condition as NumberFilterValue | undefined"
+          :label="conditionLabel(i)"
+          @change="setCondition(i, $event)"
+        />
+        <DateFilter v-else :value="condition as DateFilterValue | undefined" :label="conditionLabel(i)" :presets="i === 0" @change="setCondition(i, $event)" />
+        <div v-if="i && condition" class="flex justify-end">
+          <button type="button" class="rounded-dg px-2 py-1 text-xs text-dg-accent hover:bg-dg-hover" @click="removeCondition(i)">
+            {{ locale.filterRemoveCondition }}
+          </button>
+        </div>
+      </div>
+    </template>
     <div class="flex justify-end">
       <button
         type="button"

@@ -140,6 +140,7 @@ Generic component: `<script setup lang="ts" generic="TData extends RowData">`.
 | `cellSelection` | `boolean` |  | true | Cell range selection (click and drag, Shift+click, Shift+arrows) and copying it. | prop (same name) | ☑ done (twin `renamed props`; e2e `copies a cell range as TSV`) |
 | `copyHeaders` | `boolean` |  | false | Copying cells or rows puts the column headers on the first line. | prop (same name) | ☑ done (e2e copy range) |
 | `floatingFilters` | `boolean` |  | false | Shows a row of filters under the column headers. | prop (same name) | ☑ done (twin `classNames.filterCell`) |
+| `filterConditions` | `1 \| 2` |  | 1 | How many conditions a text, number or date filter can hold, joined by "and" or "or". | prop (same name) | ☑ done (`FilterConditions` twins, e2e `filter-conditions.spec.ts`) |
 | `showToolbar` | `boolean` |  | true | Shows the toolbar above the grid. Choose its controls with `toolbarControls`. | prop (same name) | ☑ done (Phase 4.5) |
 | `toolbarControls` | `ToolbarControls` |  | { search: true } | Which built-in toolbar controls show (React 2.0). | prop (same name) | ☑ done (`ToolbarControls.test` twin, 5 tests) |
 | `theme` | `ThemeInput` |  |  | Theme overrides for this grid. Takes precedence over a surrounding `ThemeProvider`. | prop (same name) | ☑ done (Phase 4.15; `ThemeProvider` tests, `visual.spec`) |
@@ -515,7 +516,7 @@ Every React test gets a Vue counterpart with the same name. `tests/core/` tests 
 | unit/columnTree | 51 | tests/unit/columnTree | ☑ ported |
 | unit/columns | 21 | tests/unit/columns | ☑ ported |
 | unit/config | 35 | tests/unit/config | ☑ ported |
-| unit/describeFilter | 1 | tests/unit/describeFilter | ☑ done (1) |
+| unit/describeFilter | 2 | tests/unit/describeFilter | ☑ done (2) |
 | unit/dropSlots | 8 | tests/unit/dropSlots | ☑ ported |
 | unit/editOverlay | 3 | tests/unit/editOverlay | ☑ ported |
 | unit/editParse | 16 | tests/unit/editParse | ☑ ported |

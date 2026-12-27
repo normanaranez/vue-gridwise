@@ -319,3 +319,11 @@ From the approved design for two-condition filters in `core-gridwise` (step 1).
 
 - **The filter editor keeps a draft.** The grid stores only finished filters, so a condition chosen before its value was lost: the menu showed it while the grid filtered by the default one. `ColumnFilter` now holds what the user entered and sends the grid only a changed filter. The draft goes when the filter changes from elsewhere, when the popup closes and when its sidebar section is collapsed.
 - **Sidebar filter sections no longer follow the filter both ways.** A section opens when its column gets a filter; after that only the user closes it. Before, emptying the value closed the section in the middle of an edit.
+
+## Two conditions in one filter (user, 2026-12-27)
+
+- **`filterConditions` is 1 by default**, so nothing changes on upgrade. The format, matching and texts are in `@gridwise/core` 0.7.0 (its D23), and the design is in its `docs/superpowers/specs`.
+- **The option only controls what the editor offers.** A filter that already has `more` is always applied, described and editable; otherwise a saved view could filter by something nobody can see.
+- **A column with its own `filterFn` isn't offered a second condition** when the grid filters, because the function doesn't know `more`. With server filtering and tree data the function isn't used.
+- **An offered block nobody has touched has no "Remove condition"**: there is nothing to remove.
+- **The popup is placed again when its size changes**, because the editor grows while it is open.

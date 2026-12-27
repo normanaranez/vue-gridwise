@@ -5,6 +5,7 @@ import type { RowData } from '@tanstack/vue-table';
 import type { GridColumn } from '../../types';
 import { useGridUi } from '../GridContext';
 import { getFilterType } from '../../features/filter/ColumnFilter.vue';
+import { describeFilter } from '../../features/filter/FilterChips.vue';
 import { isColumnFilterValue, type ColumnFilterValue } from '@gridwise/core';
 import { isSystemColumn } from '../../core/columns';
 import { IconFilter } from '../Icons';
@@ -57,6 +58,9 @@ export const FloatingFilter = defineComponent({
         return h('div', { role: 'gridcell', class: 'h-full shrink-0 border-e border-b border-dg-border bg-dg-header', style: { width } });
       }
       const label = `${ui.grid.locale.filter} ${ui.grid.getLabel(column.id)}`;
+      // An input holds one condition: typing would erase the others.
+      const v = value.value;
+      const several = v && v.kind !== 'set' && !!v.more?.length;
       return h(
         'div',
         {
@@ -64,7 +68,7 @@ export const FloatingFilter = defineComponent({
           class: `flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header px-1 ${ui.classNames.filterCell ?? ''}`,
           style: { width },
         },
-        type.value === 'set'
+        type.value === 'set' || several
           ? h(
               'button',
               {
@@ -74,7 +78,7 @@ export const FloatingFilter = defineComponent({
                 'aria-label': label,
                 onClick: () => ui.setFilterOpenFor(column.id),
               },
-              [h(IconFilter), h('span', { class: 'truncate' }, toText(value.value))],
+              [h(IconFilter), h('span', { class: 'truncate' }, several ? describeFilter(v, ui.grid.locale) : toText(v))],
             )
           : h('input', {
               type: type.value === 'number' ? 'number' : type.value === 'date' ? 'date' : 'text',
