@@ -1,5 +1,11 @@
 # @gridwise/vue
 
+## 2.13.1
+
+### Patch Changes
+
+- [#51](https://github.com/normanaranez/vue-gridwise/pull/51) [`3dcf481`](https://github.com/normanaranez/vue-gridwise/commit/3dcf481cf184119dc165d2f9d1196000888a45b8) Thanks [@normanaranez](https://github.com/normanaranez)! - Chips for a filter with two conditions read correctly in Spanish ("u Hoy") and Arabic ("and" written together with the next word).
+
 ## 2.13.0
 
 ### Minor Changes
