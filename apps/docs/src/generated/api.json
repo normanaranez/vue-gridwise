@@ -3723,6 +3723,78 @@
         "type": "(label: string) => string",
         "optional": false,
         "description": ""
+      },
+      {
+        "name": "columnHeaderRoleDescription",
+        "type": "string",
+        "optional": false,
+        "description": "Screen readers call a column header that can be dragged this (`aria-roledescription`)."
+      },
+      {
+        "name": "columnItemRoleDescription",
+        "type": "string",
+        "optional": false,
+        "description": "The same for a column in the sidebar's list."
+      },
+      {
+        "name": "columnDragInstructions",
+        "type": "string",
+        "optional": false,
+        "description": "Read when a column gets focus: how to move it with the keyboard."
+      },
+      {
+        "name": "columnDragPickedUp",
+        "type": "(column: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "columnDragOver",
+        "type": "(column: string, target: string) => string",
+        "optional": false,
+        "description": "`target` is the column it would be dropped at."
+      },
+      {
+        "name": "columnDragOverGroupPanel",
+        "type": "(column: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "columnDragOutsideGroup",
+        "type": "(column: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "columnDragNoTarget",
+        "type": "(column: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "columnDropped",
+        "type": "(column: string, target: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "columnDroppedOnGroupPanel",
+        "type": "(column: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "columnDropCancelled",
+        "type": "string",
+        "optional": false,
+        "description": "Read when a column is let go where it can't be dropped."
+      },
+      {
+        "name": "columnDragCancelled",
+        "type": "(column: string) => string",
+        "optional": false,
+        "description": "Read after Escape."
       }
     ]
   },

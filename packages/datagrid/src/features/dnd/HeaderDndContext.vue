@@ -42,6 +42,8 @@ import { DragDropProvider, DragOverlay, KeyboardSensor, PointerSensor } from '@d
 import { Accessibility, PointerActivationConstraints, defaultPreset, type DragDropManager } from '@dnd-kit/dom';
 import { RestrictToHorizontalAxis, RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers';
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/dom';
+import { useGridUi } from '../../components/GridContext';
+import { useDndInstructions } from './dndInstructions';
 
 /**
  * dnd-kit context for reordering columns. `onMove` applies the move rules and returns false when a drop is not
@@ -53,6 +55,9 @@ const props = defineProps<{
   axis: 'horizontal' | 'vertical' | 'free';
 }>();
 
+const ui = useGridUi();
+const t = computed(() => ui.grid.locale);
+const instructions = useDndInstructions(() => t.value.columnDragInstructions);
 const activeId = shallowRef<string | null>(null);
 const label = (id: unknown) => props.getLabel(String(id));
 
@@ -83,28 +88,25 @@ const plugins = [
   ...defaultPreset.plugins.filter((p) => p !== Accessibility),
   Accessibility.configure({
     announcements: {
-      dragstart: ({ operation }: OperationEvent) => `Picked up column ${label(operation.source?.id)}.`,
+      dragstart: ({ operation }: OperationEvent) => t.value.columnDragPickedUp(label(operation.source?.id)),
       dragover: ({ operation }: OperationEvent) => {
         const { source, target } = operation;
         const name = label(source?.id);
-        if (!target) return `Column ${name} is no longer over a drop target.`;
-        if (getDragData(target.data) === null) return `Column ${name} is over the group-by panel.`;
+        if (!target) return t.value.columnDragNoTarget(name);
+        if (getDragData(target.data) === null) return t.value.columnDragOverGroupPanel(name);
         return sameParent(source?.data, target.data)
-          ? `Column ${name} is over ${label(target.id)}.`
-          : `Column ${name} cannot move outside its group.`;
+          ? t.value.columnDragOver(name, label(target.id))
+          : t.value.columnDragOutsideGroup(name);
       },
       dragend: ({ operation, canceled }: OperationEvent & { canceled: boolean }) => {
         const name = label(operation.source?.id);
-        if (canceled) return `Moving column ${name} was cancelled.`;
-        if (!operation.target) return `Drop cancelled.`;
-        if (getDragData(operation.target.data) === null) return `Dropped column ${name} on the group-by panel.`;
-        return `Dropped column ${name} at ${label(operation.target.id)}.`;
+        if (canceled) return t.value.columnDragCancelled(name);
+        if (!operation.target) return t.value.columnDropCancelled;
+        if (getDragData(operation.target.data) === null) return t.value.columnDroppedOnGroupPanel(name);
+        return t.value.columnDropped(name, label(operation.target.id));
       },
     },
-    screenReaderInstructions: {
-      draggable:
-        'To pick up a column, press Space. Use the arrow keys to move it within its group, then press Space or Enter to drop it, or Escape to cancel.',
-    },
+    ...instructions,
   }),
 ];
 

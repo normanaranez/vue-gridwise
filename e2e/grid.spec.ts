@@ -216,3 +216,13 @@ test('a column outside any header group spans both header rows with its label ce
   const label = (await header(grid, 'email').getByText('Email', { exact: true }).boundingBox())!;
   expect(Math.abs(label.y + label.height / 2 - (top.y + (bottom.y + bottom.height - top.y) / 2))).toBeLessThan(2);
 });
+
+test('a ready-made language covers the toolbar, menus and row count', async ({ page }) => {
+  await openExample(page, '/features/i18n-rtl', 'I18nRtl');
+  const root = exampleSection(page, 'I18nRtl').locator('.dg-root');
+  await expect(root.getByPlaceholder('ابحث في كل الأعمدة…')).toBeVisible();
+  await expect(root.getByText('الصفوف: ٣٠٠ من ٣٠٠')).toBeVisible();
+  await root.getByRole('button', { name: /^قائمة العمود/ }).first().click();
+  await expect(page.getByRole('menuitemcheckbox', { name: 'فرز تصاعدي' })).toBeVisible();
+  await expect(page.getByRole('menuitemcheckbox', { name: 'تثبيت في البداية' })).toBeVisible();
+});
