@@ -8,7 +8,7 @@ import type {
   RowData,
 } from '@tanstack/vue-table';
 import type { GridFeatures } from './core/features';
-import type { ColumnFilterValue, GridLocale, ThemeInput } from '@gridwise/core';
+import type { ColumnFilterValue, DateFilterPreset, GridLocale, ThemeInput } from '@gridwise/core';
 import type { ViewsApi } from './features/persistence/views';
 
 export type { GridFeatures } from './core/features';
@@ -782,6 +782,11 @@ export interface DataGridProps<TData extends RowData> {
    * use `2` only when the server handles `join` and `more`; one that ignores them applies the first condition only. @default 1
    */
   filterConditions?: 1 | 2;
+  /**
+   * The presets a date filter offers, in this order. On a server grid, offer only the ones the server knows. A filter
+   * that already uses another preset still works. @default ['today', 'last7Days', 'thisMonth']
+   */
+  dateFilterPresets?: DateFilterPreset[];
   /** Shows the toolbar above the grid. Choose its controls with `toolbarControls`. @default true */
   showToolbar?: boolean;
   /** Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and the sidebar's Views tab. @default { search: true } */

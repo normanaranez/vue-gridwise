@@ -11,6 +11,7 @@ export type {
   ColumnFilterValue,
   DateFilterCondition,
   DateFilterOp,
+  DateFilterPreset,
   DateFilterValue,
   FilterJoin,
   isColumnFilterValue,

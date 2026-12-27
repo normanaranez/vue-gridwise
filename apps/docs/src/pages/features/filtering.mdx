@@ -6,7 +6,7 @@ Each column gets a filter based on `meta.filterType` or, failing that, `meta.dat
 | --- | --- |
 | text | contains, does not contain, equals, starts with, ends with, blank, not blank |
 | number | `=`, `≠`, `<`, `≤`, `>`, `≥`, between, blank, not blank |
-| date | on, before, after, between, today, last 7 days, this month, blank, not blank |
+| date | on, before, after, between, blank, not blank, and [presets](#date-presets) such as today |
 | set | pick values from a list (searchable, with select all) |
 
 Active filters show as chips above the grid. The search box in the toolbar searches every column and ignores accents: `jose` finds `José`. The searches in set filters and the column list do too.
@@ -26,6 +26,27 @@ Such a filter keeps its first condition where it always was, and the others in `
 - You can set `join` and `more` yourself in a view, in `initialConfig` or with `setColumnFilter`, with more than two conditions too. The grid always applies and shows them, with or without `filterConditions`.
 - Blank cells don't match "not equal". To keep them, use "not equal 5 **or** blank".
 - A column with its own `filterFn` isn't offered a second condition, because the function wouldn't know about it. If you set `more` on such a column yourself, the function has to handle it, for example with `matchFilter`.
+
+## Date presets
+
+A date filter also offers presets that need no date. They are worked out from the current day each time, so a saved view with "Last month" stays up to date. `dateFilterPresets` chooses which ones users see, and in which order:
+
+```vue
+<template>
+  <DataGrid :date-filter-presets="['today', 'last30Days', 'lastMonth', 'thisYear', 'lastYear']" />
+</template>
+```
+
+| Preset | Covers |
+| --- | --- |
+| `today`, `yesterday` | that day |
+| `last7Days`, `last30Days` | that many days, today included |
+| `thisMonth`, `thisQuarter`, `thisYear` | all of it, the days still to come included |
+| `lastMonth`, `lastYear` | the calendar month or year before this one |
+
+- Without `dateFilterPresets`, users see `today`, `last7Days` and `thisMonth`. An empty list shows none.
+- A filter that uses a preset you don't offer still works, and its preset is in the menu while it is in use.
+- **On a server grid, offer only the presets your server knows.** It gets the name, as in `{ "kind": "date", "op": "lastMonth" }`, and works out the days itself. If the filter also has a `value`, ignore it: it is a date entered before the preset was picked. A JavaScript server can use `matchFilter`, which uses the server's time zone.
 
 ## On the server
 

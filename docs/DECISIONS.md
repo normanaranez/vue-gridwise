@@ -330,3 +330,10 @@ From the approved design for two-condition filters in `core-gridwise` (step 1).
 - **While it is open, the popup keeps its side of the header as long as it fits there**, so typing in a filter list doesn't make it jump.
 - **Text still waiting in the floating filter is dropped when a filter with several conditions arrives**, because it would erase the other conditions.
 - **The size limits stay** (measured 153.89 of 154 kB).
+
+## Date presets (user, 2026-12-27)
+
+- **`dateFilterPresets` offers today's three by default**, so nothing changes on upgrade, and a server never gets a preset it doesn't know. The presets, the menu's order and the texts are in `@gridwise/core` 0.9.0 (its D25).
+- **The option only controls what the editor offers.** A preset in use always filters, shows in the chip and is in the menu.
+- **Chips and the floating row show a date only for conditions that use one**, and a date typed in the floating row replaces a preset. The editor keeps the date when a preset is picked from the menu, so that going back doesn't lose it.
+- **The size limit for all features moved from 154 kB to 156 kB** (measured 154.43 kB, rounded up, plus 1 kB).
