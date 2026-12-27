@@ -3282,6 +3282,12 @@
         "description": "Names each condition after the first one, from 2."
       },
       {
+        "name": "filterJoined",
+        "type": "(first: string, word: string, second: string) => string",
+        "optional": false,
+        "description": "Two conditions in one text, for a chip. `word` is `filterAnd` or `filterOr` in lower case."
+      },
+      {
         "name": "apply",
         "type": "string",
         "optional": false,
