@@ -57,7 +57,7 @@ All decisions are final in the design doc: [`superpowers/specs/2026-12-14-vue-po
 | `elementPlusTheme` (`themes.elementPlus`) | — (Vue only) | Element Plus preset, from Element Plus's own CSS variables and table sizes (user, 2026-12-14) | ☑ done (ThemeProvider.test) |
 | `ThemeName`, `GridTokens`, `DensityTokens`, `ThemeOverrides` | types | same | ☑ done (exported; Phase 4.15) |
 | `defaultDensity` | constant | same | ☑ done |
-| `en` | locale | same | ☑ done |
+| `en`, `de`, `fr`, `es`, `ja`, `ar` | locales | same (from `@gridwise/core`) | ☑ done (`Locales` tests) |
 | `mergeLocale` | function | same (moved into a non-component module) | ☑ done |
 | `localStorageAdapter`, `sessionStorageAdapter`, `noopStorageAdapter`, `memoryStorageAdapter` | storage | same | ☑ done |
 | `CONFIG_VERSION`, `configsEqual` | config | same | ☑ done |

@@ -18,6 +18,7 @@ import type { CollisionDetector } from '@dnd-kit/abstract';
 import { useGridUi } from '../../components/GridContext';
 import { IconClose, IconGroup } from '../../components/Icons';
 import GroupChip from './GroupChip.vue';
+import { useDndInstructions } from '../dnd/dndInstructions';
 
 /**
  * "Group by" drop zone: drag a header here (it lands where it's dropped among the chips), or use the header menu.
@@ -64,6 +65,7 @@ const sensors = [
   }),
 ];
 
+const instructions = useDndInstructions(() => t.value.groupChipInstructions);
 type OperationEvent = { operation: Operation };
 const plugins = [
   ...defaultPreset.plugins.filter((p) => p !== Accessibility),
@@ -80,7 +82,7 @@ const plugins = [
         return operation.target ? t.value.groupChipDropped(name, position(operation.target.id), grouping.value.length) : t.value.groupChipCancelled(name);
       },
     },
-    screenReaderInstructions: { draggable: ui.grid.locale.groupChipInstructions },
+    ...instructions,
   }),
 ];
 

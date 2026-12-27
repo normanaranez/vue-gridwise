@@ -93,7 +93,7 @@ const TreeItem: Component = defineComponent({
               type: 'button',
               class: 'cursor-grab rounded p-0.5 text-dg-muted disabled:cursor-default disabled:opacity-30',
               'aria-label': t.dragColumn(label),
-              'aria-roledescription': 'sortable',
+              'aria-roledescription': t.columnItemRoleDescription,
               disabled: disabled.value,
             },
             [h(IconGrip)],
@@ -112,6 +112,8 @@ const TreeItem: Component = defineComponent({
                 {
                   'aria-label': `${t.pin} ${label}`,
                   class: 'h-6 rounded-dg border border-dg-input-border bg-dg-input px-1 text-xs',
+                  // Longer texts in other languages would squeeze the column's name out.
+                  style: { maxWidth: '96px' },
                   value: pinSide || '',
                   onChange: (e: Event) => grid.actions.pinColumn(node.id, ((e.target as HTMLSelectElement).value || false) as PinSide | false),
                 },

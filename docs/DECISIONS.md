@@ -299,3 +299,10 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **`Mod+D` always copies**, as in Excel.
 - **The bare `fill-handle` attribute still means `true`**: Vue only does so while `boolean` comes before `'series'` in the prop's type. A test guards it.
 - **The headless size limit moved from 46 kB to 48 kB** (measured 46.16 kB, rounded up, plus 1 kB): the series rules come with cell editing.
+
+## Ready-made languages (user, 2026-12-27)
+
+- **`de`, `fr`, `es`, `ja` and `ar` are re-exported from `@gridwise/core` 0.5.0** (its D21), next to `en`, from the main and headless entries.
+- **The texts for dragging columns are locale strings.** They were hard-coded in English; the English wording is the same.
+- **`useDndInstructions` keeps dnd-kit's instructions in the grid's language**: dnd-kit writes them into the page once, so changing `locale` left them (and the group panel's) in the old one.
+- **The sidebar's pin menu is at most 96 px wide.** Its German, French and Spanish texts left one or two letters of each column's name.

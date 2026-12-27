@@ -28,7 +28,7 @@ test('the main entry exports the documented runtime API', () => {
       'CONFIG_VERSION', 'DataGrid', 'DataGridThemeProvider', 'GridWise', 'TREE_COLUMN_ID', 'aggregations', 'antdTheme', 'bootstrapTheme', 'default',
       // Vue only (user, 2026-12-14): the Element Plus preset.
       'elementPlusTheme',
-      'chakraTheme', 'configsEqual', 'defaultDensity', 'defaultHotkeys', 'defaultTheme', 'en', 'localStorageAdapter',
+      'chakraTheme', 'configsEqual', 'defaultDensity', 'defaultHotkeys', 'defaultTheme', 'ar', 'de', 'en', 'es', 'fr', 'ja', 'localStorageAdapter',
       'materialTheme', 'matchFilter', 'memoryStorageAdapter', 'mergeLocale', 'noopStorageAdapter', 'provideDataGridTheme', 'sessionStorageAdapter',
       'shadcnTheme', 'themes', 'useDataGrid',
     ].sort(),

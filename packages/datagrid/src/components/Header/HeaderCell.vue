@@ -123,7 +123,7 @@ const autosizeLeaves = () => ui.autosize(props.header.getLeafHeaders().map((h) =
     ref="el"
     role="columnheader"
     tabindex="0"
-    :aria-roledescription="isSystem ? undefined : 'sortable column header'"
+    :aria-roledescription="isSystem ? undefined : ui.grid.locale.columnHeaderRoleDescription"
     :aria-colindex="colIndex"
     :aria-colspan="isGroup ? header.colSpan : undefined"
     :aria-sort="ariaSort"
