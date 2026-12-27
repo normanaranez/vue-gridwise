@@ -21,6 +21,7 @@ import SetFilter from './filters/SetFilter.vue';
 import TextFilter from './filters/TextFilter.vue';
 import {
   isColumnFilterValue,
+  isFilterEmpty,
   stableStringify,
   type ColumnFilterValue,
   type DateFilterValue,
@@ -29,8 +30,12 @@ import {
   type TextFilterValue,
 } from '@gridwise/core';
 
-/** The filter editor for one column, chosen by `meta.filterType`. */
-const props = defineProps<{ column: GridColumn<RowData> }>();
+/**
+ * The filter editor for one column, chosen by `meta.filterType`. The grid stores only finished filters, so the editor
+ * keeps what the user entered (a condition without its value) as a draft. `active: false` (a collapsed sidebar
+ * section) drops the draft.
+ */
+const props = withDefaults(defineProps<{ column: GridColumn<RowData>; active?: boolean }>(), { active: true });
 const ui = useGridUi();
 const locale = useLocale();
 const meta = computed(() => props.column.columnDef.meta);
@@ -41,6 +46,33 @@ const value = computed(() => {
   return isColumnFilterValue(raw) ? raw : undefined;
 });
 const onChange = (v: ColumnFilterValue | undefined) => ui.grid.actions.setColumnFilter(props.column.id, v);
+
+/** What the grid stores for a filter, as a key; the same for no filter and an unfinished one. */
+const filterKey = (v: ColumnFilterValue | undefined) => (isFilterEmpty(v) ? '' : stableStringify(v));
+const key = computed(() => filterKey(value.value));
+const draft = shallowRef<{ value: ColumnFilterValue | undefined; sent: string } | null>(null);
+// Compared when the filter changes, not on every render: an app may apply its `config` prop later.
+watch(key, (k) => {
+  if (draft.value?.sent !== k) draft.value = null;
+});
+watch(
+  () => props.active,
+  (active) => {
+    if (!active) draft.value = null;
+  },
+);
+const shown = computed(() => (draft.value ? draft.value.value : value.value));
+const onEdit = (v: ColumnFilterValue | undefined) => {
+  const sent = filterKey(v);
+  // Compared with what was sent last: the app may not have applied it yet.
+  const last = draft.value ? draft.value.sent : key.value;
+  draft.value = { value: v, sent };
+  if (sent !== last) onChange(v);
+};
+const onClear = () => {
+  draft.value = null;
+  onChange(undefined);
+};
 
 // The other columns' filters and the search, as a key: an editor that stays open (the sidebar's Filters tab) asks
 // for options again when they change, even if the row count doesn't.
@@ -78,21 +110,21 @@ watch(
 
 <template>
   <div class="flex w-64 flex-col gap-2 p-2">
-    <TextFilter v-if="type === 'text'" :value="value?.kind === 'text' ? (value as TextFilterValue) : undefined" :label="label" @change="onChange" />
+    <TextFilter v-if="type === 'text'" :value="shown?.kind === 'text' ? (shown as TextFilterValue) : undefined" :label="label" @change="onEdit" />
     <NumberFilter
       v-else-if="type === 'number'"
-      :value="value?.kind === 'number' ? (value as NumberFilterValue) : undefined"
+      :value="shown?.kind === 'number' ? (shown as NumberFilterValue) : undefined"
       :label="label"
-      @change="onChange"
+      @change="onEdit"
     />
-    <DateFilter v-else-if="type === 'date'" :value="value?.kind === 'date' ? (value as DateFilterValue) : undefined" :label="label" @change="onChange" />
+    <DateFilter v-else-if="type === 'date'" :value="shown?.kind === 'date' ? (shown as DateFilterValue) : undefined" :label="label" @change="onEdit" />
     <SetFilter v-else :value="value?.kind === 'set' ? (value as SetFilterValue) : undefined" :label="label" :options="options" @change="onChange" />
     <div class="flex justify-end">
       <button
         type="button"
         class="rounded-dg px-2 py-1 text-xs text-dg-accent hover:bg-dg-hover disabled:opacity-40"
         :disabled="!value"
-        @click="onChange(undefined)"
+        @click="onClear"
       >
         {{ locale.clearFilter }}
       </button>
