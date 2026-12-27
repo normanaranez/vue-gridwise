@@ -13,6 +13,7 @@
 [![license: MIT](https://img.shields.io/npm/l/@gridwise/vue)](https://github.com/normanaranez/vue-gridwise/blob/master/LICENSE)
 [![docs](https://img.shields.io/badge/docs-live%20demo-3355ff)](https://normanaranez.github.io/vue-gridwise/)
 [![Sponsor](https://img.shields.io/badge/Sponsor-♥-ea4aaa?logo=github)](https://github.com/sponsors/normanaranez)
+[![Contact me](https://img.shields.io/badge/Priority%20support-contact%20me-10b981?logo=maildotru&logoColor=white)](mailto:araneznorman12@gmail.com?subject=GridWise%20for%20Vue)
 
 An AG Grid-style data grid for Vue 3, built on [TanStack Table](https://tanstack.com/table),
 [TanStack Virtual](https://tanstack.com/virtual) and Tailwind CSS. It ships a batteries-included `<DataGrid>` component
@@ -266,6 +267,12 @@ pnpm test:e2e:docker  # Playwright in the CI Docker image
 ```
 
 See [CONTRIBUTING.md](https://github.com/normanaranez/vue-gridwise/blob/master/CONTRIBUTING.md) for the full guide.
+
+## Priority support and custom features
+
+**Need priority support or a custom feature? [Contact me](mailto:araneznorman12@gmail.com?subject=GridWise%20for%20Vue)** and say what you need and by when.
+Bug reports and questions are always welcome in [Issues](https://github.com/normanaranez/vue-gridwise/issues)
+and [Discussions](https://github.com/normanaranez/vue-gridwise/discussions).
 
 ## License
 

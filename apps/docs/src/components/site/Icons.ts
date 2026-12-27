@@ -19,6 +19,12 @@ export const CoffeeIcon = icon(
   h('path', { d: 'M5 1.5v2M8 1.5v2' }),
 );
 
+export const MailIcon = icon(
+  { ...stroke, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
+  h('path', { d: 'M2.5 3.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z' }),
+  h('path', { d: 'm2 4.5 6 4.5 6-4.5' }),
+);
+
 export const SunIcon = icon(
   { ...stroke, 'stroke-linecap': 'round' },
   h('circle', { cx: '8', cy: '8', r: '3' }),
