@@ -895,6 +895,11 @@ export interface DataGridProps<TData extends RowData> {
   /** Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows. */
   showFooterTotals?: boolean;
   /**
+   * Shows the average, count, minimum, maximum and sum of the selected cells below the grid, once more than one
+   * is selected. Blank cells and group rows aren't counted; text only adds to the count. Needs `cellSelection`.
+   */
+  showSelectionSummary?: boolean;
+  /**
    * Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows
    * through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows.
    */

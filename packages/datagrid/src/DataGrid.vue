@@ -82,6 +82,7 @@ import { useFillHandle } from './features/fill/useFillHandle';
 import Pager from './features/pagination/Pager.vue';
 import GroupPanel, { GROUP_PANEL_ID } from './features/grouping/GroupPanel.vue';
 import FooterTotals from './features/grouping/FooterTotals.vue';
+import SelectionSummary from './features/selection/SelectionSummary.vue';
 import PinnedRows from './features/pinnedRows/PinnedRows.vue';
 import { ownElement } from './components/ownElement';
 import { provideGridUi, type DataGridComponentProps, type GridUiContextValue } from './components/GridContext';
@@ -135,6 +136,7 @@ const props = withDefaults(defineProps<DataGridComponentProps<TData>>(), {
   cellSelection: undefined,
   showGroupPanel: undefined,
   showFooterTotals: undefined,
+  showSelectionSummary: undefined,
   // `VNodeChild` includes `boolean`, so these compile to Boolean props: without a default, unset reads as `false`.
   emptyState: undefined,
   loadingState: undefined,
@@ -1305,6 +1307,7 @@ const onScrollFocus = (e: FocusEvent) => {
       <span>
         {{ grid.pagination ? locale.rowsCount(grid.pagination.rowCount ?? grid.rows.length, undefined) : footerCount(grid.tree, grid.rows.length, grid.data.totalCount, locale) }}
       </span>
+      <SelectionSummary v-if="props.showSelectionSummary" />
       <span>
         <template v-if="grid.data.status === 'loadingMore'">{{ locale.loadingMore }}</template>
         <template v-if="grid.selection.count">{{ ` ${locale.rowsSelected(grid.selection.count)}` }}</template>

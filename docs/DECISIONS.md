@@ -306,3 +306,9 @@ React's rule: raise only by the measured amount, rounded up to the next whole kB
 - **The texts for dragging columns are locale strings.** They were hard-coded in English; the English wording is the same.
 - **`useDndInstructions` keeps dnd-kit's instructions in the grid's language**: dnd-kit writes them into the page once, so changing `locale` left them (and the group panel's) in the old one.
 - **The sidebar's pin menu is at most 96 px wide.** Its German, French and Spanish texts left one or two letters of each column's name.
+
+## Selection summary (user, 2026-12-27)
+
+- **`showSelectionSummary` is off by default**, so nothing changes on upgrade. What counts and how it is worded are in `@gridwise/core` 0.6.0 (its D22).
+- **It isn't a live region** (`aria-live="off"` inside the status bar): it changes with every cell a range grows by, which a screen reader would read out each time. The text can still be read by moving to it.
+- **The size limits stay** (measured 152.8 of 154 kB).

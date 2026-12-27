@@ -1639,6 +1639,12 @@
         "description": "Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows."
       },
       {
+        "name": "showSelectionSummary",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows the average, count, minimum, maximum and sum of the selected cells below the grid, once more than one\nis selected. Blank cells and group rows aren't counted; text only adds to the count. Needs `cellSelection`."
+      },
+      {
         "name": "fetchGroups",
         "type": "FetchGroups",
         "optional": true,
@@ -3559,6 +3565,36 @@
       {
         "name": "groupRowCount",
         "type": "(count: number) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "selectionAverage",
+        "type": "(value: string) => string",
+        "optional": false,
+        "description": "The selection summary's texts (`showSelectionSummary`). `value` is already formatted."
+      },
+      {
+        "name": "selectionCount",
+        "type": "(count: number) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "selectionMin",
+        "type": "(value: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "selectionMax",
+        "type": "(value: string) => string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "selectionSum",
+        "type": "(value: string) => string",
         "optional": false,
         "description": ""
       },

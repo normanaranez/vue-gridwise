@@ -11,5 +11,5 @@ const data = people(500);
 </script>
 
 <template>
-  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="personColumns" :data="data" :get-row-id="(r) => r.id" :height="420" cell-selection copy-headers />
+  <DataGrid :toolbar-controls="allToolbarControls" :sidebar="allSidebarTabs" :columns="personColumns" :data="data" :get-row-id="(r) => r.id" :height="420" cell-selection copy-headers show-selection-summary />
 </template>

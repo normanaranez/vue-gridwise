@@ -199,7 +199,19 @@
    /** Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. */
    hasDetail?: BivariantFn<[row: TData], boolean>;
    /** Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. @default 'auto' */
-@@ -904,7 +929,7 @@ export interface TreeDataCommonOptions<TData extends RowData> {
+@@ -869,6 +894,11 @@ export interface DataGridProps<TData extends RowData> {
+   groupPanelHeight?: number;
+   /** Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows. */
+   showFooterTotals?: boolean;
++  /**
++   * Shows the average, count, minimum, maximum and sum of the selected cells below the grid, once more than one
++   * is selected. Blank cells and group rows aren't counted; text only adds to the count. Needs `cellSelection`.
++   */
++  showSelectionSummary?: boolean;
+   /**
+    * Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows
+    * through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows.
+@@ -904,7 +934,7 @@ export interface TreeDataCommonOptions<TData extends RowData> {
      /** Show the number of children after a parent's label. */
      showChildCount?: boolean;
      /** Custom label content; indentation and the expand button are added around it. */
@@ -208,7 +220,7 @@
    };
    /** How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. */
    defaultExpanded?: number;
-@@ -956,6 +981,65 @@ export type TreeDataOptions<TData extends RowData> = TreeDataCommonOptions<TData
+@@ -956,6 +986,65 @@ export type TreeDataOptions<TData extends RowData> = TreeDataCommonOptions<TData
    );
  
  /** The grid's undo timeline: cell edits and layout changes in the order they happened (`grid.history`). */
@@ -274,7 +286,7 @@
  export interface GridHistory {
    /** Undoes the latest step, an edit or a layout change. */
    undo: () => void;
-@@ -983,7 +1067,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -983,7 +1072,7 @@ export interface DataGridRef<TData extends RowData> {
    undo: () => void;
    /** Redoes the latest undone step. */
    redo: () => void;
@@ -283,7 +295,7 @@
    canUndo: () => boolean;
    /** Whether `redo` has a step to redo, as of the last render. */
    canRedo: () => boolean;
-@@ -1020,7 +1104,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -1020,7 +1109,7 @@ export interface DataGridRef<TData extends RowData> {
    /**
     * Saved views: the list and the current view (`state`, `activeView`, `modified`) and actions (`apply`,
     * `saveAsNew`, `saveActive`, `rename`, `duplicate`, `remove`, `setDefault`, `clearActive`). Read it again after a
