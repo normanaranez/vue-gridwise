@@ -45,6 +45,16 @@ const MARKS: Record<FrameworkId, { viewBox: string; body: () => VNode[] }> = {
       }),
     ],
   },
+  // Solid's mark, simplified to its two folded bands.
+  solid: {
+    viewBox: '0 0 24 24',
+    body: () => [
+      h('path', { fill: '#76B3E1', d: 'M22 6.6S15.4 1.7 10.3 2.8l-.4.1c-.8.2-1.4.6-1.8 1.1L5.8 8l4 .7c1.7 1.1 3.9 1.6 5.9 1.2l4.4.9z' }),
+      h('path', { fill: '#2C4F7C', d: 'M9.7 8.1l-.4.1c-2.2.6-2.8 2.7-1.7 4.5 1.2 1.7 3.8 2.6 5.9 2l7.7-2.6S15.7 6.9 9.7 8.1z' }),
+      h('path', { fill: '#518AC8', d: 'M19.3 13.8a5.2 5.2 0 0 0-5.6-1.8L6 14.5 3.6 18.8l13.9 2.3 2.5-4.4c.5-.9.4-1.9-.7-2.9z' }),
+      h('path', { fill: '#335D92', d: 'M16.9 18.1a5.2 5.2 0 0 0-5.6-1.8l-7.7 2.5s6.6 4.9 11.7 3.8l.4-.1c2.2-.6 2.8-2.7 1.2-4.4z' }),
+    ],
+  },
 };
 
 const { id, size = 16 } = defineProps<{ id: FrameworkId; size?: number }>();
