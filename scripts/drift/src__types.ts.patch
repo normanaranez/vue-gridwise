@@ -4,34 +4,7 @@
  import type {
    Cell,
    Column,
-@@ -8,14 +8,12 @@ import type {
-   RowData,
- } from '@tanstack/vue-table';
- import type { GridFeatures } from './core/features';
--import type { GridLocale } from './features/i18n/locales/en';
--import type { ColumnFilterValue } from './features/filter/filterFns';
--import type { ThemeInput } from './theme/tokens';
-+import type { ColumnFilterValue, DateFilterPreset, GridLocale, ThemeInput } from '@gridwise/core';
- import type { ViewsApi } from './features/persistence/views';
- 
- export type { GridFeatures } from './core/features';
--export type { GridLocale, ShortcutLabel } from './features/i18n/locales/en';
--export type { GridTheme, ThemeInput } from './theme/tokens';
-+export type { GridLocale, ShortcutLabel } from '@gridwise/core';
-+export type { GridTheme, ThemeInput } from '@gridwise/core';
- 
- /* -------------------------------------------------------------------------- */
- /* Primitive types                                                            */
-@@ -48,7 +46,7 @@ export type BivariantFn<TArgs extends unknown[], TReturn> = {
- /** A value written to one cell of a CSV or Excel export. */
- export type ExportCellValue = string | number | boolean | Date | null;
- 
--/** A built-in aggregation for group rows and footer totals. Non-numeric values are ignored, except by `count`. */
-+/** A built-in aggregation for group rows and footer totals. Non-numeric values are ignored, except by `count`; `min` and `max` also take dates. */
- export type AggregationKind = 'sum' | 'avg' | 'min' | 'max' | 'count';
- 
- /** Where focus goes after an edit is committed: like Enter (`down`), Shift+Enter (`up`), Tab (`next`), Shift+Tab (`previous`), or nowhere. */
-@@ -78,6 +76,17 @@ export interface CellEditorProps {
+@@ -76,6 +76,17 @@ export interface CellEditorProps {
    initialText?: string;
  }
  
@@ -49,27 +22,7 @@
  /* -------------------------------------------------------------------------- */
  /* Column definitions                                                         */
  /* -------------------------------------------------------------------------- */
-@@ -106,13 +115,18 @@ export interface GridColumnMeta {
-   filterOptions?: ReadonlyArray<string>;
-   /** Set to `false` to stop users hiding the column. @default true */
-   hideable?: boolean;
-+  /**
-+   * With `columnRenaming`, whether users can rename the column. Default: `true` when `header` is a string, `false` when
-+   * it is your own component, whose content a new name replaces.
-+   */
-+  renamable?: boolean;
-   /** Keeps the column at its position: it cannot be dragged and others cannot be dropped past it. */
-   lockPosition?: boolean;
-   /** Set to `false` to leave the column out of CSV/Excel exports and copied rows. @default true */
-   exportable?: boolean;
-   /** Formats the value for display, copy and export. */
-   valueFormatter?: BivariantFn<[value: unknown, row: unknown], string>;
--  /** Overrides the value written to CSV/Excel. */
-+  /** Overrides the value written to CSV/Excel and copied. */
-   exportValue?: BivariantFn<[value: unknown, row: unknown], ExportCellValue>;
-   /** Marks the value as numeric for default alignment, filters and Excel output. */
-   dataType?: 'text' | 'number' | 'date' | 'boolean';
-@@ -125,7 +139,7 @@ export interface GridColumnMeta {
+@@ -128,7 +139,7 @@ export interface GridColumnMeta {
     * Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date',
     * boolean → 'checkbox', otherwise 'text').
     */
@@ -78,24 +31,7 @@
    /** Choices for the 'select' editor (also passed to custom editors as `options`). */
    editorOptions?: ReadonlyArray<{ label: string; value: unknown }>;
    /** Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. */
-@@ -218,6 +232,8 @@ export interface GridConfig {
-   globalFilter: string;
-   /** Column id → alignment the user chose. */
-   alignment: Record<string, AlignmentConfig>;
-+  /** Column id → the title the user gave it. Left out when no column is renamed. */
-+  columnLabels?: Record<string, string>;
-   /** Grouped column ids, outermost first. */
-   grouping: string[];
-   /** Whether the sidebar is open. */
-@@ -243,6 +259,7 @@ export type ConfigChangeMeta =
-   | { type: 'filter'; columnId: string | null; value: unknown }
-   | { type: 'globalFilter'; value: string }
-   | { type: 'align'; columnId: string; target: 'cell' | 'header'; from: Align | undefined; to: Align | undefined }
-+  | { type: 'rename'; columnId: string; from: string; to: string }
-   | { type: 'grouping'; grouping: string[] }
-   | { type: 'sidebar'; open: boolean }
-   | { type: 'density'; density: Density }
-@@ -389,8 +406,8 @@ export interface FetchAllParams {
+@@ -395,8 +406,8 @@ export interface FetchAllParams {
  }
  
  /**
@@ -106,7 +42,7 @@
   */
  export interface ExternalDataSource<TData> {
    /** Every loaded row, in order. */
-@@ -436,7 +453,7 @@ export interface CellEventParams<TData extends RowData> {
+@@ -442,7 +453,7 @@ export interface CellEventParams<TData extends RowData> {
    /** The cell's value. */
    value: unknown;
    /** The original mouse event. */
@@ -115,22 +51,7 @@
  }
  
  /** One entry of a column menu, as `getContextMenuItems` receives and returns it. */
-@@ -487,6 +504,14 @@ export interface ExportOptions {
-   fileName?: string;
-   /** Whether the file starts with the column headers. @default true */
-   includeHeaders?: boolean;
-+  /** Ids of the columns to export, in this order, hidden ones too. Default: the columns on screen. */
-+  columns?: string[];
-+  /** What separates the fields of a CSV file. Excel expects `';'` where the decimal separator is a comma. @default ',' */
-+  csvDelimiter?: ',' | ';' | '\t';
-+  /** Decimal separator of the numbers in a CSV file. @default '.' */
-+  csvDecimal?: '.' | ',';
-+  /** Name of the sheet in an Excel file. Characters Excel doesn't accept become spaces, and it is cut at 31. @default 'Sheet1' */
-+  sheetName?: string;
- }
- 
- /** Where a dragged row was dropped, as `onRowDrop` and `canDropRow` receive it. */
-@@ -589,7 +614,7 @@ export interface ToolbarControls {
+@@ -603,7 +614,7 @@ export interface ToolbarControls {
    /** The keyboard shortcuts button. Its shortcut works either way. @default false */
    shortcuts?: boolean;
    /**
@@ -139,7 +60,7 @@
     * own controls with `ref.openSidebar()`. Ctrl/⌘+B still toggles it. Removed in the next major version.
     */
    sidebarToggle?: boolean;
-@@ -650,11 +675,12 @@ export interface DataGridProps<TData extends RowData> {
+@@ -664,7 +675,7 @@ export interface DataGridProps<TData extends RowData> {
    data?: ReadonlyArray<TData>;
    /** Server-side infinite loading. */
    fetchPage?: FetchPage<TData>;
@@ -147,64 +68,8 @@
 +  /** Rows loaded by an external loader such as Vue Query. */
    dataSource?: ExternalDataSource<TData>;
    /**
--   * Server data: loads every row matching the current sort and filters for an `'all'` export. Without it, an `'all'`
--   * export of server data includes only the loaded rows.
-+   * Server data: loads every row matching the current sort and filters for an `'all'` export, and for a `'selected'` one
-+   * after "select all" across pages (not with row grouping or tree data). Without it, those exports include only the
-+   * loaded rows.
-    */
-   fetchAllForExport?: (params: FetchAllParams) => Promise<TData[]>;
-   /**
-@@ -700,9 +726,10 @@ export interface DataGridProps<TData extends RowData> {
-   canDropRow?: BivariantFn<[event: RowDropEvent<TData>], boolean>;
-   /**
-    * Shows a fill handle at the corner of the selected cells: drag it to copy their values into neighbouring cells, like
--   * a spreadsheet. `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`. @default false
-+   * a spreadsheet. With `'series'`, two or more numbers or dates with an even step go on instead
-+   * (`2, 3` gives `4, 5`). `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`. @default false
-    */
--  fillHandle?: boolean;
-+  fillHandle?: boolean | 'series';
-   /** Infinite loading: how many rows before the end the next page is requested. @default 10 */
-   loadMoreThreshold?: number;
-   /** Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id. */
-@@ -737,6 +764,13 @@ export interface DataGridProps<TData extends RowData> {
-   /** Options applied to every column; each column's own definition overrides them. */
-   defaultColumn?: Partial<GridColumnDef<TData>>;
- 
-+  /**
-+   * Lets users rename columns: **Rename column** in the header menu, or `F2` on a header. The new title is saved with the
-+   * layout and used in menus, filters and exports; the column's id doesn't change. Lock a column with
-+   * `meta: { renamable: false }`. @default false
-+   */
-+  columnRenaming?: boolean;
-+
-   /** Row selection: none, one row, or many rows. @default 'none' */
-   selectionMode?: SelectionMode;
-   /**
-@@ -752,6 +786,21 @@ export interface DataGridProps<TData extends RowData> {
-   copyHeaders?: boolean;
-   /** Shows a row of filters under the column headers. @default false */
-   floatingFilters?: boolean;
-+  /**
-+   * How many conditions a column's text, number or date filter can hold, joined by "and" or "or". On a server grid,
-+   * use `2` only when the server handles `join` and `more`; one that ignores them applies the first condition only. @default 1
-+   */
-+  filterConditions?: 1 | 2;
-+  /**
-+   * The presets a date filter offers, in this order. On a server grid, offer only the ones the server knows. A filter
-+   * that already uses another preset still works. @default ['today', 'last7Days', 'thisMonth']
-+   */
-+  dateFilterPresets?: DateFilterPreset[];
-+  /**
-+   * Options for every export: from the toolbar, the cell menu and `exportData`, whose own options win. `format` and
-+   * `scope` only choose what the export menu starts with.
-+   */
-+  exportDefaults?: Partial<ExportOptions>;
-   /** Shows the toolbar above the grid. Choose its controls with `toolbarControls`. @default true */
-   showToolbar?: boolean;
-   /** Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and the sidebar's Views tab. @default { search: true } */
-@@ -791,9 +840,9 @@ export interface DataGridProps<TData extends RowData> {
+    * Server data: loads every row matching the current sort and filters for an `'all'` export, and for a `'selected'` one
+@@ -829,9 +840,9 @@ export interface DataGridProps<TData extends RowData> {
    hotkeys?: HotkeysOptions;
  
    /** Called when a row is clicked. */
@@ -216,7 +81,7 @@
    /** Called when a cell is clicked. */
    onCellClick?: (params: CellEventParams<TData>) => void;
    /** Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. */
-@@ -828,13 +877,13 @@ export interface DataGridProps<TData extends RowData> {
+@@ -866,13 +877,13 @@ export interface DataGridProps<TData extends RowData> {
    /** Changes the items of a column's header menu. Gets the built-in items and returns the items to show. */
    getContextMenuItems?: (params: ContextMenuParams<TData>) => ContextMenuItem[];
    /** Shown when there are no rows to display. */
@@ -234,7 +99,7 @@
  
    /**
     * Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and
-@@ -852,7 +901,7 @@ export interface DataGridProps<TData extends RowData> {
+@@ -890,7 +901,7 @@ export interface DataGridProps<TData extends RowData> {
     * Renders a detail panel under a row when it's expanded (master-detail). Adds an expand column. Ignored with
     * `treeData`, and turns row grouping off.
     */
@@ -243,19 +108,7 @@
    /** Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. */
    hasDetail?: BivariantFn<[row: TData], boolean>;
    /** Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. @default 'auto' */
-@@ -869,6 +918,11 @@ export interface DataGridProps<TData extends RowData> {
-   groupPanelHeight?: number;
-   /** Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows. */
-   showFooterTotals?: boolean;
-+  /**
-+   * Shows the average, count, minimum, maximum and sum of the selected cells below the grid, once more than one
-+   * is selected. Blank cells and group rows aren't counted; text only adds to the count. Needs `cellSelection`.
-+   */
-+  showSelectionSummary?: boolean;
-   /**
-    * Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows
-    * through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows.
-@@ -904,7 +958,7 @@ export interface TreeDataCommonOptions<TData extends RowData> {
+@@ -947,7 +958,7 @@ export interface TreeDataCommonOptions<TData extends RowData> {
      /** Show the number of children after a parent's label. */
      showChildCount?: boolean;
      /** Custom label content; indentation and the expand button are added around it. */
@@ -264,10 +117,10 @@
    };
    /** How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. */
    defaultExpanded?: number;
-@@ -956,6 +1010,65 @@ export type TreeDataOptions<TData extends RowData> = TreeDataCommonOptions<TData
+@@ -998,6 +1009,65 @@ export type TreeDataOptions<TData extends RowData> = TreeDataCommonOptions<TData
+       }
    );
  
- /** The grid's undo timeline: cell edits and layout changes in the order they happened (`grid.history`). */
 +/**
 + * Events of `<DataGrid>`: React's notification callbacks, with the same arguments. Listen with `@config-change`,
 + * `@selection-change` and so on; an `onConfigChange` prop works too, as for any Vue event.
@@ -327,10 +180,10 @@
 +  'tree-label'?: (props: { row: GridRow<TData>; label: string }) => VNodeChild;
 +}
 +
+ /** The grid's undo timeline: cell edits and layout changes in the order they happened (`grid.history`). */
  export interface GridHistory {
    /** Undoes the latest step, an edit or a layout change. */
-   undo: () => void;
-@@ -983,7 +1096,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -1026,7 +1096,7 @@ export interface DataGridRef<TData extends RowData> {
    undo: () => void;
    /** Redoes the latest undone step. */
    redo: () => void;
@@ -339,7 +192,7 @@
    canUndo: () => boolean;
    /** Whether `redo` has a step to redo, as of the last render. */
    canRedo: () => boolean;
-@@ -1020,7 +1133,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -1063,7 +1133,7 @@ export interface DataGridRef<TData extends RowData> {
    /**
     * Saved views: the list and the current view (`state`, `activeView`, `modified`) and actions (`apply`,
     * `saveAsNew`, `saveActive`, `rename`, `duplicate`, `remove`, `setDefault`, `clearActive`). Read it again after a

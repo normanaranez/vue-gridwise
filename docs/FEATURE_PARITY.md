@@ -1,6 +1,7 @@
 # vue-gridwise — Feature Parity Inventory
 
 Source of truth: `react-gridwise/packages/datagrid` (`@gridwise/react` **1.3.1**), read in full on 2026-12-14; updated to **3.0.0** (commit `2b78929`, `toolbarControls` and sidebar tabs) and **4.0.0** (commit `ca59f50`, AG Grid-style sidebar panels, `SidebarTabs.test` twins) and **4.1.0** (commit `a54d184`, `groupPanelSize` and `groupPanelHeight`) and **4.2.0** (commit `c87a63e`, group panel chip dragging) on 2026-12-15, and **4.3.0** (commit `6ea3001`, centred ungrouped headers and the tidier views panel) and **4.3.1** (commit `dfce02c`, popovers focus on open, which Vue already did) and **4.4.0** (commit `cbc6253`, column colours and the row highlight fix) and **4.5.0** (commit `0b99b6c`, size columns to fit) on 2026-12-16, and **4.6.0** (commit `2b7b287`, external controls, `sidebar.buttons`, the deprecated `sidebarToggle` and the overview's Custom tab) and **4.6.1** (commit `ab7d19b`, sidebar strip contrast on dark headers) and **4.6.2** (commit `133280f`, `fitColumns` keeps the scrollbar gutter) and **4.7.0** (commit `d78d309`, the `width` prop) and **4.7.1** (commit `e57b2a9`, `fitColumns` fits the true width on high-DPI displays) on 2026-12-17.
+The pin moved to **4.16.0** (commit `c33b8fa`) on 2026-12-30: everything React added in between was already ported, release by release, and every React test has a twin. The counts below are those of the first inventory.
 Status legend: `☐ todo` · `◐ in progress` · `☑ done + tested` · `⚠ needs decision` (see §0).
 
 **Scope at a glance**

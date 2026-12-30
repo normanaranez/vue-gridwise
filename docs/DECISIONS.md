@@ -350,4 +350,9 @@ From the approved design for two-condition filters in `core-gridwise` (step 1).
 - **`./headless` exports `isColumnFilterValue`, `isFilterEmpty`, `toDayKey` and `toText` as functions.** They were types only, as in React before its #99.
 - **React now treats the provider's `density` as Vue does,** so that is no longer a difference. `components/ProviderDensity` is React's test.
 - **Already right here:** Space on a focused header leaves the row selection alone, and the "select all" box keeps its mixed mark. React needed fixes for both; `components/HeaderAndSelectAll` pins them.
-- **The React pin stays where it is.** These fixes are recorded as patches in `scripts/drift/`; moving the pin means reviewing everything React changed since.
+- **The React pin moved** the same day, see the next section.
+
+## The React pin moved to 4.16.0 (user, 2026-12-30)
+
+- **The port follows React at `c33b8fa` (4.16.0)**, before that `e57b2a9` (4.7.1). Every change to React's library source between the two was compared with this repo. Its features and fixes had been ported as React released them, so no behaviour was missing.
+- **Every React test has a twin with the same file name and title.** Three browser tests were missing and are here now: the header's npm and GitHub counts (`e2e/header.spec.ts`, two) and axe on an open and a failed cell editor (`e2e/a11y.spec.ts`).

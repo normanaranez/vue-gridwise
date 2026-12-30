@@ -1,25 +1,14 @@
-@@ -1,15 +1,22 @@
+@@ -1,5 +1,4 @@
 -'use client';
 -import { useEffect, useLayoutEffect, useMemo, useRef, type Dispatch, type SetStateAction } from 'react';
 +import { computed, toValue, watch, type ComputedRef, type MaybeRefOrGetter } from 'vue';
  import type { ExpandedState, RowData } from '@tanstack/vue-table';
  import type { FilterItem, GridColumnDef, TreeDataOptions } from '../../types';
--import type { GridLocale } from '../i18n/locales/en';
-+import {
-+  buildTree,
-+  defaultExpandedIds,
-+  filterTree,
-+  isColumnFilterValue,
-+  matchFilter,
-+  matchGlobal,
-+  type GridLocale,
-+  type TreeModel,
-+  type TreeSource,
-+  type VisibleTree,
-+} from '@gridwise/core';
+ import {
+@@ -15,10 +14,9 @@ import {
+   type VisibleTree,
+ } from '@gridwise/core';
  import { asShape, resolveColumnId, type ColumnDefShape } from '../../core/columns';
--import { isColumnFilterValue, matchFilter, matchGlobal } from '../filter/filterFns';
--import { buildTree, defaultExpandedIds, filterTree, type TreeModel, type TreeSource, type VisibleTree } from './treeData';
 +import { latest } from '../../core/latest';
  import { createTreeColumn, wrapColumnsForTree, type TreeRef } from './treeColumns';
  
@@ -28,7 +17,7 @@
  type TreeKind = 'path' | 'children' | 'parentId';
  
  function kindOf<TData extends RowData>(tree: TreeDataOptions<TData> | undefined): TreeKind | null {
-@@ -25,18 +32,27 @@ function kindOf<TData extends RowData>(tree: TreeDataOptions<TData> | undefined)
+@@ -34,18 +32,27 @@ function kindOf<TData extends RowData>(tree: TreeDataOptions<TData> | undefined)
   * other columns' accessors. Returns the columns to use and the shared tree ref.
   */
  export function useTreeColumns<TData extends RowData>(
@@ -67,7 +56,7 @@
      const labelOf = (row: TData): string => {
        const model = treeRef.current;
        if (model?.fillers.has(row)) return model.pathLabel.get(row) ?? '';
-@@ -45,10 +61,10 @@ export function useTreeColumns<TData extends RowData>(
+@@ -54,10 +61,10 @@ export function useTreeColumns<TData extends RowData>(
        return model?.pathLabel.get(row) ?? '';
      };
      return [
@@ -81,7 +70,7 @@
  
    return { columns: treeColumns, kind, treeRef, optionsRef };
  }
-@@ -62,14 +78,10 @@ export interface TreeState<TData> {
+@@ -71,14 +78,10 @@ export interface TreeState<TData> {
    allIds: string[];
  }
  
@@ -98,7 +87,7 @@
    treeRef: TreeRef<TData>;
    getRowId: (row: TData, index: number) => string;
    columns: ReadonlyArray<GridColumnDef<TData>>;
-@@ -77,48 +89,72 @@ export function useTreeModel<TData extends RowData>(params: {
+@@ -86,48 +89,72 @@ export function useTreeModel<TData extends RowData>(params: {
    clientFiltering: boolean;
    columnFilters: FilterItem[];
    globalFilter: string;
@@ -192,7 +181,7 @@
      const out: { id: string; get: (row: TData) => unknown; global: boolean }[] = [];
      const walk = (defs: ReadonlyArray<ColumnDefShape>) =>
        defs.forEach((d) => {
-@@ -128,49 +164,60 @@ export function useTreeModel<TData extends RowData>(params: {
+@@ -137,49 +164,60 @@ export function useTreeModel<TData extends RowData>(params: {
            out.push({ id: resolveColumnId(d), get: (row) => fn(row, 0), global: d.enableGlobalFilter !== false });
          }
        });

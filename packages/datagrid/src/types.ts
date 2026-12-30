@@ -1009,7 +1009,6 @@ export type TreeDataOptions<TData extends RowData> = TreeDataCommonOptions<TData
       }
   );
 
-/** The grid's undo timeline: cell edits and layout changes in the order they happened (`grid.history`). */
 /**
  * Events of `<DataGrid>`: React's notification callbacks, with the same arguments. Listen with `@config-change`,
  * `@selection-change` and so on; an `onConfigChange` prop works too, as for any Vue event.
@@ -1069,6 +1068,7 @@ export interface DataGridSlots<TData extends RowData> {
   'tree-label'?: (props: { row: GridRow<TData>; label: string }) => VNodeChild;
 }
 
+/** The grid's undo timeline: cell edits and layout changes in the order they happened (`grid.history`). */
 export interface GridHistory {
   /** Undoes the latest step, an edit or a layout change. */
   undo: () => void;

@@ -1,0 +1,11 @@
+@@ -1,6 +1,5 @@
+-import type { ComponentType } from 'react';
+-import type { EditorKind as CoreEditorKind } from '@gridwise/core';
+-import type { CellEditorProps } from '../../types';
++import type { BuiltInEditor, EditorKind as CoreEditorKind } from '@gridwise/core';
++import type { GridColumnMeta } from '../../types';
+ 
+-/** A column's editor: a built-in one, or the app's own React component. */
+-export type EditorKind = CoreEditorKind<ComponentType<CellEditorProps>>;
++/** A column's editor: a built-in one, or the app's own Vue component. */
++export type EditorKind = CoreEditorKind<Exclude<GridColumnMeta['editor'], BuiltInEditor | undefined>>;
