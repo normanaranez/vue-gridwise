@@ -32,6 +32,10 @@ jobs:
       - run: pnpm check:drift
         env:
           REACT_DIR: .react-gridwise
+      # Every React test has a twin with the same file name and title (scripts/test-twins.json).
+      - run: pnpm check:twins
+        env:
+          REACT_DIR: .react-gridwise
   e2e:
     runs-on: ubuntu-latest
     # Playwright's own image: the same fonts and browser as `pnpm test:e2e:docker`,
