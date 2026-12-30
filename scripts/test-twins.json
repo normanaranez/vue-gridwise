@@ -1,0 +1,7 @@
+{
+  "library": "packages/datagrid",
+  "titles": {
+    "e2e/frameworks.spec.ts > getting started points Vue, Angular, Svelte and Solid users to their docs": "getting started points React, Angular, Svelte and Solid users to their docs"
+  },
+  "notPorted": {}
+}

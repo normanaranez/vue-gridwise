@@ -64,10 +64,11 @@ Run from the repo root unless noted.
 | `pnpm build` | Library, then docs |
 | `pnpm --filter @gridwise/vue size` | Bundle budgets in `packages/datagrid/.size-limit.json` |
 | `pnpm check:drift` | Copied React modules and tests still match React at the pinned commit (`scripts/core-drift.json`); `--write` regenerates the recorded patches |
+| `pnpm check:twins` | Every React test at the pinned commit has a twin here with the same file name and title. A title that names the framework goes in `titles`, a test that can't be ported in `notPorted` with its reason (`scripts/test-twins.json`) |
 | `pnpm test:e2e:docker` [spec…] | Playwright in the same Docker image CI uses. Use this, not `pnpm test:e2e` |
 | `pnpm changeset` | Add a changeset for any user-visible change |
 
-The definition of done for a change: `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @gridwise/vue size` all green, plus `pnpm test:e2e:docker` when UI, keyboard, focus, layout or ARIA changed.
+The definition of done for a change: `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @gridwise/vue size && pnpm check:drift && pnpm check:twins` all green, plus `pnpm test:e2e:docker` when UI, keyboard, focus, layout or ARIA changed.
 
 ## Testing standards
 

@@ -14,6 +14,7 @@
     "test": "pnpm -r test",
     "lint": "oxlint packages apps",
     "check:drift": "node scripts/check-core-drift.mjs",
+    "check:twins": "node scripts/check-test-twins.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm build && changeset publish",
@@ -27,6 +28,7 @@
     "@playwright/test": "1.65.2",
     "axe-core": "^4.14.1",
     "oxlint": "^1.97.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "typescript5": "npm:typescript@5.9.3"
   }
 }

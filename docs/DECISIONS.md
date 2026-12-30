@@ -356,3 +356,4 @@ From the approved design for two-condition filters in `core-gridwise` (step 1).
 
 - **The port follows React at `c33b8fa` (4.16.0)**, before that `e57b2a9` (4.7.1). Every change to React's library source between the two was compared with this repo. Its features and fixes had been ported as React released them, so no behaviour was missing.
 - **Every React test has a twin with the same file name and title.** Three browser tests were missing and are here now: the header's npm and GitHub counts (`e2e/header.spec.ts`, two) and axe on an open and a failed cell editor (`e2e/a11y.spec.ts`).
+- **`pnpm check:twins` keeps it that way** (user, 2026-12-30): CI fails when a React test has no twin. It parses the tests with `typescript5` (TypeScript 5.9), because TypeScript 7 has no parser API for scripts. It compares titles, not assertions, and counts a skipped test as missing.
