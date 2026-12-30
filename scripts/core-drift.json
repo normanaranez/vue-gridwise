@@ -1,5 +1,5 @@
 {
-  "react": "e57b2a9",
+  "react": "c33b8fa",
   "substitutions": [
     [
       "@tanstack/react-table",
@@ -9,14 +9,14 @@
   "files": {
     "bench/run.ts": "patch",
     "src/components/layout.ts": "same",
-    "src/core/columns.ts": "patch",
-    "src/core/features.ts": "patch",
+    "src/core/columns.ts": "same",
+    "src/core/features.ts": "same",
     "src/core/useDataGrid.ts": "patch",
     "src/core/warnOnce.ts": "patch",
     "src/features/editing/useCellEditing.ts": "patch",
     "src/features/grouping/groupSelection.ts": "same",
-    "src/features/grouping/toggleGroup.ts": "patch",
-    "src/features/grouping/useRowGrouping.ts": "patch",
+    "src/features/grouping/toggleGroup.ts": "same",
+    "src/features/grouping/useRowGrouping.ts": "same",
     "src/features/grouping/useServerGroups.ts": "patch",
     "src/features/hotkeys/useGridHotkeys.ts": "patch",
     "src/features/infinite/useInfiniteRows.ts": "patch",
@@ -26,12 +26,11 @@
     "src/features/selection/useRowSelection.ts": "patch",
     "src/features/tree/useTreeData.ts": "patch",
     "src/features/virtual/useGridVirtualizer.ts": "patch",
-    "src/headless.ts": "patch",
-    "src/publicTypes.ts": "patch",
+    "src/headless.ts": "same",
+    "src/publicTypes.ts": "same",
     "src/styles.css": "patch",
-    "src/theme/presets/index.ts": "patch",
     "src/types.ts": "patch",
-    "tests/fixtures.ts": "patch",
+    "tests/fixtures.ts": "same",
     "tests/setup.ts": "same",
     "tests/unit/columns.test.ts": "same",
     "tests/unit/describeFilter.test.ts": "patch",
@@ -40,7 +39,11 @@
     "tests/unit/selectionPerf.test.ts": "patch",
     "tests/unit/useGridConfig.test.ts": "patch",
     "tests/unit/useInfiniteRows.test.ts": "patch",
-    "tests/unit/views.test.ts": "patch"
+    "tests/unit/views.test.ts": "patch",
+    "src/components/ownElement.ts": "same",
+    "src/features/editing/editorKind.ts": "patch",
+    "src/features/filter/conditions.ts": "same",
+    "tests/unit/coreTypes.test.ts": "patch"
   },
   "exempt": {
     "src/index.ts": "Rewritten for Vue: exports the SFC and the GridWise plugin, and grows as each phase ports what React exports.",

@@ -1,0 +1,17 @@
+@@ -2,7 +2,6 @@
+  * `types.ts` keeps this package's public types; `@gridwise/core` has its own copy of the framework-free ones its functions
+  * use. They must stay identical: a field added on one side only fails here (at `pnpm typecheck`).
+  */
+-import type { ComponentType } from 'react';
+ import type * as Core from '@gridwise/core';
+ import type * as Grid from '../../src/types';
+ 
+@@ -33,7 +32,7 @@ const same: {
+   HotkeysOptions: Same<Core.HotkeysOptions, Grid.HotkeysOptions>;
+   GridHotkeyAction: Same<Core.GridHotkeyAction, Grid.GridHotkeyAction>;
+   SidebarOptions: Same<Core.SidebarOptions, Grid.SidebarOptions>;
+-  GridColumnMeta: Same<Core.GridColumnMeta<ComponentType<Grid.CellEditorProps>>, Grid.GridColumnMeta>;
++  GridColumnMeta: Same<Core.GridColumnMeta<Exclude<Grid.GridColumnMeta['editor'], Core.BuiltInEditor | undefined>>, Grid.GridColumnMeta>;
+ } = {
+   Align: true,
+   Density: true,

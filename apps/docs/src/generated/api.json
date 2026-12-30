@@ -1919,7 +1919,7 @@
     ]
   },
   "GridHistory": {
-    "description": "",
+    "description": "The grid's undo timeline: cell edits and layout changes in the order they happened (`grid.history`).",
     "members": [
       {
         "name": "undo",
