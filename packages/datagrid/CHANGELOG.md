@@ -1,5 +1,12 @@
 # @gridwise/vue
 
+## 2.16.0
+
+### Minor Changes
+
+- [#59](https://github.com/normanaranez/vue-gridwise/pull/59) [`b0df780`](https://github.com/normanaranez/vue-gridwise/commit/b0df780268e4c79d82fd05076f648ed176fb9c7c) Thanks [@normanaranez](https://github.com/normanaranez)! - - `@gridwise/vue/headless` exports `isColumnFilterValue`, `isFilterEmpty`, `toDayKey` and `toText` as functions. They were exported as types only, so they couldn't be called.
+  - Muted text in the default theme is easier to read on hovered and selected rows: it now meets WCAG AA (4.5:1) there. Comes with `@gridwise/core` 0.10.1.
+
 ## 2.15.0
 
 ### Minor Changes
