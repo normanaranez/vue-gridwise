@@ -647,8 +647,9 @@ svg.ov-down {
   width: 100%;
   font-variant-numeric: tabular-nums;
 }
+/* A base width: the cell's content box is only as wide as its content, so `flex: 1` alone gives a bar of 0px. */
 .ov-meter-track {
-  flex: 1;
+  flex: 1 0 5rem;
   height: 0.375rem;
   border-radius: 999px;
   background: var(--gw-line);

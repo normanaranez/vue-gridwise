@@ -225,7 +225,7 @@ const callbacks = (): Partial<UseDataGridOptions<TData>> => ({
 });
 
 // A theme provider's density is the starting one: the grid's own `initialConfig`, stored layouts and the user's choice
-// win (React 1.3.1 drops it, since the config always has a density; DECISIONS).
+// win, as in React.
 const themeCtx = useThemeContext();
 const initialConfig = computed(() => {
   const density = themeCtx().density;

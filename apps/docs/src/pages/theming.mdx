@@ -48,6 +48,8 @@ import { provideDataGridTheme, themes } from '@gridwise/vue';
 provideDataGridTheme(() => ({ theme: themes.material, colorMode: dark.value ? 'dark' : 'light' }));
 ```
 
+Both also take `density`: the density each grid starts with. A grid's own `initialConfig`, a saved layout and the user's choice win over it.
+
 ## Class names
 
 For one-off changes, `classNames` adds classes to parts of the grid (`root`, `toolbar`, `header`, `headerCell`, `row`, `cell` and more).

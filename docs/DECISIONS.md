@@ -344,3 +344,10 @@ From the approved design for two-condition filters in `core-gridwise` (step 1).
 - **The export menu has no new choices.** An app that wants them offers its own buttons.
 - **The menu's rows are worked out, not stored:** what the user picked, else the default, else the usual ones, as long as the menu offers it. So a default of "selected" does nothing while no row is selected.
 - **After "select all" across pages, the selected rows are fetched with `fetchAllForExport`,** minus the unticked ones and those `isRowSelectable` rejects. Not with server grouping or tree data: unticking a group excludes only its loaded rows, so its other rows would end up in the file. Without that function only the loaded rows can be written, as the docs say.
+
+## React's fixes of 2026-12-30 (user, 2026-12-30)
+
+- **`./headless` exports `isColumnFilterValue`, `isFilterEmpty`, `toDayKey` and `toText` as functions.** They were types only, as in React before its #99.
+- **React now treats the provider's `density` as Vue does,** so that is no longer a difference. `components/ProviderDensity` is React's test.
+- **Already right here:** Space on a focused header leaves the row selection alone, and the "select all" box keeps its mixed mark. React needed fixes for both; `components/HeaderAndSelectAll` pins them.
+- **The React pin stays where it is.** These fixes are recorded as patches in `scripts/drift/`; moving the pin means reviewing everything React changed since.
