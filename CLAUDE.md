@@ -219,3 +219,4 @@ This file is the project's memory. Keep it true:
 - Earlier: CI e2e runs in `mcr.microsoft.com/playwright:v1.65.2-noble`; the image has no corepack, so the script installs pnpm with `npm i -g --prefix /tmp/pnpm`. Re-record visual baselines only inside that image.
 - Earlier: changesets/action v2 renamed its inputs; npm publish from CI needs a token that can bypass 2FA; GitHub Pages must use "GitHub Actions" as its source (the Jekyll build fails).
 - Earlier: `pkill` patterns can match and kill the shell running them. Stop processes by PID.
+- 2026-12-30: After a dependency upgrade, Vitest can keep using the old version: its transform cache (`node_modules/.vitest-cache`) stores resolved paths, so `@gridwise/core` was loaded twice and tests on symbols, `SCHEMA` and warnings failed. Run `pnpm exec vitest --clearCache` in `packages/datagrid` after changing a version.

@@ -1,4 +1,4 @@
-@@ -6,25 +6,32 @@ export { useDataGrid } from './core/useDataGrid';
+@@ -6,25 +6,28 @@ export { useDataGrid } from './core/useDataGrid';
  export type { DataGridInstance, GridActions, DataState, UseDataGridOptions } from './core/useDataGrid';
  export type * from './publicTypes';
  
@@ -22,7 +22,7 @@
 -} from './features/persistence/storageAdapters';
 -export { en } from './features/i18n/locales/en';
 -export { TREE_COLUMN_ID } from './features/tree/treeData';
-+export { matchFilter, matchText, matchNumber, matchDate, matchSet, matchGlobal, normalizeFilter } from '@gridwise/core';
++export { matchFilter, matchText, matchNumber, matchDate, matchSet, matchGlobal, normalizeFilter, isColumnFilterValue, isFilterEmpty, toDayKey, toText } from '@gridwise/core';
 +export type {
 +  ColumnFilterValue,
 +  DateFilterCondition,
@@ -30,8 +30,6 @@
 +  DateFilterPreset,
 +  DateFilterValue,
 +  FilterJoin,
-+  isColumnFilterValue,
-+  isFilterEmpty,
 +  NumberFilterCondition,
 +  NumberFilterOp,
 +  NumberFilterValue,
@@ -39,8 +37,6 @@
 +  TextFilterCondition,
 +  TextFilterOp,
 +  TextFilterValue,
-+  toDayKey,
-+  toText,
 +} from '@gridwise/core';
 +export { isRowSelected, toggleRow, setRowsSelected, selectAllAcrossPages, countSelected } from '@gridwise/core';
 +export { toTsv, parseTsv } from '@gridwise/core';

@@ -101,3 +101,23 @@ test('the Custom tab drives the grid from its own toolbar, with no built-in tool
   await expect(filters).toHaveAttribute('aria-pressed', 'false');
   await expect(panel.getByRole('complementary')).toHaveCount(0);
 });
+
+test('the team grid draws a bar for each rating', async ({ page }) => {
+  await page.goto('/');
+  // The styled grids mount only when scrolled near.
+  await page.getByRole('heading', { name: 'Make it look like your product' }).scrollIntoViewIfNeeded();
+  const grid = page.getByRole('grid', { name: 'Team directory' });
+  await grid.scrollIntoViewIfNeeded();
+  const track = await grid.locator('.ov-meter-track').first().boundingBox();
+  const fill = await grid.locator('.ov-meter-fill').first().boundingBox();
+  expect(track!.width).toBeGreaterThan(40);
+  expect(fill!.width).toBeGreaterThan(5);
+});
+
+test('a link to a section stays on the page', async ({ page, context }) => {
+  await page.goto('/features/filtering');
+  await page.getByRole('main').getByRole('link', { name: 'presets', exact: true }).click();
+  await expect(page).toHaveURL(/\/features\/filtering#date-presets$/);
+  await expect(page.getByRole('heading', { name: /Date presets/i })).toBeInViewport();
+  expect(context.pages()).toHaveLength(1);
+});

@@ -41,6 +41,13 @@ test('the headless entry no longer exports the helpers deprecated in 0.5', () =>
   }
 });
 
+test('the headless entry exports the filter helpers as functions, not only as types', () => {
+  expect(headless.toText(12)).toBe('12');
+  expect(headless.toDayKey('2026-12-30')).toBe('2026-12-30');
+  expect(headless.isFilterEmpty(undefined)).toBe(true);
+  expect(headless.isColumnFilterValue({ kind: 'set', values: ['a'] })).toBe(true);
+});
+
 test('the exported ServerGroupsApi type matches the instance (no internal tree)', () => {
   // @ts-expect-error `tree` is internal
   const tree: ServerGroupsApi<unknown>['tree'] | undefined = undefined;
