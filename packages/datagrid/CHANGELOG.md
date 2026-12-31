@@ -1,5 +1,11 @@
 # @gridwise/vue
 
+## 2.16.1
+
+### Patch Changes
+
+- [#63](https://github.com/normanaranez/vue-gridwise/pull/63) [`a6ae5c8`](https://github.com/normanaranez/vue-gridwise/commit/a6ae5c8fbfee75352abbdd07e9fac5112422766d) Thanks [@normanaranez](https://github.com/normanaranez)! - `aria-rowcount` now counts the rows left by a search or filter on client data, instead of all rows.
+
 ## 2.16.0
 
 ### Minor Changes
