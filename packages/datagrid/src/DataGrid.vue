@@ -1161,8 +1161,9 @@ const ctx: GridUiContextValue<TData> = {
 provideGridUi(ctx);
 
 const isInitialLoading = computed(() => grid.data.status === 'loading' && grid.rows.length === 0);
+// Client rows are all here, so count the ones left by search and filters: there `totalCount` is every row.
 const dataRowCount = computed(
-  () => grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups ? grid.rows.length : (grid.data.totalCount ?? grid.rows.length)),
+  () => grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups || !grid.data.isServer ? grid.rows.length : (grid.data.totalCount ?? grid.rows.length)),
 );
 const isEmpty = computed(() => !isInitialLoading.value && grid.rows.length === 0 && grid.data.status !== 'error');
 const loadedSelected = computed(() => grid.rows.length > 0 && grid.rows.every((r) => grid.selection.isSelected(r.id)));
